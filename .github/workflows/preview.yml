@@ -1,0 +1,38 @@
+name: Publish 3D preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - run: sudo apt-get update && sudo apt-get install -y openscad xvfb xauth
+      - run: python3 tools/validate.py
+      - run: xvfb-run -a python3 tools/render.py --site
+      - name: Commit real CAD preview PNGs
+        run: |
+          git add -- ':(glob)model-*/**/preview/*.png'
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update CAD preview PNGs for ${GITHUB_SHA:0:7}"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/output/pages
+      - uses: actions/deploy-pages@v4
+        id: deploy

@@ -1,0 +1,14 @@
+{
+  "id": "002",
+  "name": "esp32-gateway",
+  "title": "智能网关外壳",
+  "next_design_id": "002-B",
+  "designs": [
+    {
+      "id": "002-A",
+      "directory": "002-a-standard",
+      "title": "标准设计"
+    }
+  ],
+  "retired_design_ids": []
+}

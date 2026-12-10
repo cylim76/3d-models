@@ -1,40 +1,28 @@
-# 3D Models
+# 3D Models 模型库
 
-OpenSCAD + FreeCAD 参数化 3D 打印模型开发仓库。
+OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux 和 Codex Cloud。单位 mm。
 
-面向 Windows、macOS、Linux 和 Codex Cloud 协同开发。所有尺寸默认以 mm 为单位。
+| 模型系列 | 独立设计 | 状态 |
+|---|---|---|
+| [001 · ESP32-C6 路由器外壳](model-001-esp32-c6-router/README.md) | [001-A](model-001-esp32-c6-router/001-a-standard/README.md) | 试装设计，尚未确认打印验证 |
+| [002 · 智能网关外壳](model-002-esp32-gateway/README.md) | [002-A](model-002-esp32-gateway/002-a-standard/README.md) | 仅开口底盒示例，硬件尺寸待测 |
+| [003 · 小智机器人外壳](model-003-xiaozhi-robot/README.md) | [003-A](model-003-xiaozhi-robot/003-a-standard/README.md) | 头部与机身为独立概念实体，非可装配外壳 |
+| [004 · PCB 电路板支架](model-004-pcb-brackets/README.md) | [004-A](model-004-pcb-brackets/004-a-standard/README.md) | 待开发，暂无可渲染模型 |
 
-## 模型项目（统一 model- 前缀）
-- `model-esp32-c6-router/`：ESP32-C6 路由器保护外壳及交互预览
-- `model-esp32-gateway/`：智能网关外壳原型
-- `model-xiaozhi-robot/`：机器人外壳原型
-- `model-pcb-brackets/`：电路板支架
+[在线 3D 模型库](https://cylim76.github.io/3d-models/) · [模型登记表](models.json) · [Codex 规范](AGENTS.md)
+
+## 管理方式
+- model-NNN-name 是永久模型系列，NNN-a-name 是可独立开发、可共存的设计。普通改进升级 V主.次，独立用途不同的设计另建分型并留在 main，Git 保存过程历史。
+- models.json → model.json → design.json。派生或融合记录多个来源的 ID、版本、提交和组件，来源保持不变；编号永不复用。
+- 每个设计保存源文件、README、CHANGELOG、真实 CAD 预览图；参考资料、实物照片与生成文件按需分目录。
+
+## 常用命令
+- `python tools/validate.py`：检查模型登记及路径。
+- `python tools/render.py --design 001-A`：更新真实 CAD PNG。
+- `python tools/render.py --site`：构建网站及 PNG、STL（Linux 无显示时使用 xvfb-run）。
+- `python tools/build.py 001-A --view layout`：导出设计中登记的 STL 视图；layout 为打印平铺。
+- 使用 Bambu Studio 切片并记录实际打印结果，验证后再标记完成。
 
 ## 公共资源
-- `libraries/`：通用参数化组件
-- `freecad/`：公共 FreeCAD 示例和脚本；具体模型工程归属各模型项目
-- `tools/`：构建工具
-- `.github/`：自动构建与预览发布
-
-每个独立模型使用一个 `model-<name>/` 目录。源文件按需放在 `openscad/`、`freecad/`，其余目录如 `references/`、`preview/`、`tests/`、`output/` 按需创建。每个模型保留 README；多个零件和版本归属同一个项目。生成文件默认放项目根目录的 output/。
-
-## 在线预览
-
-[打开 3D 模型列表](https://cylim76.github.io/3d-models/)。目前可查看 ESP32-C6 Router 外壳、ESP32 网关外壳 Demo、小智机器人头部与机身。推送到 `main` 后，GitHub Actions 会重新渲染列表中的模型并发布。
-
-## 变更记录
-
-- 统一模型目录 model- 前缀，C6 项目更名为 ESP32-C6 Router，并统一 OpenSCAD 源文件目录。
-
-- 在线预览加入 ESP32 网关和小智机器人模型。
-
-## 工作流程
-1. git pull，阅读 AGENTS.md 和项目 README。
-2. 确认实际硬件尺寸与公差，修改源文件。
-3. 使用 OpenSCAD F5 预览、F6 渲染，导出 STL；FreeCAD 可导出 STEP/STL。
-4. 使用 Bambu Studio 切片，检查尺寸、壁厚、支撑和打印方向。
-5. 打印试件并记录实测结果，提交源文件与说明。
-
-示例尺寸仅用于演示，未经实物验证，不可直接当作最终设计。
-
-当前仓库公开；不得提交公司内部资料、敏感照片或凭据。生成文件默认不提交。尚未授予第三方开源许可。
+libraries/openscad、libraries/freecad：共用组件；tools/：构建与检查；website/：全库在线预览；.github/：自动发布。
+当前仓库公开，不得提交公司内部资料、敏感照片或凭据。尚未授予第三方开源许可。

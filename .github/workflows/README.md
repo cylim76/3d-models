@@ -1,2 +1,2 @@
-# CI 规划
-暂未启用 GitHub Actions。后续可根据固定 OpenSCAD 版本建立手动构建或推送触发的 STL 渲染与几何检查。先在本地验证构建脚本，不自动发送打印任务。
+# 自动化
+preview.yml 按登记表生成 CAD 预览 PNG 和网页 STL，PNG 在当前 main 未发生并发修改时提交到仓库；Pages 使用同一次构建结果。生成的 STL 不入库。推送失败时停止，不强推。

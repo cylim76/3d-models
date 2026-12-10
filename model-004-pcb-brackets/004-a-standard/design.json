@@ -1,0 +1,15 @@
+{
+  "id": "004-A",
+  "model_id": "004",
+  "name": "standard",
+  "title": "PCB 电路板支架 · 标准设计",
+  "version": "0.1",
+  "status": "planned",
+  "cad": [],
+  "registered_on": "2026-12-10",
+  "updated_on": "2026-12-10",
+  "derived_from": [],
+  "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
+  "description": "待开发，暂无可渲染模型",
+  "views": []
+}

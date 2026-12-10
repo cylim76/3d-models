@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "next_model_id": "005",
+  "models": [
+    {
+      "id": "001",
+      "name": "esp32-c6-router",
+      "title": "ESP32-C6 路由器外壳",
+      "directory": "model-001-esp32-c6-router",
+      "status": "development"
+    },
+    {
+      "id": "002",
+      "name": "esp32-gateway",
+      "title": "智能网关外壳",
+      "directory": "model-002-esp32-gateway",
+      "status": "prototype"
+    },
+    {
+      "id": "003",
+      "name": "xiaozhi-robot",
+      "title": "小智机器人外壳",
+      "directory": "model-003-xiaozhi-robot",
+      "status": "prototype"
+    },
+    {
+      "id": "004",
+      "name": "pcb-brackets",
+      "title": "PCB 电路板支架",
+      "directory": "model-004-pcb-brackets",
+      "status": "planned"
+    }
+  ],
+  "retired_ids": []
+}

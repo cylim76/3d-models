@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Models 模型库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eef5;color:#1b2739;font:16px system-ui,sans-serif}header,nav{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;padding:.85rem 1rem;background:white;border-bottom:1px solid #d5deea}h1{font-size:1.15rem;margin:0 auto 0 0}button,select,a{font:inherit;color:inherit;padding:.45rem .65rem}button,select{background:white;border:1px solid #9aabc1;border-radius:.4rem}button[aria-pressed=true]{background:#203650;color:white}main{position:relative;height:55dvh;min-height:280px;overflow:hidden}canvas{display:block;touch-action:none}#status{position:absolute;left:1rem;bottom:.8rem;margin:0;pointer-events:none}.meta{padding:.7rem 1rem}.preview{display:block;max-width:min(100%,480px);max-height:260px;margin:0 auto .8rem;border-radius:6px}a[hidden],img[hidden]{display:none}
+</style>
+<header><h1>3D Models 模型库</h1><label for="design">独立设计</label><select id="design"></select></header>
+<div class="meta" id="metadata"></div>
+<nav id="views" aria-label="模型视图"></nav>
+<main id="viewer"><p id="status" role="status">正在加载模型清单…</p></main>
+<div class="meta"><a id="model-source" hidden>查看 CAD 源文件</a> <a id="image-link" hidden>查看 PNG 原图</a></div>
+<img id="preview" class="preview" alt="真实 CAD 渲染预览" hidden>
+<script type="module" src="./viewer.js"></script>
+</html>

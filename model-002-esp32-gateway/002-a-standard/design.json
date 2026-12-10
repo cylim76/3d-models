@@ -1,0 +1,29 @@
+{
+  "id": "002-A",
+  "model_id": "002",
+  "name": "standard",
+  "title": "智能网关外壳 · 标准设计",
+  "version": "0.1",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-10",
+  "updated_on": "2026-12-10",
+  "derived_from": [],
+  "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
+  "description": "仅开口底盒示例，硬件尺寸待测",
+  "views": [
+    {
+      "id": "assembled",
+      "title": "底盒外观（单件）",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/assembled.png",
+      "defines": {},
+      "parameters": {
+        "file": "openscad/parameters.json",
+        "set": "Demo"
+      }
+    }
+  ]
+}

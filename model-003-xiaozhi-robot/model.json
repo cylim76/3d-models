@@ -1,0 +1,14 @@
+{
+  "id": "003",
+  "name": "xiaozhi-robot",
+  "title": "小智机器人外壳",
+  "next_design_id": "003-B",
+  "designs": [
+    {
+      "id": "003-A",
+      "directory": "003-a-standard",
+      "title": "标准设计"
+    }
+  ],
+  "retired_design_ids": []
+}

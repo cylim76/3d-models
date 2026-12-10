@@ -1,26 +1,19 @@
-"""Export a SCAD source to its project's output directory."""
+"""Export an explicitly registered view to a design's output folder."""
 import argparse
-from pathlib import Path
-import subprocess
-
-ROOT = Path(__file__).resolve().parents[1]
+from registry import find
+from render import command
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("source")
-    parser.add_argument("--openscad", default="openscad")
-    args = parser.parse_args()
-    source = (ROOT / args.source).resolve()
-    if ROOT not in source.parents or source.suffix.lower() != ".scad" or not source.is_file():
-        parser.error("Expected an existing .scad file inside the repository")
-    relative = source.relative_to(ROOT)
-    project = ROOT / relative.parts[0]
-    output_dir = project / "output" if project.name.startswith("model-") else source.parent / "output"
-    output = output_dir / (source.stem + ".stl")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([args.openscad, "-o", str(output), str(source)], check=True)
-    if not output.is_file() or output.stat().st_size == 0:
-        raise RuntimeError("Missing or empty STL")
-    print(output)
-
+    p = argparse.ArgumentParser()
+    p.add_argument("design")
+    p.add_argument("--view", required=True)
+    p.add_argument("--openscad", default="openscad")
+    a = p.parse_args()
+    _, folder, d = find(a.design)
+    view = next((v for v in d["views"] if v["id"] == a.view), None)
+    if view is None:
+        p.error("Unknown view; see design.json")
+    out = folder / "output" / f"M{d['id']}-V{d['version']}-{a.view}.stl"
+    command(folder, view, out, a.openscad)
+    print(out)
 if __name__ == "__main__":
     main()

@@ -1,17 +1,18 @@
 # Codex 开发规范
-- 默认单位 mm，角度为度；参数名称使用英文，说明可使用中文。
-- 开始任务先阅读根目录及项目 README，确认目标和已有设计，不覆盖无关文件。
-- OpenSCAD 优先模块化、参数化；公共组件用 use 引入，避免隐式全局变量。实际尺寸未知时标记待测，不猜测为最终尺寸。
-- FreeCAD 优先使用可编辑草图、约束和特征；脚本与 FCStd 配套保存。
-- 明确 PCB、孔位、接口、线缆空间、装配间隙、打印方向、材料及公差。公差需试件验证。
-- 修改后尽可能运行渲染或构建，检查非空网格、几何错误和边界尺寸；未运行须如实说明。
-- 保留源文件和参数，生成 STL/STEP/3MF 默认不入库；不得把切片成功当作实物验证。
-- 更新项目 README 和变更记录；不要未经用户授权部署、打印或发布。
-- 不提交公司内部数据、凭据、个人信息；不要擅自添加第三方许可证或依赖。
-- 不进行未经工程验证的承重、安全关键或带电防护设计。
 
-## 模型项目目录规范
-- 独立模型项目统一使用根目录下的 `model-<name>/`（小写英文和连字符），一个产品/模型一个项目；零件、版本、变体不另建根目录项目。
-- OpenSCAD 源文件及参数放项目 `openscad/`，FreeCAD 专用工程及脚本放项目 `freecad/`；公共组件放根目录 `libraries/`，公共工具放 `tools/`，公共 FreeCAD 示例和脚本可放根目录 `freecad/`。
-- 每个模型项目必须保留 README，记录用途、尺寸、版本、测试状态；`references/`、`preview/`、`tests/` 和 `output/` 等按需建立。生成文件放项目根目录 output/，默认不提交。
-- 尽可能提供网页三维预览；移动文件或更名必须同步检查所有构建脚本、公共库相对路径、网页源文件链接及 CI 发布配置。
+## 定位与独立设计
+- 首先阅读 models.json、目标系列 model.json、目标设计 design.json、README 和 CHANGELOG。
+- 根目录模型系列使用 model-NNN-name，三位永久编号；独立设计使用 NNN-a-name（登记 ID NNN-A），所有分型平级并留在 main。按登记表分配下一未使用 ID；停用或删除后不得复用。改名不改 ID。零件不另编号。
+- 普通改进仅更新当前设计的 V主.次 版本（V0.x 未验证；V1.0 需实际打印/装配验证），旧过程由 Git 保留。若旧设计仍有独立用途，保留原目录，另建新设计；不把 Releases 当作独立设计存储的替代。
+- 派生或融合：新建独立设计目录，不修改来源设计，derived_from 数组记录每个来源的 id、version、commit、components（可跨系列）；如需提取公共组件，避免影响已验证设计。每个设计独立可构建，公共库不兼容变更保留旧实现。
+- 同步维护 models.json、model.json、design.json 及 README、CHANGELOG；不虚构已完成设计或打印结果。新设计更新登记表 next ID。
+## 工程约定
+- 默认 mm、角度为度，英文参数、中文说明；OpenSCAD 参数化、模块化，FreeCAD 保留可编辑 FCStd 和脚本。
+- 设计目录内 openscad/、freecad/、references/、preview/、tests/、output/ 按需创建；同系列 common/，跨系列 libraries/openscad/ 和 libraries/freecad/。未知实际尺寸标记待测；检查孔位、间隙、线缆、材料、方向和安全。
+- 输出 STL/STEP/3MF 默认不入库，保存在独立设计 output/；命名 MNNN-A-V1.2-base.stl 等。未授权不打印或额外部署；不要提交公司内部资料、凭据或敏感照片。承重及安全关键设计须额外工程验证。
+## 预览和测试
+- 设计有几何修改时更新版本、CHANGELOG 和对应 PNG；真实 CAD 渲染图片提交 Git。运行 python tools/render.py --design NNN-A；登记 design.json 的 views。网页按登记表自动生成清单。
+- preview/assembled.png：组装外观（单件为其整体外观）；多零件且已有装配定义的设计须提供 exploded.png（爆炸）、layout.png（平铺打印）；未实现的装配/布局注明缺失，不伪造图片。interior.png、front.png、rear.png、left.png、right.png、top.png、bottom.png、section.png、dimensions.png、detail-*.png、section-*.png 按需扩展。
+- PNG 默认 1200×900、统一背景和等轴测视角；正交视图固定方向。覆盖当前预览，Git 保留历史；实物照片放 tests/photos/，带设计版本；参考图放 references/。
+- README 使用相对链接展示真实 PNG。新增视图在 design.json 登记，修改目录必须检查所有相对路径、构建及网页发布。
+- 运行渲染及非空网格检查；未运行须如实说明，切片成功不等于实物验证。FreeCAD 渲染须按环境配置；不能以 OpenSCAD 示意图代替。

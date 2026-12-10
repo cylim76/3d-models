@@ -1,0 +1,32 @@
+{
+  "id": "003-A",
+  "model_id": "003",
+  "name": "standard",
+  "title": "小智机器人外壳 · 标准设计",
+  "version": "0.1",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-10",
+  "updated_on": "2026-12-10",
+  "derived_from": [],
+  "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
+  "description": "头部与机身为独立概念实体，非可装配外壳",
+  "views": [
+    {
+      "id": "head",
+      "title": "头部概念实体",
+      "source": "openscad/head.scad",
+      "image": "preview/detail-head.png",
+      "defines": {}
+    },
+    {
+      "id": "body",
+      "title": "机身概念实体",
+      "source": "openscad/body.scad",
+      "image": "preview/detail-body.png",
+      "defines": {}
+    }
+  ]
+}

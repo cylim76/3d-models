@@ -1,0 +1,45 @@
+{
+  "id": "001-A",
+  "model_id": "001",
+  "name": "standard",
+  "title": "ESP32-C6 路由器外壳 · 标准设计",
+  "version": "0.1",
+  "status": "development",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-10",
+  "updated_on": "2026-12-10",
+  "derived_from": [],
+  "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
+  "description": "试装设计，尚未确认打印验证",
+  "views": [
+    {
+      "id": "assembled",
+      "title": "组装图",
+      "source": "openscad/esp32-c6-devkitc-1-case.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "assembled"
+      }
+    },
+    {
+      "id": "exploded",
+      "title": "爆炸图",
+      "source": "openscad/esp32-c6-devkitc-1-case.scad",
+      "image": "preview/exploded.png",
+      "defines": {
+        "part": "exploded"
+      }
+    },
+    {
+      "id": "layout",
+      "title": "打印布局",
+      "source": "openscad/esp32-c6-devkitc-1-case.scad",
+      "image": "preview/layout.png",
+      "defines": {
+        "part": "layout"
+      }
+    }
+  ]
+}

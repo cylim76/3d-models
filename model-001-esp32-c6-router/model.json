@@ -1,0 +1,14 @@
+{
+  "id": "001",
+  "name": "esp32-c6-router",
+  "title": "ESP32-C6 路由器外壳",
+  "next_design_id": "001-B",
+  "designs": [
+    {
+      "id": "001-A",
+      "directory": "001-a-standard",
+      "title": "标准设计"
+    }
+  ],
+  "retired_design_ids": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "004",
+  "name": "pcb-brackets",
+  "title": "PCB 电路板支架",
+  "next_design_id": "004-B",
+  "designs": [
+    {
+      "id": "004-A",
+      "directory": "004-a-standard",
+      "title": "标准设计"
+    }
+  ],
+  "retired_design_ids": []
+}

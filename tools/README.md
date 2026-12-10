@@ -1,4 +1,8 @@
-# 构建工具
-先安装 OpenSCAD 并加入 PATH。build.py 可跨平台调用命令行生成 STL；暂不自动打印。
-示例：python tools/build.py model-esp32-gateway/openscad/enclosure.scad
-模型项目的输出统一保存到项目根目录 output/。
+# 工具
+安装 Python 3 和 OpenSCAD；Linux 无显示使用 xvfb-run -a。
+- python tools/validate.py
+- python tools/render.py --design 001-A
+- python tools/render.py --site
+- python tools/build.py 001-A --view layout
+- python tools/create_model.py --help
+PNG 需入库；output 不提交。FreeCAD 的自动渲染尚未接入。
