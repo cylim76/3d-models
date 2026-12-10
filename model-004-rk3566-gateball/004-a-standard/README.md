@@ -16,6 +16,10 @@
 
 [查看接口开孔测量图](references/port-measurements-v0.2.png)。图中的 V0.2 数值也适用于 V0.3 的主接口侧。PCB 元件朝上且接口正对观察者时，从双 USB 一侧的裸板边向左量 X，以 PCB 上表面为 Z = 0。
 
+## 43 英寸显示屏参考
+
+[正背面布局图](references/gateball-43-layout.png)按显示模组规格更新。外形 973.8 × 567 × 40 mm，可视区 944.3 × 532.4 mm，分辨率 1920 × 1080，亮度 2000 cd/m²，接口为 51 针 LVDS。外层铁箱开框和后腔深度待确认模组固定方式、后部凸出件和接线净空。
+
 ## CAD 预览
 
 [在线三维预览](https://cylim76.github.io/3d-models/) · [OpenSCAD 源文件](openscad/enclosure.scad)
