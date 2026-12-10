@@ -1,6 +1,11 @@
 const viewport = document.querySelector('#viewer');
 const status = document.querySelector('#status');
 const buttons = document.querySelectorAll('[data-view]');
+const models = document.querySelectorAll('[data-model]');
+const title = document.querySelector('#model-title');
+const source = document.querySelector('#model-source');
+const localSource = source.getAttribute('href');
+let model = 'esp32-c6';
 const version = new URL(import.meta.url).searchParams.get('v');
 const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
@@ -128,8 +133,24 @@ canvas.addEventListener('wheel', event => {
   changeZoom(Math.exp(-event.deltaY * 0.001));
 }, { passive: false });
 
+function selectModel(button) {
+  model = button.dataset.model;
+  const standalone = model === 'esp32-c6';
+  title.textContent = button.textContent;
+  models.forEach(entry => entry.setAttribute('aria-pressed', entry === button));
+  buttons.forEach(entry => { entry.hidden = !standalone; });
+  source.href = standalone
+    ? localSource
+    : `https://github.com/cylim76/3d-models/blob/${version === 'local' ? 'main' : version}/${button.dataset.source}`;
+  source.toggleAttribute('download', standalone);
+  source.textContent = standalone ? '下载 .scad' : '查看 .scad';
+  load(standalone ? 'layout' : model);
+}
+
 async function load(view) {
   const id = ++request;
+  faces = [];
+  scheduleDraw();
   status.textContent = '正在加载 3D 模型…';
   try {
     const response = await fetch(`./${view}.stl?v=${version}`, { cache: 'no-cache' });
@@ -148,4 +169,5 @@ async function load(view) {
 
 new ResizeObserver(scheduleDraw).observe(viewport);
 buttons.forEach(button => button.addEventListener('click', () => load(button.dataset.view)));
-load('layout');
+models.forEach(button => button.addEventListener('click', () => selectModel(button)));
+selectModel(models[0]);

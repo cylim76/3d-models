@@ -13,6 +13,14 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型开发仓库。
 - `freecad/`：工程文件与 Python 脚本
 - `tools/`：构建工具
 
+## 在线预览
+
+[打开 3D 模型列表](https://cylim76.github.io/3d-models/)。目前可查看 ESP32-C6 外壳、ESP32 网关外壳 Demo、小智机器人头部与机身。推送到 `main` 后，GitHub Actions 会重新渲染列表中的模型并发布。
+
+## 变更记录
+
+- 在线预览加入 ESP32 网关和小智机器人模型。
+
 ## 工作流程
 1. git pull，阅读 AGENTS.md 和项目 README。
 2. 确认实际硬件尺寸与公差，修改源文件。

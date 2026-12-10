@@ -2,13 +2,15 @@
 <html lang="zh">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESP32-C6 外壳预览</title>
+<title>3D 模型预览</title>
 <style>
   * { box-sizing: border-box }
-  body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr;
+  body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr;
     background: #e9eef5; color: #1b2739; font: 16px system-ui, sans-serif }
-  header { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; padding: 1rem;
+  header, nav { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; padding: 1rem;
     background: white; border-bottom: 1px solid #d5deea }
+  nav { gap: .5rem; padding-block: .65rem }
+  [hidden] { display: none }
   h1 { font-size: 1.1rem; margin: 0 auto 0 0 }
   button, a { font: inherit; color: inherit; padding: .45rem .65rem }
   button { background: white; border: 1px solid #9aabc1; border-radius: .4rem; cursor: pointer }
@@ -18,11 +20,17 @@
   #status { position: absolute; left: 1rem; bottom: .8rem; margin: 0; pointer-events: none }
 </style>
 <header>
-  <h1>ESP32-C6 外壳</h1>
+  <h1 id="model-title">ESP32-C6 外壳</h1>
   <button data-view="layout" aria-pressed="true">零件</button>
   <button data-view="assembled" aria-pressed="false">合盖</button>
-  <a href="./esp32-c6-devkitc-1-case.scad" download>下载 .scad</a>
+  <a id="model-source" href="./esp32-c6-devkitc-1-case.scad" download>下载 .scad</a>
 </header>
+<nav aria-label="模型列表">
+  <button data-model="esp32-c6" aria-pressed="true">ESP32-C6 外壳</button>
+  <button data-model="gateway" aria-pressed="false" data-source="esp32-gateway/enclosure.scad">ESP32 网关外壳</button>
+  <button data-model="xiaozhi-head" aria-pressed="false" data-source="xiaozhi-robot/head.scad">小智机器人头部</button>
+  <button data-model="xiaozhi-body" aria-pressed="false" data-source="xiaozhi-robot/body.scad">小智机器人机身</button>
+</nav>
 <main id="viewer"><p id="status" role="status">正在加载 3D 模型…</p></main>
 <script type="module" src="./viewer.js?v=BUILD_VERSION"></script>
 </html>
