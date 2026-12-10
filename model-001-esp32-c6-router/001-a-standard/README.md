@@ -24,7 +24,8 @@
 - 内部凸字 LUCAS DESIGN / M001-A V0.2 / BASE 或 LID，高 0.35mm；可通过 label_enabled 关闭。
 - 打印为底壳和一体上盖两个零件；PETG 建议先试打印卡扣与按键，检查回弹及装配、插头空间、悬空和层间强度。未验证，不得强压 PCB。圆角孔口为离散曲面，实际 R0.3 效果取决于喷嘴与层高。
 
-## 下载 STL（试装版）
+## 下载打印文件（试装版）
+- [通用 3MF：独立 BASE + LID 对象](print/M001-A-V0.2.3mf)；导入后选择 P2S、喷嘴、热床及 PLA/PETG 配置。不含切片参数。
 - [全套：底壳＋上盖](print/M001-A-V0.2-layout.stl)
 - [仅底壳](print/M001-A-V0.2-base.stl)
 - [仅上盖](print/M001-A-V0.2-lid.stl)

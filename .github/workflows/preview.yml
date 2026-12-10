@@ -43,15 +43,17 @@ jobs:
           else
             xvfb-run -a python3 tools/render.py --site
           fi
+      - name: Package independent print objects as 3MF
+        run: python3 tools/package_3mf.py --site
       - name: Save CAD build cache
         if: steps.cad-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: website/output/cache
           key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
-      - name: Commit CAD preview PNGs and printable STLs
+      - name: Commit CAD preview PNGs, STLs and 3MF
         run: |
-          git add -A -- ':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl'
+          git add -A -- ':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl' ':(glob)model-*/**/print/*.3mf'
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

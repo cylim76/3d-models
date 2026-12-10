@@ -6,3 +6,4 @@
 - python tools/build.py 001-A --view layout
 - python tools/create_model.py --help
 PNG 与 print/ 内 design.json 的 print_views 对应 STL 需入库；output 不提交。FreeCAD 自动渲染尚未接入。
+- python tools/package_3mf.py --design 001-A：从最新独立零件 STL 生成通用 3MF，无需重新 CAD 渲染。

@@ -5,6 +5,7 @@
 *.stl
 !model-*/**/print/*.stl
 *.3mf
+!model-*/**/print/*.3mf
 *.step
 *.stp
 __pycache__/

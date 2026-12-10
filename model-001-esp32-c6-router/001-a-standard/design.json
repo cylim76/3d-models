@@ -66,5 +66,9 @@
     "layout",
     "base",
     "lid"
+  ],
+  "print_3mf_parts": [
+    "base",
+    "lid"
   ]
 }
