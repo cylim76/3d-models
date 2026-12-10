@@ -36,7 +36,7 @@ jobs:
             cad-views-v1-${{ runner.os }}-
       - name: Render changed views and build catalogue
         env:
-          FULL_REBUILD: ${{ inputs.full_rebuild || false }}
+          FULL_REBUILD: ${{ inputs.full_rebuild || contains(github.event.head_commit.message, '[full-cad]') || false }}
         run: |
           if [ "$FULL_REBUILD" = "true" ]; then
             xvfb-run -a python3 tools/render.py --site --force
