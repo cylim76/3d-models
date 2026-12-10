@@ -7,7 +7,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 | [001 · ESP32-C6 路由器外壳](model-001-esp32-c6-router/README.md) | [001-A](model-001-esp32-c6-router/001-a-standard/README.md) | 试装设计，尚未确认打印验证 |
 | [002 · 智能网关外壳](model-002-esp32-gateway/README.md) | [002-A](model-002-esp32-gateway/002-a-standard/README.md) | 仅开口底盒示例，硬件尺寸待测 |
 | [003 · 小智机器人外壳](model-003-xiaozhi-robot/README.md) | [003-A](model-003-xiaozhi-robot/003-a-standard/README.md) | 头部与机身为独立概念实体，非可装配外壳 |
-| [004 · rk3566-gateball](model-004-rk3566-gateball/README.md) | [004-A](model-004-rk3566-gateball/004-a-standard/README.md) | 待开发，暂无可渲染模型 |
+| [004 · rk3566-gateball](model-004-rk3566-gateball/README.md) | [004-A](model-004-rk3566-gateball/004-a-standard/README.md) | V0.2 外壳试装初稿 |
 
 [在线 3D 模型库](https://cylim76.github.io/3d-models/) · [模型登记表](models.json) · [Codex 规范](AGENTS.md)
 

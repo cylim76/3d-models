@@ -3,13 +3,70 @@
   "model_id": "004",
   "name": "standard",
   "title": "rk3566-gateball 标准设计",
-  "version": "0.1",
-  "status": "planned",
-  "cad": [],
+  "version": "0.2",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
   "registered_on": "2026-12-10",
   "updated_on": "2026-12-10",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "待开发，暂无可渲染模型",
-  "views": []
+  "description": "按 DC-A566B-V02 规格图制作的外壳试装初稿，接口和装配待实物验证",
+  "views": [
+    {
+      "id": "assembled",
+      "title": "合盖",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "assembled"
+      },
+      "camera": "0,0,0,58,0,150,300"
+    },
+    {
+      "id": "exploded",
+      "title": "爆炸",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/exploded.png",
+      "defines": {
+        "part": "exploded"
+      },
+      "camera": "0,0,0,58,0,150,300"
+    },
+    {
+      "id": "layout",
+      "title": "打印平铺",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/layout.png",
+      "defines": {
+        "part": "layout"
+      },
+      "camera": "0,0,0,58,0,150,300"
+    },
+    {
+      "id": "base",
+      "title": "底壳",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/base.png",
+      "defines": {
+        "part": "base"
+      },
+      "camera": "0,0,0,58,0,150,300"
+    },
+    {
+      "id": "lid",
+      "title": "上盖",
+      "source": "openscad/enclosure.scad",
+      "image": "preview/lid.png",
+      "defines": {
+        "part": "lid"
+      },
+      "camera": "0,0,0,58,0,150,300"
+    }
+  ],
+  "print_views": [
+    "base",
+    "lid"
+  ]
 }
