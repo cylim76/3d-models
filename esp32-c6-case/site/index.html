@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32-C6 外壳预览</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr;
+    background: #e9eef5; color: #1b2739; font: 16px system-ui, sans-serif }
+  header { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; padding: 1rem;
+    background: white; border-bottom: 1px solid #d5deea }
+  h1 { font-size: 1.1rem; margin: 0 auto 0 0 }
+  button, a { font: inherit; color: inherit; padding: .45rem .65rem }
+  button { background: white; border: 1px solid #9aabc1; border-radius: .4rem; cursor: pointer }
+  button[aria-pressed=true] { background: #203650; color: white }
+  main { position: relative; min-height: 65dvh; overflow: hidden }
+  canvas { display: block; touch-action: none }
+  #status { position: absolute; left: 1rem; bottom: .8rem; margin: 0; pointer-events: none }
+</style>
+<header>
+  <h1>ESP32-C6 外壳</h1>
+  <button data-view="layout" aria-pressed="true">零件</button>
+  <button data-view="assembled" aria-pressed="false">合盖</button>
+  <a href="./esp32-c6-devkitc-1-case.scad" download>下载 .scad</a>
+</header>
+<main id="viewer"><p id="status" role="status">正在加载 3D 模型…</p></main>
+<script type="module" src="./viewer.js?v=BUILD_VERSION"></script>
+</html>

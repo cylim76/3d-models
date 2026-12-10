@@ -7,6 +7,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型开发仓库。
 ## 项目
 - `libraries/`：通用参数化组件
 - `esp32-gateway/`：网关外壳原型
+- `esp32-c6-case/`：ESP32-C6-DevKitC-1 外壳试装版和交互预览
 - `xiaozhi-robot/`：机器人外壳原型
 - `pcb-brackets/`：电路板支架
 - `freecad/`：工程文件与 Python 脚本
