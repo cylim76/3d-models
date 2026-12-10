@@ -1,0 +1,12 @@
+**/output/*
+!**/output/.gitkeep
+*.FCStd1
+*.FCStd.*
+*.stl
+*.3mf
+*.step
+*.stp
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
