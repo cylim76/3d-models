@@ -1,0 +1,51 @@
+name: Generate Bambu P2S print profile
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/build_bambu_project.py'
+      - '.github/workflows/bambu-project.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bambu-project-001-a
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned official Bambu Studio
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/studio.AppImage" 'https://github.com/bambulab/BambuStudio/releases/download/v02.09.02.65/BambuStudio_ubuntu24.04-v02.09.02.65-20261208142859.AppImage'
+          echo "7a94fed5e851157dd6ec18877a7657dd6d6407284c592736d3144555ed5bc04c  $RUNNER_TEMP/studio.AppImage" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/studio.AppImage"
+          cd "$RUNNER_TEMP"
+          ./studio.AppImage --appimage-extract >/dev/null
+      - name: Install headless runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0t64 libglu1-mesa libgl1 libnss3 libwebkit2gtk-4.1-0
+      - name: Slice and validate official project
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          profiles="$(find "$RUNNER_TEMP/squashfs-root" -type d -path '*/profiles/BBL' -print -quit)"
+          test -n "$profiles"
+          xvfb-run -a python3 tools/build_bambu_project.py --design 001-A --studio "$RUNNER_TEMP/squashfs-root/AppRun" --profiles "$profiles"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M001-A-P2S-PETG
+          path: model-001-esp32-c6-router/001-a-standard/print/*-P2S-PETG.3mf
+          if-no-files-found: error
+      - name: Commit verified project to repository
+        run: |
+          git add -- ':(glob)model-001-esp32-c6-router/001-a-standard/print/*-P2S-PETG.3mf'
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Add official Bambu Studio P2S PETG sliced project'
+            git push origin HEAD:main
+          fi
