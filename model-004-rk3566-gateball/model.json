@@ -1,7 +1,7 @@
 {
   "id": "004",
-  "name": "pcb-brackets",
-  "title": "PCB 电路板支架",
+  "name": "rk3566-gateball",
+  "title": "rk3566-gateball",
   "next_design_id": "004-B",
   "designs": [
     {
