@@ -61,5 +61,10 @@
       },
       "camera": "0,0,0,55,0,25,200"
     }
+  ],
+  "print_views": [
+    "layout",
+    "base",
+    "lid"
   ]
 }

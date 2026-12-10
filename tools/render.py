@@ -59,7 +59,7 @@ def fingerprint(design, view, version):
             continue
         for file in sorted(folder.rglob("*")):
             rel = file.relative_to(folder)
-            if not file.is_file() or any(p in {"output","preview","tests","__pycache__",".git"} for p in rel.parts):
+            if not file.is_file() or any(p in {"output","preview","print","tests","__pycache__",".git"} for p in rel.parts):
                 continue
             if file.name in {"design.json","README.md","CHANGELOG.md",".gitkeep"}:
                 continue
@@ -125,6 +125,9 @@ def main():
         item = {k: info[k] for k in ("id","title","version","status","description","derived_from")}
         item["model_title"] = model["title"]
         item["views"] = []
+        item["print_files"] = []
+        keep_print = set()
+        print_ids = set(info.get("print_views", []))
         for view in info["views"]:
             if inside(design, view["source"]).suffix.lower() != ".scad":
                 raise ValueError("FreeCAD rendering requires a separate configured renderer")
@@ -132,12 +135,28 @@ def main():
             folder = site / "views" / info["id"] if args.site else design / "output"
             stl = folder / ((view["id"] if args.site else f"M{info['id']}-V{info['version']}-{view['id']}") + ".stl")
             used_keys.add(cached_view(design, view, png, stl, args.openscad, tool_version, args.force or not args.site))
+            if view["id"] in print_ids:
+                name = f"M{info['id']}-V{info['version']}-{view['id']}.stl"
+                target = design / "print" / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists() or target.read_bytes() != stl.read_bytes():
+                    shutil.copy2(stl, target)
+                keep_print.add(name)
+                if args.site:
+                    item["print_files"].append({"id":view["id"],"title":view["title"],
+                        "filename":name,"url":stl.relative_to(site).as_posix(),
+                        "repository_path":target.relative_to(ROOT).as_posix()})
             if args.site:
                 thumb = folder / png.name
                 shutil.copy2(png, thumb)
                 item["views"].append({"id":view["id"],"title":view["title"],
                     "image":thumb.relative_to(site).as_posix(),"stl":stl.relative_to(site).as_posix(),
                     "source":inside(design,view["source"]).relative_to(ROOT).as_posix()})
+        print_dir = design / "print"
+        if print_dir.is_dir():
+            for old in print_dir.glob(f"M{info['id']}-V*.stl"):
+                if old.name not in keep_print:
+                    old.unlink()
         manifest.append(item)
     if args.site:
         cache = ROOT / "website" / "output" / "cache"

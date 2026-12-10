@@ -3,6 +3,7 @@
 *.FCStd1
 *.FCStd.*
 *.stl
+!model-*/**/print/*.stl
 *.3mf
 *.step
 *.stp

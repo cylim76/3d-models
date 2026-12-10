@@ -9,7 +9,7 @@
 ## 工程约定
 - 默认 mm、角度为度，英文参数、中文说明；OpenSCAD 参数化、模块化，FreeCAD 保留可编辑 FCStd 和脚本。
 - 设计目录内 openscad/、freecad/、references/、preview/、tests/、output/ 按需创建；同系列 common/，跨系列 libraries/openscad/ 和 libraries/freecad/。未知实际尺寸标记待测；检查孔位、间隙、线缆、材料、方向和安全。
-- 输出 STL/STEP/3MF 默认不入库，保存在独立设计 output/；命名 MNNN-A-V1.2-base.stl 等。未授权不打印或额外部署；不要提交公司内部资料、凭据或敏感照片。承重及安全关键设计须额外工程验证。
+- 临时输出 STL/STEP/3MF 保存在独立设计 output/，不入库；最新可打印 STL 单独放 print/ 并提交，命名 MNNN-A-V1.2-base.stl 等。未授权不打印或额外部署；不要提交公司内部资料、凭据或敏感照片。承重及安全关键设计须额外工程验证。
 ## 预览和测试
 - 设计有几何修改时更新版本、CHANGELOG 和对应 PNG；真实 CAD 渲染图片提交 Git。运行 python tools/render.py --design NNN-A；登记 design.json 的 views。网页按登记表自动生成清单。
 - preview/assembled.png：组装外观（单件为其整体外观）；多零件且已有装配定义的设计须提供 exploded.png（爆炸）、layout.png（平铺打印）；未实现的装配/布局注明缺失，不伪造图片。interior.png、front.png、rear.png、left.png、right.png、top.png、bottom.png、section.png、dimensions.png、detail-*.png、section-*.png 按需扩展。
@@ -26,3 +26,8 @@
 - 未运行的检查如实报告，不能用非空网格检查代替尺寸、装配或实际打印验证。
 - 已授权的推送任务完成所选模式检查后提交，报告修改范围、版本、测试结果和提交号；普通开发不阻塞等待网页发布，未完成的 CI 不宣称通过。
 - 自动构建复用未变化的 CAD 输入缓存；公共库变更保守扩大影响范围，缓存不存在或失效则重新构建。
+
+## 打印文件管理
+- design.json 的 print_views 列出明确可打印的登记视图 ID，通常为 layout（全套）、base（底壳）、lid（上盖）。单零件可只登记该零件。未验证的试装文件须标注状态；概念实体、组装展示和爆炸图不作为打印文件。
+- 渲染成功后，将最新登记的可打印 STL 复制到 print/，版本或登记变化时删除该目录中被替代的同设计生成 STL；Git 历史保留旧版本。各独立设计共存。README 及网页给出下载入口。
+- 每次授权推送由本地或 CI 生成真实 STL，与 PNG 一同提交；失败不覆盖为假数据，未完成应报告。默认标准模式不变。

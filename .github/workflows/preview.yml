@@ -49,13 +49,13 @@ jobs:
         with:
           path: website/output/cache
           key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
-      - name: Commit real CAD preview PNGs
+      - name: Commit CAD preview PNGs and printable STLs
         run: |
-          git add -- ':(glob)model-*/**/preview/*.png'
+          git add -A -- ':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl'
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Update CAD preview PNGs for ${GITHUB_SHA:0:7}"
+            git commit -m "Update CAD previews and print files for ${GITHUB_SHA:0:7}"
             git push origin HEAD:main
           fi
       - uses: actions/upload-pages-artifact@v3

@@ -14,7 +14,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 ## 管理方式
 - model-NNN-name 是永久模型系列，NNN-a-name 是可独立开发、可共存的设计。普通改进升级 V主.次，独立用途不同的设计另建分型并留在 main，Git 保存过程历史。
 - models.json → model.json → design.json。派生或融合记录多个来源的 ID、版本、提交和组件，来源保持不变；编号永不复用。
-- 每个设计保存源文件、README、CHANGELOG、真实 CAD 预览图；参考资料、实物照片与生成文件按需分目录。
+- 每个设计保存源文件、README、CHANGELOG、真实 CAD 预览图及 print/ 中当前可打印 STL（试装状态需注明）；参考资料、实物照片与生成文件按需分目录。
 
 ## 常用命令
 - `python tools/validate.py`：检查模型登记及路径。

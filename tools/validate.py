@@ -47,6 +47,11 @@ def validate():
                 raise ValueError(f"Invalid preview image path: {image}")
             if "parameters" in v and not inside(p, v["parameters"]["file"]).is_file():
                 raise ValueError(f"Missing parameters: {did}")
+        printable = d.get("print_views", [])
+        if not isinstance(printable,list) or any(not isinstance(x,str) for x in printable):
+            raise ValueError(f"Invalid print_views: {did}")
+        if len(set(printable)) != len(printable) or not set(printable).issubset(view_ids) or set(printable) & {"assembled","exploded"}:
+            raise ValueError(f"Invalid print view selection: {did}")
         for origin in d["derived_from"]:
             if not all(origin.get(k) for k in ("id", "version", "commit", "components")):
                 raise ValueError(f"Incomplete provenance: {did}")

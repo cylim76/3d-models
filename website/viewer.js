@@ -6,6 +6,7 @@ const metadata = document.querySelector('#metadata');
 const source = document.querySelector('#model-source');
 const preview = document.querySelector('#preview');
 const imageLink = document.querySelector('#image-link');
+const printLinks = document.querySelector('#print-links');
 let catalogue;
 const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
@@ -164,6 +165,24 @@ function choose() {
     const origins = d.derived_from.map(o => o.id + ' V' + o.version).join(' + ') || '原始设计';
     metadata.textContent = d.id + ' · V' + d.version + ' · ' + d.status + ' · 来源：' + origins + ' · ' + d.description;
     viewNav.replaceChildren();
+    printLinks.replaceChildren();
+    const printFiles = d.print_files || [];
+    if (printFiles.length) {
+        const label = document.createElement('strong');
+        label.textContent = '下载打印 STL：';
+        printLinks.append(label);
+        for (const f of printFiles) {
+            const a = document.createElement('a');
+            a.href = f.url;
+            a.download = f.filename;
+            a.textContent = ({layout:'全套',base:'仅底壳',lid:'仅上盖'})[f.id] || f.title;
+            a.title = f.filename;
+            printLinks.append(a);
+        }
+        const note = document.createElement('small');
+        note.textContent = d.status === 'development' ? '（试装版，尚未实物验证）' : '（请按设计说明检查打印条件）';
+        printLinks.append(note);
+    }
     preview.hidden = imageLink.hidden = source.hidden = true;
     faces = [];
     scheduleDraw();
