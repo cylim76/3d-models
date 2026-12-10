@@ -12,7 +12,10 @@ def main():
     source = (ROOT / args.source).resolve()
     if ROOT not in source.parents or source.suffix.lower() != ".scad" or not source.is_file():
         parser.error("Expected an existing .scad file inside the repository")
-    output = source.parent / "output" / (source.stem + ".stl")
+    relative = source.relative_to(ROOT)
+    project = ROOT / relative.parts[0]
+    output_dir = project / "output" if project.name.startswith("model-") else source.parent / "output"
+    output = output_dir / (source.stem + ".stl")
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([args.openscad, "-o", str(output), str(source)], check=True)
     if not output.is_file() or output.stat().st_size == 0:

@@ -4,20 +4,27 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型开发仓库。
 
 面向 Windows、macOS、Linux 和 Codex Cloud 协同开发。所有尺寸默认以 mm 为单位。
 
-## 项目
+## 模型项目（统一 model- 前缀）
+- `model-esp32-c6-router/`：ESP32-C6 路由器保护外壳及交互预览
+- `model-esp32-gateway/`：智能网关外壳原型
+- `model-xiaozhi-robot/`：机器人外壳原型
+- `model-pcb-brackets/`：电路板支架
+
+## 公共资源
 - `libraries/`：通用参数化组件
-- `esp32-gateway/`：网关外壳原型
-- `esp32-c6-case/`：ESP32-C6-DevKitC-1 外壳试装版和交互预览
-- `xiaozhi-robot/`：机器人外壳原型
-- `pcb-brackets/`：电路板支架
-- `freecad/`：工程文件与 Python 脚本
+- `freecad/`：公共 FreeCAD 示例和脚本；具体模型工程归属各模型项目
 - `tools/`：构建工具
+- `.github/`：自动构建与预览发布
+
+每个独立模型使用一个 `model-<name>/` 目录。源文件按需放在 `openscad/`、`freecad/`，其余目录如 `references/`、`preview/`、`tests/`、`output/` 按需创建。每个模型保留 README；多个零件和版本归属同一个项目。生成文件默认放项目根目录的 output/。
 
 ## 在线预览
 
-[打开 3D 模型列表](https://cylim76.github.io/3d-models/)。目前可查看 ESP32-C6 外壳、ESP32 网关外壳 Demo、小智机器人头部与机身。推送到 `main` 后，GitHub Actions 会重新渲染列表中的模型并发布。
+[打开 3D 模型列表](https://cylim76.github.io/3d-models/)。目前可查看 ESP32-C6 Router 外壳、ESP32 网关外壳 Demo、小智机器人头部与机身。推送到 `main` 后，GitHub Actions 会重新渲染列表中的模型并发布。
 
 ## 变更记录
+
+- 统一模型目录 model- 前缀，C6 项目更名为 ESP32-C6 Router，并统一 OpenSCAD 源文件目录。
 
 - 在线预览加入 ESP32 网关和小智机器人模型。
 

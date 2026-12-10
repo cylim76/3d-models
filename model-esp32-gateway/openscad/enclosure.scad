@@ -1,4 +1,4 @@
-use <../libraries/rounded_box.scad>
+use <../../libraries/rounded_box.scad>
 /* [Enclosure] */
 length=150;
 width=100;
