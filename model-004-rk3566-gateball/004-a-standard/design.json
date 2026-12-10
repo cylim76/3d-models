@@ -3,7 +3,7 @@
   "model_id": "004",
   "name": "standard",
   "title": "rk3566-gateball 标准设计",
-  "version": "0.2",
+  "version": "0.3",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-10",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "按 DC-A566B-V02 规格图制作的外壳试装初稿，接口和装配待实物验证",
+  "description": "外壳右侧加宽，预留 ESP32 和 RXB6 空间；接口沿用 V0.2 开孔，装配待实测",
   "views": [
     {
       "id": "assembled",

@@ -23,10 +23,19 @@ lip_h = 1.6;
 lip_t = 1.8;
 show_vents = true;
 
+bay_w = 35;       // Width clear of the divider, before lid tabs.
+divider_t = 2;
+divider_h = 8;
+wire_gap = [36, 58]; // Along Y; leaves a floor-level opening for the harness.
+esp32_size = [25, 59, 16]; // Measured total envelope, including pins and antenna.
+esp32_y = 32;             // Long axis along Y; blank RXB6 area at the -Y end.
+
 // Inner cavity limits. Extra space on the right for the edge header,
 // and behind the PCB for the external connectors shown in the drawing.
 cavity_min = [-0.8, -0.8];
-cavity_max = [pcb_size.x + 4, pcb_size.y + 2.8];
+divider_x = pcb_size.x + 4;
+bay_x = divider_x + divider_t;
+cavity_max = [bay_x + bay_w, pcb_size.y + 2.8];
 outer_min = cavity_min - [wall, wall];
 outer_max = cavity_max + [wall, wall];
 pcb_top = floor_t + standoff_h + pcb_size.z;
@@ -49,6 +58,12 @@ ports = [
 
 assert(pilot_d < pcb_hole_d && boss_d > pcb_hole_d);
 assert(lip_h < roof_clearance);
+assert(bay_w >= esp32_size.x + 2 * (lip_t + lip_gap));
+assert(esp32_y >= cavity_min.y + corner_r &&
+       esp32_y + esp32_size.y <= cavity_max.y - 0.7);
+assert(rim_z - floor_t >= esp32_size.z + 1.5);
+assert(cavity_min.y < wire_gap[0] && wire_gap[0] < wire_gap[1] &&
+       wire_gap[1] < cavity_max.y);
 assert(part == "assembled" || part == "exploded" || part == "layout" ||
        part == "base" || part == "lid");
 
@@ -56,6 +71,12 @@ module footprint(lo, hi, r, h) {
     linear_extrude(height = h)
         translate(lo + [r,r])
             offset(r = r) square(hi - lo - [2*r,2*r]);
+}
+
+module bay_divider() {
+    for (span = [[cavity_min.y, wire_gap[0]], [wire_gap[1], cavity_max.y]])
+        translate([divider_x, span[0] - eps, floor_t - eps])
+            cube([divider_t, span[1] - span[0] + 2*eps, divider_h + eps]);
 }
 
 module base() {
@@ -66,6 +87,7 @@ module base() {
                 translate([0,0,floor_t])
                     footprint(cavity_min, cavity_max, 0.7, rim_z);
             }
+            bay_divider();
             // The pilot holes stop at the floor.
             for (p = pcb_holes)
                 translate([p.x,p.y,floor_t - eps])
