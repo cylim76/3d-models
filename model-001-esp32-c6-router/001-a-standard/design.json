@@ -3,7 +3,7 @@
   "model_id": "001",
   "name": "standard",
   "title": "ESP32-C6 路由器外壳 · 标准设计",
-  "version": "0.3",
+  "version": "0.4",
   "status": "development",
   "cad": [
     "openscad"

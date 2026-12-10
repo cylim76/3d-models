@@ -1,4 +1,4 @@
-// 001-A V0.3. mm; X width, Y USB -> antenna, Z height.
+// 001-A V0.4. mm; X width, Y USB -> antenna, Z height.
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 use <../../../libraries/openscad/snap_fit.scad>
@@ -22,7 +22,7 @@ lid_post_trim=[0,undef,2.6,2.6];
 snap_ys=[18,40]; snap_t=1.3; snap_w=5; snap_h=5.4; snap_hook=0.6;
 slot_ys=[6,12,24,30,35,48,54]; slot_h=12; slot_w=3; slot_z=10.5;
 button_arm=12; button_width=5; button_gap=0.65; button_flex=1; button_stem_d=3; button_stem_extension=1;
-label_enabled=true; brand="LUCAS DESIGN"; model_version="M001-A V0.3";
+label_enabled=true; brand="LUCAS DESIGN"; model_version="M001-A V0.4";
 eps=0.02; $fn=36;
 x0=-side_gap-wall; y0=-front_gap-wall; ow=board_w+2*(side_gap+wall); ol=total_l+front_gap+rear_gap+2*wall;
 pcb_mid=floor_t+pin_clearance+below_pcb_center; pcb_bottom=pcb_mid-board_t/2; pcb_top=pcb_mid+board_t/2;
@@ -44,7 +44,7 @@ module base() {
                 cylinder(d=support_d,h=pcb_bottom-floor_t+eps);
                 cylinder(d1=support_d+1,d2=support_d,h=0.6);
             }
-            if(label_enabled) translate([board_w/2,39,floor_t]) model_label(brand,model_version,"BASE");
+            if(label_enabled) translate([board_w/2,39,floor_t]) model_label(brand,model_version,"BASE",2.5,0.4,2.2,0.04);
         }
         for(cx=usb_x)
             translate([cx,y0,pcb_top+(usb_z_bottom+usb_z_top)/2])
@@ -96,7 +96,8 @@ module lid() {
                     translate([-side_gap+lid_gap,snap_y,lid_t]) mirror([1,0,0]) snap_tab(snap_w,snap_t,snap_h,snap_hook);
                     translate([board_w+side_gap-lid_gap,snap_y,lid_t]) snap_tab(snap_w,snap_t,snap_h,snap_hook);
                 }
-                if(label_enabled) translate([board_w/2,8,lid_t]) model_label(brand,model_version,"LID",2.2,0.35);
+                if(label_enabled) translate([board_w/2,56.5,lid_t])
+                    scale([0.9,1,1]) model_label(brand,model_version,"LID",2.5,0.4,2.2,0.04);
             }
             translate([board_w/2,40.5,0]) ventilation_grid(5,5,3.5,2,lid_t,[19,19],6,edge_r);
             for(p=button_xy) translate([p[0],p[1],0]) cantilever_cut(button_arm,button_width,button_gap,lid_t,button_flex,
