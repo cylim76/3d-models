@@ -34,8 +34,7 @@
 - 打印为底壳和一体上盖两个零件；PETG 建议先试打印卡扣与按键，检查回弹及装配、插头空间、悬空和层间强度。未验证，不得强压 PCB。圆角孔口为离散曲面，实际 R0.3 效果取决于喷嘴与层高。
 
 ## 下载打印文件（试装版）
-- [P2S 0.4 mm 喷嘴 / PETG 切片 3MF](print/M001-A-V0.4-P2S-PETG.3mf)，0.16 mm 层高，纹理 PEI 板，预计 1 小时 8 分。已核对[凸字层走线](print/M001-A-V0.4-P2S-0.4-letter-toolpaths.png)，尚未试印。
-- [P2S 0.2 mm 喷嘴 / PETG 切片文件](print/M001-A-V0.4-P2S-0.2-PETG.3mf)，层高 0.10 mm，纹理 PEI 板。Bambu Studio 估时约 4 小时 14 分钟，尚未试印。
+- **默认下载**：[P2S 0.4 mm 喷嘴 / PETG 切片 3MF](print/M001-A-V0.4-P2S-PETG.3mf)，0.16 mm 层高，纹理 PEI 板，预计 1 小时 8 分。已核对[凸字层走线](print/M001-A-V0.4-P2S-0.4-letter-toolpaths.png)，尚未试印。
 - [通用 3MF：独立 BASE + LID 对象](print/M001-A-V0.4.3mf)；导入后选择 P2S、喷嘴、热床及 PLA/PETG 配置。不含切片参数。
 - [全套：底壳＋上盖](print/M001-A-V0.4-layout.stl)
 - [仅底壳](print/M001-A-V0.4-base.stl)
