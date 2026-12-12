@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.3, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,bezel,lid,base-slide]
+// 003-A V0.4, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,bezel,lid,base-slide,joint,screen-shell,screen-connector,fork,yaw-base,rosette,shim,axle-keeper,yaw-clip]
 base_size = [100,72,27.6];
 wall = 2.4;
 deck_t = 2.4;
@@ -16,11 +16,10 @@ rail_stem_t = 1.25;
 rail_drop = 1.45;
 rail_t = 1.35;
 rail_z = base_size.z-rail_drop-rail_t;
-head_size = [90,50,63];
-head_y = 16;
-screen_tilt = 8;
+head_size = [90,14,60];
+screen_tilt = 7.5;
+screen_yaw = 0;
 neck_y = 37;
-neck_h = 19;
 // Screen dimensions are width, height, thickness, in landscape orientation (rotated clockwise when viewed from the front).
 screen_window = [49,37];
 screen_module = [78,49,5];
@@ -60,6 +59,9 @@ mic_hole_rings = [[2.3,1.2,6,30],[4.1,1.5,12,15],[6.2,1.5,16,11.25]]; // Radius,
 mic_rim_radii = [7.35,8.5];
 mic_rim_raise = 0.4;
 mic_rim_round = 0.2;
+lg_xz = [13.5,base_size.z/2];
+lg_badge_raise = 0.95;
+lg_engrave_depth = 0.52;
 mic_pcb_t = 1.6;
 mic_pcb_fit = 0.3;
 mic_depth = 5;
@@ -67,9 +69,9 @@ dock_x = 19;
 dock_pin = [9,6,1.6];
 dock_gap = 0.3;
 // Rear views are mirrored relative to the front. These X positions are model coordinates.
-rear_panel_y = 45.8;
-rear_panel_z = 19.5;
-rear_panel_size = [43,15];
+rear_panel_y = 12.6;
+rear_panel_z = 12.5;
+rear_panel_size = [43,9];
 rear_wire_ports = [[39,10,4.5],[61,5,4.5]]; // X, width, height; bare wire bundles.
 // PH-style receptacle envelopes: confirm the actual housings before printing.
 rear_socket_z = 12.3;
@@ -207,6 +209,26 @@ module mic_axis() {
     translate([mic_xz.x,0,mic_xz.y]) rotate([-90,0,0]) children();
 }
 
+module lg_mark() {
+    polygon(concat(
+        [for (a=[58:3:360]) [6.1*cos(a),6.1*sin(a)]],
+        [for (a=[360:-3:58]) [5.15*cos(a),5.15*sin(a)]]
+    ));
+    translate([1.5,-0.475]) square([4.55,0.95]);
+    translate([-0.48,-3.15]) square([0.95,6.28]);
+    translate([-0.48,-3.15]) square([2.26,0.95]);
+    translate([-2.25,2.04]) circle(d=1.65);
+}
+
+module lg_badge() {
+    translate([lg_xz.x,0,lg_xz.y]) rotate([90,0,0])
+        difference() {
+            translate([0,0,-eps]) cylinder(d1=16.2,d2=15.6,h=lg_badge_raise+eps,$fn=72);
+            translate([0,0,lg_badge_raise-lg_engrave_depth])
+                linear_extrude(height=lg_engrave_depth+eps) lg_mark();
+        }
+}
+
 module mic_front_rim() {
     inner_round = [
         for (angle=[0:15:90])
@@ -276,6 +298,7 @@ module chassis() {
             speaker_supports();
             mic_mount();
             mic_front_rim();
+            lg_badge();
             both_sides() chassis_slide_rib();
         }
         for (port=rear_sockets)
@@ -355,26 +378,32 @@ assert((screen_mount_pitch.x-screen_boss_d)/2>screen_glass.x/2);
 
 module monitor_shell() {
     difference() {
-        hull() {
-            monitor_profile(head_size.x-2,head_size.z-1.5,8,bezel_depth+2*eps,head_size.z/2);
-            monitor_profile(head_size.x,head_size.z,8,5,head_size.z/2);
-            monitor_profile(head_size.x-2,head_size.z-1,7,17,head_size.z/2);
-            monitor_profile(head_size.x-14,head_size.z-9,8,39,head_size.z/2);
-            monitor_profile(head_size.x-28,head_size.z-16,8,head_size.y,head_size.z/2);
+        union() {
+            difference() {
+                hull() {
+                    monitor_profile(head_size.x-2,head_size.z-1.5,5,bezel_depth+2*eps,head_size.z/2);
+                    monitor_profile(head_size.x,head_size.z,5,5,head_size.z/2);
+                    monitor_profile(head_size.x,head_size.z,5,8,head_size.z/2);
+                    monitor_profile(head_size.x-5,head_size.z-5,4,head_size.y,head_size.z/2);
+                }
+                hull() {
+                    monitor_profile(screen_module.x+3,screen_module.y+2,3,bezel_depth-2*eps,head_size.z/2);
+                    monitor_profile(screen_module.x+3,screen_module.y+2,3,8.5,head_size.z/2);
+                    monitor_profile(head_size.x-11,head_size.z-11,3,head_size.y-wall,head_size.z/2);
+                }
+            }
+            // Spread the connector load across the back wall, below the PCB.
+            translate([base_size.x/2-14,head_size.y-dock_wall,
+                       head_pivot_z-7])
+                cube([28,dock_wall-0.6,15]);
         }
-        // Leave a closed rear wall behind the recessed cable panel.
-        hull() {
-            monitor_profile(screen_module.x+3,screen_module.y+2,3,bezel_depth-2*eps,head_size.z/2);
-            monitor_profile(screen_module.x+3,screen_module.y+2,3,13,head_size.z/2);
-            monitor_profile(head_size.x-21,head_size.z-16,6,38,head_size.z/2);
-            monitor_profile(head_size.x-34,head_size.z-22,6,rear_panel_y-wall,head_size.z/2);
-        }
-        // The pocket floor is an XZ plane, parallel to the display face.
+        // Recess the cable exit so the screen has a flat rear print surface.
         rear_opening(base_size.x/2,rear_panel_y,rear_panel_z,rear_panel_size.x,
                      rear_panel_size.y,head_size.y-rear_panel_y+2*eps,1.6);
         for (port=rear_wire_ports)
             rear_opening(port[0],rear_panel_y-wall-1,rear_panel_z,
                          port[1],port[2],wall+1+eps,0.9);
+        screen_mount_slots();
     }
 }
 
@@ -382,8 +411,8 @@ module screen_bezel() {
     difference() {
         union() {
             hull() {
-                monitor_profile(head_size.x-4,head_size.z-3,8,eps,head_size.z/2);
-                monitor_profile(head_size.x-2,head_size.z-1.5,8,bezel_depth,head_size.z/2);
+                monitor_profile(head_size.x-4,head_size.z-3,5,eps,head_size.z/2);
+                monitor_profile(head_size.x-2,head_size.z-1.5,5,bezel_depth,head_size.z/2);
             }
             for (p=screen_hole_centers())
                 translate([p.x,screen_pcb_front,p.y]) rotate([90,0,0])
@@ -464,70 +493,34 @@ module speaker_envelope() {
 
 color_body="#DDD0BC";
 color_monitor="#E5DAC8";
-module neck_profile(w,d,z) {
-    translate([base_size.x/2,neck_y,z]) scale([w/2,d/2,1])
-        cylinder(r=1,h=eps);
-}
-
-module monitor_stand() {
-    difference() {
-        union() {
-            hull() {
-                neck_profile(52,32,0);
-                neck_profile(49,29,2.5);
-                neck_profile(32,22,4.5);
-            }
-            // Curved wineglass-like waist built as a series of tangent transitions.
-            for (profile=[
-                [32,22,4.5,23,17,7.5],
-                [23,17,7.5,18,14,11.5],
-                [18,14,11.5,20,16,15.5],
-                [20,16,15.5,31,20,neck_h],
-                [31,20,neck_h,36,23,neck_h+2.2]
-            ])
-                hull() {
-                    neck_profile(profile[0],profile[1],profile[2]);
-                    neck_profile(profile[3],profile[4],profile[5]);
-                }
-            for (x=pin_x())
-                centered_slot(x,neck_y,-dock_pin.z,dock_pin.x,dock_pin.y,
-                              dock_pin.z+1,0.9);
-        }
-    }
-}
-
-module monitor_pose() {
-    translate([0,head_y,neck_h+1.5]) rotate([-screen_tilt,0,0]) children();
-}
-
-module monitor(show_screen=false,bezel_pull=0) {
-    color(color_monitor) union() {
-        monitor_stand();
-        monitor_pose() monitor_shell();
-    }
-    monitor_pose() translate([0,-bezel_pull,0]) {
-        color(color_monitor) screen_bezel();
-        if (show_screen) display_preview();
-    }
-}
+include <display_mount.scad>
 
 if (part=="assembled") {
     color(color_body) chassis();
     color(color_body) translate([0,0,base_size.z]) deck();
-    translate([0,0,base_size.z+deck_t+0.08]) monitor(true);
+    translate([0,0,base_size.z+deck_t]) display_mount(true);
 }
 if (part=="exploded") {
     color(color_body) chassis();
     hardware_envelopes();
     color(color_body) translate([0,0,base_size.z+15]) deck();
-    translate([0,0,base_size.z+deck_t+40]) monitor(true,13);
+    translate([0,0,base_size.z+deck_t+27]) display_mount(true,1);
 }
 if (part=="layout") {
     color(color_body) chassis();
     color(color_body) translate([base_size.x+10,0,0]) deck_print_pose();
-    translate([0,base_size.y+36,dock_pin.z]) monitor(false,15);
+    display_print_layout();
 }
-if (part=="head") monitor();
+if (part=="head") screen_head(true);
+if (part=="joint") display_mount(spread=1,show_head=false);
+if (part=="screen-shell") monitor_shell();
+if (part=="screen-connector") screen_connector();
+if (part=="fork") rotating_stand();
+if (part=="yaw-base") swivel_base();
+if (part=="rosette") pitch_rosette();
+if (part=="shim") pitch_shim();
+if (part=="axle-keeper") axle_keeper();
+if (part=="yaw-clip") swivel_clip();
 if (part=="body") color(color_body) chassis();
 if (part=="lid") color(color_body) deck_print_pose();
 if (part=="base-slide") {

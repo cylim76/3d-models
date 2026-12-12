@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.3",
+  "version": "0.4",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-12",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "CRT 横屏与收腰托架，30 mm 机箱配后插滑盖，喇叭抬高与 S3 错层安装",
+  "description": "薄屏与可拆双轴支架，30 mm 机箱配后插滑盖和前壁 LG 阴刻圆章",
   "views": [
     {
       "id": "assembled",
@@ -22,7 +22,7 @@
       "defines": {
         "part": "assembled"
       },
-      "camera": "0,0,0,60,0,325,260"
+      "camera": "0,0,0,70,0,18,260"
     },
     {
       "id": "exploded",
@@ -33,6 +33,16 @@
         "part": "exploded"
       },
       "camera": "0,0,0,60,0,325,260"
+    },
+    {
+      "id": "joint",
+      "title": "双轴关节拆解",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-joint.png",
+      "defines": {
+        "part": "joint"
+      },
+      "camera": "0,0,0,74,0,145,180"
     },
     {
       "id": "layout",
