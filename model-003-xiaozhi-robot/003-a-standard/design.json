@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.6",
+  "version": "0.8",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-13",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "薄屏、8° 固定仰角弯颈和 Ø16 mm 穿线孔，前框外观面朝上摆放",
+  "description": "薄屏、带 16 × 26 mm 穿线孔的弯颈和可在机箱与独立支架间换装的微缩键盘",
   "views": [
     {
       "id": "assembled",
@@ -35,6 +35,16 @@
       "camera": "0,0,0,32,0,12,230"
     },
     {
+      "id": "keyboard-fit",
+      "title": "键盘侧滑连接",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-keyboard-fit.png",
+      "defines": {
+        "part": "keyboard-fit"
+      },
+      "camera": "0,0,0,82,0,19,230"
+    },
+    {
       "id": "exploded",
       "title": "爆炸",
       "source": "openscad/retro-desktop.scad",
@@ -43,6 +53,16 @@
         "part": "exploded"
       },
       "camera": "0,0,0,60,0,325,260"
+    },
+    {
+      "id": "standalone",
+      "title": "独立显示器与键盘",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-standalone.png",
+      "defines": {
+        "part": "standalone"
+      },
+      "camera": "0,0,0,71,0,20,230"
     },
     {
       "id": "stand",

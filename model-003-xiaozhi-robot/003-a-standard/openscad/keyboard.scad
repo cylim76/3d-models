@@ -4,6 +4,13 @@ keyboard_pitch = [5.6,5.6];
 keyboard_margin = [3,3.8];
 keyboard_legends = true;
 keyboard_case_h = [3,5];
+keyboard_case_gap = 0.45;
+keyboard_track_z = 3.2;
+keyboard_track_depth = 1.2;
+keyboard_track_height = [1.45,2.4]; // Mouth, bottom of the dovetail.
+keyboard_track_back = 3.25;
+keyboard_tongue_length = 90;
+keyboard_tongue_lead = 1.5;
 keyboard_nav_column = 15.55;
 keyboard_numpad_column = 19.10;
 keyboard_rows = [
@@ -23,8 +30,59 @@ function key_offset(row,i) = i==0 ? 0 : key_offset(row,i-1)+row[i-1].x;
 function keyboard_deck_z(y) =
     keyboard_case_h.x+(keyboard_case_h.y-keyboard_case_h.x)*y/keyboard_size.y;
 
+// A trapezoidal section extruded across the front of the chassis.
+module keyboard_track_section(x,span,y0,y1,h0,h1) {
+    translate([x,0,keyboard_track_z]) rotate([90,0,90]) linear_extrude(height=span)
+        polygon([[y0,-h0/2],[y1,-h1/2],[y1,h1/2],[y0,h0/2]]);
+}
+
+module keyboard_track(width=base_size.x) {
+    keyboard_track_section(-eps,width+2*eps,-eps,keyboard_track_depth,
+                           keyboard_track_height.x,keyboard_track_height.y);
+}
+
+module keyboard_track_backing() {
+    top = keyboard_track_z+keyboard_track_height.y/2+0.6;
+    intersection() {
+        rounded_prism(base_size.x,base_size.y,top,5);
+        translate([0,wall-eps,wall-eps])
+            cube([base_size.x,keyboard_track_back-wall+eps,top-wall+eps]);
+    }
+}
+
+module keyboard_tail() {
+    edge_y = keyboard_size.y;
+    track_face = edge_y+keyboard_case_gap;
+    tip = track_face+keyboard_track_depth-0.2;
+    x0 = (keyboard_size.x-keyboard_tongue_length)/2;
+    x1 = x0+keyboard_tongue_length;
+    // The low rear edge tapers into the existing shell at both ends.
+    hull() {
+        centered_slot(keyboard_size.x/2,edge_y-0.9,keyboard_track_z-0.65,
+                      keyboard_size.x-6,1.65,1.3,0.72);
+        centered_slot(keyboard_size.x/2,edge_y-0.1,keyboard_track_z-0.5,
+                      keyboard_size.x-9,0.8,1.0,0.35);
+    }
+    keyboard_track_section(x0,keyboard_tongue_length,edge_y-eps,track_face+eps,1.02,1.02);
+    keyboard_track_section(x0+keyboard_tongue_lead,
+                           keyboard_tongue_length-2*keyboard_tongue_lead,
+                           track_face,tip,1.02,1.86);
+    for (right=[false,true]) hull() {
+        keyboard_track_section(right ? x1-eps : x0,eps,track_face,
+                               tip-0.25,1.02,1.25);
+        keyboard_track_section(right ? x1-keyboard_tongue_lead-eps : x0+keyboard_tongue_lead,
+                               eps,track_face,tip,1.02,1.86);
+    }
+}
+
+module keyboard_in_track(offset_x=0,center_x=base_size.x/2,front_y=0) {
+    translate([center_x-keyboard_size.x/2+offset_x,
+               front_y-keyboard_size.y-keyboard_case_gap,0]) keyboard();
+}
+
 module keyboard_case() {
     color("#ADA394") rounded_prism(keyboard_size.x,keyboard_size.y,1.2,3.4);
+    color(color_body) keyboard_tail();
     color(color_body)
         intersection() {
             translate([0,0,1.15]) rounded_prism(keyboard_size.x,keyboard_size.y,

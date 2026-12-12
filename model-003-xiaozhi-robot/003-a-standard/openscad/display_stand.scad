@@ -5,8 +5,10 @@ dock_centers = [-8,8];
 screen_dock_z = 26;
 stand_center_y = 43;
 stand_foot = [52,24.5,4.6];
+stand_front_height = 6.4;
+stand_rise = 10;
 stand_cable_d = 16;
-stand_cable_z = 19.5;
+stand_cable_lower_z = 19.5;
 // Cubic control sections: [height, front/back centre, width, depth].
 stand_neck_controls = [[4.4,1.5,31,17],[12.8,1.5,30,16],
                        [23.4,-4.7,28.8,13.5],[31.5,-12.1,27,9]];
@@ -31,7 +33,7 @@ module screen_mount_slots() {
 }
 
 module fixed_screen_pose() {
-    translate([0,-17.5,34]) rotate([-screen_tilt,0,0])
+    translate([0,-17.5,34+stand_rise]) rotate([-screen_tilt,0,0])
         translate([-base_size.x/2,-head_size.y,-screen_dock_z]) children();
 }
 
@@ -59,7 +61,8 @@ module stand_neck_section(section) {
 
 function stand_neck_at(t) = let(u=1-t)
     u*u*u*stand_neck_controls[0]+3*u*u*t*stand_neck_controls[1]+
-    3*u*t*t*stand_neck_controls[2]+t*t*t*stand_neck_controls[3];
+    3*u*t*t*stand_neck_controls[2]+t*t*t*stand_neck_controls[3]+
+    [stand_rise*t,0,0,0];
 
 module stand_curved_neck() {
     for (i=[0:stand_neck_steps-1]) hull() {
@@ -75,15 +78,31 @@ module stand_curved_neck() {
     }
 }
 
+module stand_base() {
+    front = -stand_foot.y/2;
+    shoulder = front+keyboard_track_depth+1.1;
+    blend = stand_front_height-stand_foot.z;
+    intersection() {
+        centered_slot(0,0,0,stand_foot.x,stand_foot.y,stand_front_height,6);
+        translate([-stand_foot.x/2,0,0]) rotate([90,0,90])
+            linear_extrude(height=stand_foot.x)
+                polygon([[front,0],[-front,0],[-front,stand_foot.z],
+                         [shoulder+blend,stand_foot.z],[shoulder,stand_front_height],
+                         [front,stand_front_height]]);
+    }
+}
+
 module fixed_stand() {
     difference() {
         union() {
-            centered_slot(0,0,0,stand_foot.x,stand_foot.y,stand_foot.z,6);
+            stand_base();
             stand_curved_neck();
             fixed_screen_pose() screen_support_fasteners();
         }
-        translate([0,-stand_foot.y,stand_cable_z]) rotate([-90,0,0])
-            cylinder(d=stand_cable_d,h=2*stand_foot.y,$fn=96);
+        hull() for (z=[stand_cable_lower_z,stand_cable_lower_z+stand_rise])
+            translate([0,-stand_foot.y,z]) rotate([-90,0,0])
+                cylinder(d=stand_cable_d,h=2*stand_foot.y,$fn=96);
+        translate([-stand_foot.x/2,-stand_foot.y/2,0]) keyboard_track(stand_foot.x);
         for (x=[-dock_x,dock_x])
             centered_slot(x,neck_y-stand_center_y,-eps,
                           key_head.x+2*key_fit,key_head.y+2*key_fit,
@@ -112,6 +131,12 @@ module display_mount(show_screen=false,spread=0) {
         translate([0,-12*spread,10*spread]) fixed_screen_pose()
             screen_head(show_screen,8*spread);
     }
+}
+
+module standalone_display(keyboard_offset=0) {
+    color(stand_color) fixed_stand();
+    fixed_screen_pose() screen_head(true);
+    keyboard_in_track(keyboard_offset,center_x=0,front_y=-stand_foot.y/2);
 }
 
 module display_print_layout() {

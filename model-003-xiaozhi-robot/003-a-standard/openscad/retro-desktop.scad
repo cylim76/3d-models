@@ -1,8 +1,9 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.6, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,bezel,bezel-print,lid,base-slide,stand,stand-key,screen-shell,keyboard]
+// 003-A V0.8, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,bezel,bezel-print,lid,base-slide,stand,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
+standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
 deck_t = 2.4;
@@ -53,7 +54,8 @@ speaker_origin = [7.5,wall+0.7,base_size.z-1.6-speaker_size.z];
 speaker_ear_setback = 2.5; // Estimated distance from speaker face to the bottom of an ear.
 speaker_seat_z = speaker_origin.z+speaker_size.z-speaker_ear_setback;
 speaker_pilot_d = 2.6; // Trial pilot for a short M3 plastic thread-forming screw.
-speaker_pilot_depth = 5;
+speaker_pad_t = 5.6;
+speaker_pad_half_depth = 2.5;
 mic_d = 14;
 mic_port_d = 2;
 mic_xz = [86.5,base_size.z/2];
@@ -165,16 +167,14 @@ module usb_power_tray() {
 }
 
 module speaker_wall_seat(center_from_wall) {
-    pad_t = 5.6;
-    pad_half_depth = 2.5;
     pad_width = 6;
-    reach = center_from_wall+pad_half_depth;
+    reach = center_from_wall+speaker_pad_half_depth;
     // X points into the case. The underside rises at 45 degrees from the wall.
     hull() {
-        translate([-eps,-pad_width/2,speaker_seat_z-pad_t-reach])
-            cube([2*eps,pad_width,pad_t+reach]);
-        translate([center_from_wall-pad_half_depth,-pad_width/2,speaker_seat_z-pad_t])
-            cube([2*pad_half_depth,pad_width,pad_t]);
+        translate([-eps,-pad_width/2,speaker_seat_z-speaker_pad_t-reach])
+            cube([2*eps,pad_width,speaker_pad_t+reach]);
+        translate([center_from_wall-speaker_pad_half_depth,-pad_width/2,speaker_seat_z-speaker_pad_t])
+            cube([2*speaker_pad_half_depth,pad_width,speaker_pad_t]);
     }
 }
 
@@ -187,10 +187,12 @@ module speaker_supports() {
 }
 
 module speaker_screw_pilots() {
+    // Clear the lowest edge of the angled underside at the pilot radius.
+    drill_depth = speaker_pad_t+speaker_pad_half_depth+speaker_pilot_d/2+0.3;
     for (p=[speaker_ear_xy(false,false),speaker_ear_xy(true,false),
             speaker_ear_xy(false,true)])
-        translate([p.x,p.y,speaker_seat_z-speaker_pilot_depth])
-            cylinder(d=speaker_pilot_d,h=speaker_pilot_depth+eps);
+        translate([p.x,p.y,speaker_seat_z-drill_depth])
+            cylinder(d=speaker_pilot_d,h=drill_depth+eps);
 }
 
 module chassis_slide_rib() {
@@ -312,6 +314,7 @@ module chassis() {
             mic_front_rim();
             lg_badge();
             both_sides() chassis_slide_rib();
+            keyboard_track_backing();
         }
         for (port=rear_sockets)
             rear_opening(port[0],base_size.y-wall-eps,rear_socket_z,
@@ -319,6 +322,7 @@ module chassis() {
         speaker_screw_pilots();
         mic_front_openings();
         both_sides() chassis_slide_groove();
+        keyboard_track();
         rear_opening(usb_power_x,base_size.y-wall-eps,usb_power_z,
                      usb_power_opening.x,usb_power_opening.y,wall+2*eps,1.25);
     }
@@ -528,7 +532,7 @@ if (part=="assembled") {
     color(color_body) chassis();
     color(color_body) translate([0,0,base_size.z]) deck();
     translate([0,0,base_size.z+deck_t]) display_mount(true);
-    translate([(base_size.x-keyboard_size.x)/2,-keyboard_size.y-9,0]) keyboard();
+    keyboard_in_track();
 }
 if (part=="exploded") {
     color(color_body) chassis();
@@ -545,8 +549,13 @@ if (part=="layout") {
 if (part=="head") screen_head(true);
 if (part=="screen-shell") monitor_shell();
 if (part=="stand") color(stand_color) fixed_stand();
+if (part=="standalone") standalone_display(standalone_keyboard_offset);
 if (part=="stand-key") translate([0,0,key_head.z]) rotate([180,0,0]) stand_key();
 if (part=="keyboard") keyboard();
+if (part=="keyboard-fit") {
+    color(color_body) chassis();
+    keyboard_in_track(53);
+}
 if (part=="body") color(color_body) chassis();
 if (part=="lid") color(color_body) deck_print_pose();
 if (part=="base-slide") {
