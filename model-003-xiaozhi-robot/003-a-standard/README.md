@@ -1,17 +1,15 @@
 # 003-A · 小智机器人外壳
 
-**V0.1（首次登记，未声明打印验证）** · 头部与机身为独立概念实体，非可装配外壳
+**V0.2 · 复古桌面电脑外形试案**
 
-openscad/body.scad 和 openscad/head.scad 仅为外形占位实体，不是最终可装配外壳。待测屏幕、喇叭、麦克风、摄像头、PCB、按键和接口尺寸后再设计。
+上方显示器采用 CRT 风格厚前框、圆角窗口和后收的深壳，内置平板屏。显示器向后倾 8°，下方是宽脚、收腰、上端外扩的托架。托架用两处定位脚插在机箱顶盖上，显示器可随托架提起。托架内留走线孔，连接器和固定方式待实物确认。下方机箱左侧预留喇叭，格栅朝前。S3 预留在机箱右后，麦克风放在右前的顶盖拾音孔下方。
+
+本版用来确认轮廓和内部布局。单位均为 mm，100 × 72 × 24 的机箱和 86 × 50 × 56 的显示器均为占位尺寸。屏幕可视区暂用 65 × 39，屏幕模组暂用 70 × 45 × 5，S3 暂用 52 × 26 × 10，喇叭暂用 36 × 12 × 16，麦克风暂用 14 × 12 × 5。屏幕背盖、主板固定孔、喇叭密封、显示器锁止和实际接线空间待实测后建模。平铺只供核对零件外形。
 
 ## CAD 预览
 
-### 头部概念实体
-![头部概念实体](preview/detail-head.png)
+![合盖](preview/assembled.png)
 
-### 机身概念实体
-![机身概念实体](preview/detail-body.png)
+[爆炸图](preview/exploded.png) · [零件平铺](preview/layout.png) · [显示器壳](preview/detail-head.png) · [机箱底壳](preview/detail-body.png)
 
-图片由真实 CAD 渲染生成；未生成时不得用示意图替代。仓库根目录运行 `python tools/render.py --design 003-A` 更新预览。
-
-[设计登记](design.json) · [变更记录](CHANGELOG.md) · [在线三维预览](https://cylim76.github.io/3d-models/)
+[OpenSCAD 模型](openscad/retro-desktop.scad) · [设计登记](design.json) · [变更记录](CHANGELOG.md)

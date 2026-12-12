@@ -3,30 +3,66 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.1",
+  "version": "0.2",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-10",
+  "updated_on": "2026-12-12",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "头部与机身为独立概念实体，非可装配外壳",
+  "description": "复古桌面电脑造型，CRT 风格后仰显示器和收腰托架；屏幕与 S3、麦克风、喇叭均为尺寸占位",
   "views": [
     {
+      "id": "assembled",
+      "title": "合盖",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "assembled"
+      },
+      "camera": "0,0,0,60,0,325,260"
+    },
+    {
+      "id": "exploded",
+      "title": "爆炸",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/exploded.png",
+      "defines": {
+        "part": "exploded"
+      },
+      "camera": "0,0,0,60,0,325,260"
+    },
+    {
+      "id": "layout",
+      "title": "零件平铺",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/layout.png",
+      "defines": {
+        "part": "layout"
+      },
+      "camera": "0,0,0,60,0,325,260"
+    },
+    {
       "id": "head",
-      "title": "头部概念实体",
-      "source": "openscad/head.scad",
+      "title": "显示器壳",
+      "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-head.png",
-      "defines": {}
+      "defines": {
+        "part": "head"
+      },
+      "camera": "0,0,0,60,0,325,260"
     },
     {
       "id": "body",
-      "title": "机身概念实体",
-      "source": "openscad/body.scad",
+      "title": "机箱底壳",
+      "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-body.png",
-      "defines": {}
+      "defines": {
+        "part": "body"
+      },
+      "camera": "0,0,0,60,0,325,260"
     }
   ]
 }
