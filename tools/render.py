@@ -6,12 +6,16 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 from registry import ROOT, catalogue, inside
 from validate import validate
 
 def command(design, view, output, executable):
     src = inside(design, view["source"])
     args = [executable]
+    if (sys.platform.startswith("linux") and not os.environ.get("DISPLAY")
+            and shutil.which("xvfb-run") and shutil.which("xauth")):
+        args = ["xvfb-run", "-a", *args]
     for key, value in view.get("defines", {}).items():
         args += ["-D", key + "=" + json.dumps(value)]
     if "parameters" in view:
@@ -28,7 +32,8 @@ def command(design, view, output, executable):
     else:
         raise ValueError(output)
     try:
-        result = subprocess.run(args + ["-o", str(tmp), str(src)], cwd=src.parent, capture_output=True, text=True)
+        result = subprocess.run(args + ["-o", str(tmp), str(src)], cwd=src.parent,
+                                capture_output=True, text=True, encoding="utf-8", errors="replace")
         print(result.stdout + result.stderr)
         if result.returncode or "ERROR:" in result.stderr or not tmp.is_file():
             raise RuntimeError(f"Render failed: {src} {view['id']}")

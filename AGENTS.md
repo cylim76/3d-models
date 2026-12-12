@@ -36,10 +36,12 @@
 ## 新设计和修改后的切片
 
 - `3d-models` 管理参数化源文件、结构、装配、公差、版本、独立 STL 和打印成果。外部 `3DPrintToolkit` 负责打印机、耗材、工艺、排版、多色和逐件策略、分盘、碰撞检查、Bambu Studio 切片与统计。两个仓库独立，复用 Toolkit CLI。
-- 用户要求新建或修改可打印模型时，完成尺寸和装配检查后，为每个独立零件登记 `print_views` 或 `print_3mf_parts`。使用 `python tools/print_job.py plan NNN-A` 建立 `print/print-job.json`，按用途和用户指定更新耗材、颜色与方向，再用 `python tools/print_job.py generate NNN-A` 导出当前 CAD 的独立 STL 并切片。只讨论设计、明确要求暂不生成或仅调整文档时，跳过切片。
+- 用户要求新建或修改可打印模型时，完成尺寸和装配检查后，为每个独立零件登记 `print_views` 或 `print_3mf_parts`。使用 `python tools/print_job.py plan NNN-A` 建立 `print/print-job.json`，按用途和用户指定更新耗材、颜色与方向。默认执行 `python tools/print_job.py regenerate NNN-A`，从更新后的设计导出独立 STL 并切片。只讨论设计、明确要求暂不生成或仅调整文档时，跳过切片。
 - 默认 Bambu Lab P2S、0.4 mm 喷嘴、0.2 mm 层高、标准工艺、`auto` 策略。耗材和颜色以任务配置和用户要求为准。电子外壳可用 PETG。更换材料或颜色时从相同设计重新生成，使用 Toolkit 支持的预设，核对报告中的实际映射。
 - 对使用 AMS 的多色独立零件，优先尝试逐件打印并安排同色连续，缩减换色和冲刷。保留碰撞检查，按引擎结果重排或分盘。只有任务显式允许时才回退逐层。从实际报告确认策略、分盘、告警、耗材和时间。
-- 几何、材料或工艺变化后，运行 `python tools/print_job.py check NNN-A` 识别失效产物，再运行 `python tools/print_job.py regenerate NNN-A`。更新设计版本、说明及 CHANGELOG。检查本次报告和 3MF 校验结果，禁止复用已失效的切片。`check` 省略编号可检查全库。
+- 源文件及依赖、STL、数量与方向、材料、颜色、机器、喷嘴、工艺、顺序和两种工具版本均纳入依赖检查。运行 `python tools/print_job.py check NNN-A` 检查计划，再运行 `regenerate NNN-A`。量产结果以当前任务状态为准。依赖一致且有已验证产物时跳过切片；纯工艺或配色变化复用已核对的 STL。更新设计版本、说明及 CHANGELOG，核对本次报告。
+- `regenerate --all` 扫描所有已登记打印任务，`regenerate --stale-only` 只重做已有失效任务，`regenerate NNN-A --force` 强制重切。`check` 省略编号时检查全库，`pending` 查询待完成任务。未登记独立零件或任务的概念设计保留 `not_configured`。
 - 每次打印任务有独立的 `output/print-toolkit/` 子目录，保存 STL、任务、日志和报告。`*.project.3mf` 用于 Bambu Studio 编辑和重切，`*.gcode.3mf` 是已切片文件，通用几何 3MF 只用于模型交换。记录切片和实物验证状态。需要分发专用文件时按用户授权另行保存或发布。
-- 首次运行按 `tools/print-toolkit.lock.json` 查找或初始化 Toolkit。缺 Toolkit 或可运行的 Bambu Studio 时交付 STL、任务及 `pending_slice` 记录，并说明如何移交。引擎在实际任务中失败时检查日志，报告失败。只有真实切片及验证通过才标记 `sliced_verified`。
+- 首次运行按 `tools/print-toolkit.lock.json` 查找或初始化 Toolkit。Codex Cloud 使用 `bash scripts/setup-codex-cloud.sh`，能安装系统包的新环境追加首位参数 `--system-deps`。优先在环境中连接两个仓库，凭证限于平台连接或 Secret。缺 Toolkit 或可运行的 Bambu Studio 时交付 STL、任务及 `pending_slice` 记录。引擎实际任务报错时保留 `failed` 和日志。上次成功结果标为失效或历史版本，当前状态由本次记录决定。
+- GitHub Actions 在可信分支的设计、STL 或配置变更后自动运行，也接受手动批量任务。使用本次 `print-refresh.json` 判断输出是否为当前有效版本。自动流程以工作流产物和依赖缓存保存文件。
 - 切片和校验只生成文件。禁止自动启动打印机、绕过碰撞检查、编造统计、未授权发布 MakerWorld 或修改 Toolkit。出现通用工具缺陷时记录复现方式。按授权提交和推送，保留现有设计和发布链接。环境配置与命令见 [打印流程](docs/print-toolkit.md)。

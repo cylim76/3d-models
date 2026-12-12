@@ -1,6 +1,7 @@
 """Locate and install the pinned external print toolkit."""
 
 from contextlib import contextmanager, nullcontext
+import base64
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,11 @@ class ToolkitUnavailable(RuntimeError):
 
 
 def pin():
-    return json.loads(LOCK.read_text(encoding="utf-8"))
+    lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    if (not re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+\.git", lock["repository"])
+            or not re.fullmatch(r"[a-f0-9]{40}", lock["commit"])):
+        raise ToolkitUnavailable("Toolkit 锁文件需要 GitHub HTTPS 仓库和完整提交 SHA。")
+    return lock
 
 
 def capture(args, **kwargs):
@@ -39,7 +44,33 @@ def local_config():
 
 def configured_path(explicit, variable, setting):
     candidate = explicit or os.environ.get(variable) or local_config().get(setting)
-    return (ROOT / Path(candidate).expanduser()).resolve() if candidate else None
+    if not candidate and setting in {"studio", "profiles"}:
+        locator = STATE / "studio.json"
+        if locator.is_file():
+            candidate = STATE / json.loads(locator.read_text(encoding="utf-8"))[setting]
+    if not candidate:
+        return None
+    path = ROOT / Path(candidate).expanduser()
+    return path.absolute() if setting == "studio" else path.resolve()
+
+
+def process_env():
+    environment = os.environ.copy()
+    environment.pop("PRINTTOOLKIT_READ_TOKEN", None)
+    return environment
+
+
+def fetch_env(repository):
+    environment = process_env() | {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "Never"}
+    if token := os.environ.get("PRINTTOOLKIT_READ_TOKEN"):
+        index = int(environment.get("GIT_CONFIG_COUNT", "0"))
+        auth = base64.b64encode(("x-access-token:" + token).encode()).decode()
+        environment.update({
+            "GIT_CONFIG_COUNT": str(index + 1),
+            f"GIT_CONFIG_KEY_{index}": f"http.{repository}.extraheader",
+            f"GIT_CONFIG_VALUE_{index}": f"AUTHORIZATION: basic {auth}",
+        })
+    return environment
 
 
 def repo_valid(path, lock):
@@ -66,20 +97,23 @@ def resolve_source(explicit=None, *, install=False, update=False):
     if not install:
         raise ToolkitUnavailable("未找到锁定版本的 Toolkit。请运行 init，或用 PRINTTOOLKIT_ROOT 指定。")
     STATE.mkdir(exist_ok=True)
+    env = fetch_env(lock["repository"])
     try:
         if not managed.exists():
-            subprocess.run(["git", "clone", "--no-checkout", lock["repository"], str(managed)], check=True)
+            capture(["git", "init", managed], env=process_env())
+            capture(["git", "-C", managed, "remote", "add", "origin", lock["repository"]],
+                    env=process_env())
         else:
             if (Path(git(managed, "rev-parse", "--show-toplevel")).resolve() != managed.resolve()
                     or git(managed, "remote", "get-url", "origin") != lock["repository"]):
                 raise ToolkitUnavailable("本地托管目录与锁定的 Toolkit 仓库不一致。")
             if git(managed, "status", "--porcelain", "--untracked-files=no"):
                 raise ToolkitUnavailable("本地托管 Toolkit 有未提交的改动，请保留或处理后再更新。")
-        if update:
-            subprocess.run(["git", "-C", str(managed), "fetch", "origin", lock["commit"]], check=True)
-        subprocess.run(["git", "-C", str(managed), "checkout", "--detach", lock["commit"]], check=True)
-    except (OSError, subprocess.CalledProcessError) as e:
-        raise ToolkitUnavailable(f"无法检出锁定的 Toolkit。检查 Git、网络和仓库权限。{e}") from e
+        capture(["git", "-C", managed, "fetch", "--depth=1", "origin", lock["commit"]],
+                env=env, timeout=120)
+        capture(["git", "-C", managed, "checkout", "--detach", lock["commit"]], env=process_env())
+    except (OSError, subprocess.SubprocessError) as e:
+        raise ToolkitUnavailable("无法检出锁定的 Toolkit。请连接私有仓库或提供只读访问权限。") from e
     if not repo_valid(managed, lock):
         raise ToolkitUnavailable("未能校验托管 Toolkit 的提交。")
     return managed
@@ -90,8 +124,9 @@ def check_python(python, lock):
         version = capture([
             python, "-I", "-c",
             "from importlib.metadata import version; print(version('3dprinttoolkit'))",
-        ]).stdout.decode().strip()
-        help_text = capture([python, "-I", "-m", "printtoolkit", "--help"]).stdout.decode()
+        ], env=process_env()).stdout.decode().strip()
+        help_text = capture([python, "-I", "-m", "printtoolkit", "--help"],
+                            env=process_env()).stdout.decode()
     except (OSError, subprocess.CalledProcessError) as e:
         raise ToolkitUnavailable("Toolkit Python 环境不可用，请运行 init。") from e
     required = ("doctor", "inspect", "prepare", "run", "validate", "reslice")
@@ -100,9 +135,9 @@ def check_python(python, lock):
 
 
 @contextmanager
-def installation_lock():
-    STATE.mkdir(exist_ok=True)
-    with (STATE / "install.lock").open("a+b") as stream:
+def file_lock(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as stream:
         stream.seek(0)
         if os.name == "nt":
             import msvcrt
@@ -116,37 +151,39 @@ def installation_lock():
 
 
 def interpreter(explicit=None, *, install=False, update=False):
-    with installation_lock() if install else nullcontext():
+    with file_lock(STATE / "install.lock") if install else nullcontext():
         return initialize(explicit, install=install, update=update)
 
 
 def initialize(explicit, *, install, update):
-    source = resolve_source(explicit, install=install, update=update)
     lock = pin()
     env = STATE / ("venv-" + lock["commit"][:12])
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     marker = env / "print-toolkit.lock.json"
+    chosen = configured_path(explicit, "PRINTTOOLKIT_ROOT", "toolkit")
+    source = resolve_source(chosen, install=install, update=update) if chosen or update else None
     try:
         if json.loads(marker.read_text(encoding="utf-8")) == lock:
             check_python(python, lock)
-            return python, source
+            return python, source or env
     except (OSError, ValueError, ToolkitUnavailable):
         pass
     if not install:
         raise ToolkitUnavailable("尚未初始化锁定版本的 Toolkit Python 环境。请运行 init。")
+    source = source or resolve_source(install=True)
     STATE.mkdir(exist_ok=True)
     try:
-        subprocess.run([sys.executable, "-m", "venv", str(env)], check=True)
+        subprocess.run([sys.executable, "-m", "venv", str(env)], check=True, env=process_env())
         # Build from the pinned Git tree so installation never writes to the external checkout.
         with TemporaryDirectory(dir=STATE) as directory:
             scratch = Path(directory)
             archive = scratch / "source.zip"
             subprocess.run(["git", "-C", str(source), "archive", "--format=zip",
-                            "-o", str(archive), lock["commit"]], check=True)
+                            "-o", str(archive), lock["commit"]], check=True, env=process_env())
             with ZipFile(archive) as bundle:
                 bundle.extractall(scratch / "source")
             subprocess.run([str(python), "-m", "pip", "install", "--force-reinstall",
-                            str(scratch / "source")], check=True)
+                            str(scratch / "source")], check=True, env=process_env())
     except (OSError, subprocess.CalledProcessError) as e:
         raise ToolkitUnavailable(f"无法安装锁定的 Toolkit。{e}") from e
     check_python(python, lock)

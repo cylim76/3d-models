@@ -1,0 +1,185 @@
+name: Refresh Bambu print files
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'model-*/**/openscad/**'
+      - 'model-*/**/freecad/**'
+      - 'model-*/**/common/**'
+      - 'model-*/**/*.stl'
+      - 'model-*/**/design.json'
+      - 'model-*/**/model.json'
+      - 'model-*/**/print/*.json'
+      - 'models.json'
+      - 'libraries/**'
+      - 'tools/print_*.py'
+      - 'tools/cloud_setup.py'
+      - 'tools/render.py'
+      - 'tools/print-toolkit.lock.json'
+      - 'templates/print-job.json'
+      - 'scripts/setup-codex-cloud.sh'
+      - '.github/workflows/print-refresh.yml'
+  workflow_dispatch:
+    inputs:
+      design:
+        description: Design ID, or leave empty for the catalogue
+        type: string
+      mode:
+        description: Refresh mode
+        type: choice
+        options: [incremental, stale-only, force, check, pending]
+        default: incremental
+      prepare_only:
+        description: Export STL and handoff without slicing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: print-files-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read Toolkit pin and credential availability
+        id: pin
+        env:
+          DEPLOY_KEY: ${{ secrets.PRINTTOOLKIT_DEPLOY_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          pin = json.loads(Path("tools/print-toolkit.lock.json").read_text())
+          repo = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)\.git", pin["repository"])
+          assert repo and re.fullmatch(r"[0-9a-f]{40}", pin["commit"]), "Invalid Toolkit pin"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("repository=" + repo[1], file=output)
+              print("revision=" + pin["commit"], file=output)
+              print("has_key=" + str(bool(os.environ.get("DEPLOY_KEY"))).lower(), file=output)
+          PY
+      - name: Check out locked private Toolkit
+        if: steps.pin.outputs.has_key == 'true'
+        id: toolkit
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.revision }}
+          ssh-key: ${{ secrets.PRINTTOOLKIT_DEPLOY_KEY }}
+          persist-credentials: false
+          path: .printtoolkit/toolkit-checkout
+      - name: Restore prior output and dependency records
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            model-*/**/output/print-toolkit/*/integration.json
+            model-*/**/output/print-toolkit/*/handoff.json
+            model-*/**/output/print-toolkit/*/input
+            model-*/**/output/print-toolkit/*/result/*.3mf
+            model-*/**/output/print-toolkit/*/result/*.json
+            model-*/**/output/print-toolkit/*/result/*.md
+            model-*/**/output/print-toolkit/*/result/models
+          key: print-files-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: print-files-v2-${{ runner.os }}-
+      - name: Determine if any requested inputs need work
+        id: preflight
+        env:
+          DESIGN: ${{ inputs.design }}
+          MODE: ${{ inputs.mode || 'incremental' }}
+          PREPARE_ONLY: ${{ inputs.prepare_only || false }}
+        run: |
+          scope=()
+          if [[ -n "$DESIGN" ]]; then
+            [[ "$DESIGN" =~ ^[0-9]{3}-[A-Za-z0-9]+$ ]] || exit 2
+            scope+=("$DESIGN")
+          fi
+          needed=true
+          if [[ "$MODE" == check || "$MODE" == pending ]]; then
+            needed=false
+          elif [[ "$PREPARE_ONLY" != true && "$MODE" == incremental ]]; then
+            if python3 tools/print_job.py check "${scope[@]}"; then needed=false; fi
+          fi
+          echo "needed=$needed" >>"$GITHUB_OUTPUT"
+      - name: Initialize CAD and headless slicing
+        if: steps.preflight.outputs.needed == 'true'
+        env:
+          TOOLKIT_CHECKOUT: ${{ steps.toolkit.outcome == 'success' }}
+          PREPARE_ONLY: ${{ inputs.prepare_only || false }}
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY
+          if [[ "$TOOLKIT_CHECKOUT" == true ]]; then
+            export PRINTTOOLKIT_ROOT=.printtoolkit/toolkit-checkout
+          fi
+          options=(--system-deps)
+          if [[ "$PREPARE_ONLY" == true || "$TOOLKIT_CHECKOUT" != true ]]; then
+            options+=(--prepare-only)
+          fi
+          bash scripts/setup-codex-cloud.sh "${options[@]}"
+      - name: Check or refresh only requested jobs
+        env:
+          TOOLKIT_CHECKOUT: ${{ steps.toolkit.outcome == 'success' }}
+          DESIGN: ${{ inputs.design }}
+          MODE: ${{ inputs.mode || 'incremental' }}
+          PREPARE_ONLY: ${{ inputs.prepare_only || false }}
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY
+          if [[ "$TOOLKIT_CHECKOUT" == true ]]; then
+            export PRINTTOOLKIT_ROOT=.printtoolkit/toolkit-checkout
+          fi
+          command=regenerate
+          options=()
+          case "$MODE" in
+            incremental) ;;
+            stale-only) options+=(--stale-only) ;;
+            force) options+=(--force) ;;
+            check|pending) command="$MODE" ;;
+            *) exit 2 ;;
+          esac
+          if [[ -n "$DESIGN" ]]; then
+            [[ "$DESIGN" =~ ^[0-9]{3}-[A-Za-z0-9]+$ ]] || exit 2
+            options+=("$DESIGN")
+          elif [[ "$command" == regenerate ]]; then
+            options+=(--all)
+          fi
+          if [[ "$command" == regenerate ]]; then
+            options+=(--no-init)
+            if [[ "$PREPARE_ONLY" == true ]]; then options+=(--prepare); fi
+          fi
+          python3 tools/print_job.py "$command" "${options[@]}" --summary print-refresh.json
+      - name: Store output and dependency records for incremental runs
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            model-*/**/output/print-toolkit/*/integration.json
+            model-*/**/output/print-toolkit/*/handoff.json
+            model-*/**/output/print-toolkit/*/input
+            model-*/**/output/print-toolkit/*/result/*.3mf
+            model-*/**/output/print-toolkit/*/result/*.json
+            model-*/**/output/print-toolkit/*/result/*.md
+            model-*/**/output/print-toolkit/*/result/models
+          key: print-files-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: print-refresh-${{ github.run_id }}
+          path: |
+            print-refresh.json
+            .printtoolkit/cloud-setup.json
+            model-*/**/output/print-toolkit/*/integration.json
+            model-*/**/output/print-toolkit/*/handoff.json
+            model-*/**/output/print-toolkit/*/input/**
+            model-*/**/output/print-toolkit/*/result/*.json
+            model-*/**/output/print-toolkit/*/result/*.md
+            model-*/**/output/print-toolkit/*/result/*.3mf
+            model-*/**/output/print-toolkit/*/result/models/*.stl
+            model-*/**/output/print-toolkit/*/result/engine/*/result.json
+          include-hidden-files: true
+          if-no-files-found: warn

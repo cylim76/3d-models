@@ -27,12 +27,12 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 ```sh
 python tools/print_job.py init
 python tools/print_job.py doctor --probe
-python tools/print_job.py generate 001-A
+python tools/print_job.py regenerate 001-A
 ```
 
 默认使用 P2S、0.4 mm 喷嘴和 0.2 mm 标准层高。脚本从设计的 `print/print-job.json` 读取耗材和颜色，导出当前 CAD 的独立 STL，调用锁定版本的 [3DPrintToolkit](https://github.com/cylim76/3DPrintToolkit)。每次运行在设计的 `output/print-toolkit/` 中保存工程 `.project.3mf`、已切片 `.gcode.3mf` 和报告。缺少切片环境时保存待切片任务。
 
-Windows 可使用 `./scripts/print-job.ps1 generate 001-A`。新模型用 `plan` 建立任务，修改后用 `regenerate`，用 `check` 检查旧产物。详见 [配置和接续打印](docs/print-toolkit.md)和[集成测试报告](docs/print-toolkit-integration-report.md)。
+Windows 可使用 `./scripts/print-job.ps1 regenerate 001-A`。新模型用 `plan` 建立任务，`regenerate --all` 批量更新，`check` 查询当前一致性，`pending` 查看待完成任务。依赖一致时复用 STL 和切片。Linux/Codex Cloud 可用 `bash scripts/setup-codex-cloud.sh` 初始化。详见 [配置和接续打印](docs/print-toolkit.md) 和 [集成测试报告](docs/print-toolkit-integration-report.md)。
 
 ## 公共资源
 libraries/openscad、libraries/freecad：共用组件；tools/：构建与检查；website/：全库在线预览；.github/：自动发布。
