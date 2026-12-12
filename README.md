@@ -2,6 +2,8 @@
 
 OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux 和 Codex Cloud。单位 mm。
 
+[设计进度与实测清单](docs/STATUS.md) · [接手任务](docs/HANDOVER.md) · [文档索引](docs/INDEX.md) · [工具链变更](CHANGELOG.md)
+
 | 模型系列 | 独立设计 | 状态 |
 |---|---|---|
 | [001 · ESP32-C6 路由器外壳](model-001-esp32-c6-router/README.md) | [001-A](model-001-esp32-c6-router/001-a-standard/README.md) | 试装设计，尚未确认打印验证 |
@@ -23,6 +25,8 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 - `python tools/build.py 001-A --view layout`：导出设计中登记的 STL 视图；layout 为打印平铺。
 
 ## 生成 Bambu Studio 打印文件
+
+以下示例采用仓库固定版本。在提供 `cad-print` 的专用云端，请先读[环境与版本说明](docs/CLOUD_ENVIRONMENT.md)，同一任务始终使用同一入口。
 
 ```sh
 python tools/print_job.py init

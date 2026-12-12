@@ -1,5 +1,12 @@
 # Codex 开发规范
 
+## 新会话与交接
+
+- 先查分支与未提交改动，再读 [README](README.md)、[状态](docs/STATUS.md)、[接手指南](docs/HANDOVER.md) 和 [索引](docs/INDEX.md)。按下文核对目标设计的登记表、源码和版本记录。文档与实物不一致时先记录差异，实测数据须有来源。
+- 版本入口见[环境说明](docs/CLOUD_ENVIRONMENT.md)。专用云端要求使用 `cad-print` 时，用它替换下文的 `python tools/print_job.py`，参数保持一致。不要将两种入口的旧记录混作本轮结果。
+- 重要阶段更新状态、待验证项和下一步。几何与装配结论写入对应设计，跨设计工具行为记入根 CHANGELOG。影响后续选择的取舍写入 [DECISIONS](docs/DECISIONS.md)，可复现故障写入[排查指南](docs/TROUBLESHOOTING.md)，环境和接口变动同步对应指南及链接。
+- 只更新涉及的文档。记录运行平台、实际验证范围及未完成项，不得只改日期或照搬聊天。保留历史结论的适用版本，过期内容标清替代方案。仅在获得本次授权时推送，禁止向公开仓库复制私有工具源码、内部日志或凭据。
+
 ## 定位与独立设计
 - 首先阅读 models.json、目标系列 model.json、目标设计 design.json、README 和 CHANGELOG。
 - 根目录模型系列使用 model-NNN-name，三位永久编号；独立设计使用 NNN-a-name（登记 ID NNN-A），所有分型平级并留在 main。按登记表分配下一未使用 ID；停用或删除后不得复用。改名不改 ID。零件不另编号。
