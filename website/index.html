@@ -75,9 +75,9 @@ canvas { display: block; touch-action: none; }
   </aside>
   <main class="workspace">
     <div id="viewer" aria-label="3D 模型"><p id="status" role="status">正在加载模型清单…</p></div>
-    <img id="preview" class="preview" alt="CAD 渲染预览" hidden>
+    <img id="preview" class="preview" alt="CAD 渲染预览" loading="lazy" decoding="async" hidden>
   </main>
 </div>
-<script type="module" src="./viewer.js?v=2"></script>
+<script type="module" src="./viewer.js?v=3"></script>
 </body>
 </html>

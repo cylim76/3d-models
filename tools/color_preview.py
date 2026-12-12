@@ -6,12 +6,15 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
 from registry import ROOT, catalogue, inside
 from render import valid_artifact
+
+TEXT_LITERAL = re.compile(r'^(text\(text = )(".*")(, size = .+)$')
 
 
 @dataclass
@@ -33,6 +36,14 @@ def parse_csg(text):
         statement = row.strip()
         if not statement:
             continue
+        match = TEXT_LITERAL.fullmatch(statement)
+        if match:
+            prefix, literal, suffix = match.groups()
+            try:
+                json.loads(literal)
+            except json.JSONDecodeError:
+                # Older OpenSCAD emits a raw backslash for the keyboard legend.
+                statement = prefix + json.dumps(literal[1:-1], ensure_ascii=False) + suffix
         if statement == "}":
             if len(stack) == 1:
                 raise ValueError("Unexpected CSG block closing")
@@ -73,7 +84,7 @@ def run_openscad(args, cwd):
         raise RuntimeError(result.stderr.strip() or "OpenSCAD failed")
 
 
-def colored_groups(design, view, work):
+def expanded_csg(design, view, work):
     source = inside(design, view["source"])
     expanded = work / "expanded.csg"
     args = []
@@ -83,8 +94,12 @@ def colored_groups(design, view, work):
         preset = view["parameters"]
         args += ["-p", str(inside(design, preset["file"])), "-P", preset["set"]]
     run_openscad([*args, "-o", str(expanded), str(source)], source.parent)
+    return parse_csg(expanded.read_text(encoding="utf-8"))
+
+
+def colored_groups(design, view, work):
     groups = {}
-    for color, geometry in partition(parse_csg(expanded.read_text(encoding="utf-8"))):
+    for color, geometry in partition(expanded_csg(design, view, work)):
         groups.setdefault(color, []).append(geometry)
     return {color: "".join(geometry) for color, geometry in groups.items()}
 
@@ -176,4 +191,7 @@ def main():
 
 
 if __name__ == "__main__":
+    from pack_previews import main as pack_previews
+
     main()
+    pack_previews(expanded_csg, run_openscad)
