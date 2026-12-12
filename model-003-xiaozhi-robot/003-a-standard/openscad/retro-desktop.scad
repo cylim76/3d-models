@@ -1,42 +1,324 @@
 use <../../../libraries/openscad/rounded_shell.scad>
+use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.2, concept dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body]
-base_size = [100,72,24];
+// 003-A V0.3, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,bezel,lid,base-slide]
+base_size = [100,72,27.6];
 wall = 2.4;
 deck_t = 2.4;
-head_size = [86,50,56];
+rail_front = 7;
+rail_entry_y = base_size.y-5;
+rail_outer = 3.4;
+rail_lip_x = 4.35;
+rail_gap = 0.25;
+rail_stem_x = rail_lip_x+rail_gap;
+rail_stem_t = 1.25;
+rail_drop = 1.45;
+rail_t = 1.35;
+rail_z = base_size.z-rail_drop-rail_t;
+head_size = [90,50,63];
 head_y = 16;
 screen_tilt = 8;
 neck_y = 37;
 neck_h = 19;
-screen_window = [65,39]; // Placeholder for the visible area.
-screen_module = [70,45,5];
-s3_size = [52,26,10];
-speaker_size = [36,12,16];
-mic_size = [14,12,5];
+// Screen dimensions are width, height, thickness, in landscape orientation (rotated clockwise when viewed from the front).
+screen_window = [49,37];
+screen_module = [78,49,5];
+screen_glass = [64,49];
+screen_mount_pitch = [72.4,41.2];
+screen_pcb_hole_d = 2;
+screen_lip_t = 1;
+screen_standoff_h = 4; // From display face to the PCB front face.
+screen_pcb_front = screen_lip_t+screen_standoff_h;
+screen_boss_d = 4.5;
+screen_pilot_d = 1.45; // Trial hole for plastic thread-forming screws.
+screen_chamfer = 0.45;
+bezel_depth = 3;
+screen_window_from_top = (screen_module.y-screen_window.y)/2; // Pending direct measurement.
+screen_window_from_left = (screen_module.x-screen_window.x)/2;
+screen_center_x = base_size.x/2-screen_module.x/2+screen_window_from_left+screen_window.x/2;
+screen_center_z = (head_size.z+screen_module.y)/2-screen_window_from_top-screen_window.y/2;
+
+// Hardware volumes are X, Y, Z. PCB thickness and mic depth are estimates.
+s3_size = [63,28,1.6+3];
+s3_origin = [3.3,22,wall+1];
+speaker_size = [69,30,16];
+speaker_pin_pattern = [63.5,24]; // Hole centres, X and Y, with the speaker facing up.
+speaker_hole_d = 4;
+speaker_origin = [7.5,wall+0.7,base_size.z-1.6-speaker_size.z];
+speaker_ear_setback = 2.5; // Estimated distance from speaker face to the bottom of an ear.
+speaker_seat_z = speaker_origin.z+speaker_size.z-speaker_ear_setback;
+speaker_seat_d = 6.6;
+speaker_pilot_d = 2.6; // Trial pilot for a short M3 plastic thread-forming screw.
+speaker_pilot_depth = 5;
+mic_d = 14;
+mic_port_d = 2;
+mic_xz = [86.5,base_size.z/2];
+mic_relief_d = 6;
+mic_face_t = 0.6;
+mic_hole_rings = [[2.3,1.2,6,30],[4.1,1.5,12,15],[6.2,1.5,16,11.25]]; // Radius, hole diameter, count, phase.
+mic_rim_radii = [7.35,8.5];
+mic_rim_raise = 0.4;
+mic_rim_round = 0.2;
+mic_pcb_t = 1.6;
+mic_pcb_fit = 0.3;
+mic_depth = 5;
 dock_x = 19;
 dock_pin = [9,6,1.6];
 dock_gap = 0.3;
+// Rear views are mirrored relative to the front. These X positions are model coordinates.
+rear_panel_y = 45.8;
+rear_panel_z = 19.5;
+rear_panel_size = [43,15];
+rear_wire_ports = [[39,10,4.5],[61,5,4.5]]; // X, width, height; bare wire bundles.
+// PH-style receptacle envelopes: confirm the actual housings before printing.
+rear_socket_z = 12.3;
+rear_sockets = [[34,15.2,6.2],[57,7.2,6.2]]; // X, opening width, height.
+socket_seat_depth = 10;
+socket_rail_t = 1.6;
+socket_tie_slot = [3,1.8];
+socket_top_lip_t = 1;
+socket_top_lip_reach = 1;
+socket_side_lip = 1;
+socket_side_lip_depth = 1;
+// Placeholder for a 5 V USB-C sink breakout. Size to the actual module before printing.
+usb_power_x = 83;
+usb_power_z = 10;
+usb_power_opening = [11,5.5];
+usb_power_pcb = [15,14,1.6];
+usb_power_board_z = 6.5;
+usb_power_side_gap = 0.35;
 eps = 0.02;
 $fn = 36;
 
 function pin_x() = [base_size.x/2-dock_x,base_size.x/2+dock_x];
+function speaker_ear_xy(right,rear) = [
+    speaker_origin.x+(speaker_size.x+(right ? 1 : -1)*speaker_pin_pattern.x)/2,
+    speaker_origin.y+(speaker_size.y+(rear ? 1 : -1)*speaker_pin_pattern.y)/2
+];
+
+module both_sides() {
+    children();
+    translate([base_size.x,0,0]) mirror([1,0,0]) children();
+}
 
 module centered_slot(x,y,z,w,d,h,r) {
     translate([x-w/2,y-d/2,z]) rounded_prism(w,d,h,r);
 }
 
+// Rectangular XZ opening extruded towards the rear.
+module rear_opening(x,y,z,w,h,d,r) {
+    translate([x-w/2,y,z+h/2]) rotate([-90,0,0]) rounded_prism(w,h,d,r);
+}
+
+module socket_seat(port) {
+    x = port[0];
+    w = port[1];
+    bottom = rear_socket_z-port[2]/2;
+    inner_y = base_size.y-wall-socket_seat_depth;
+    start_x = x-w/2-socket_rail_t;
+    difference() {
+        union() {
+            translate([start_x,inner_y,wall-eps])
+                cube([w+2*socket_rail_t,socket_seat_depth+eps,bottom-wall+eps]);
+            for (rail_x=[start_x,x+w/2])
+                translate([rail_x,inner_y,bottom-eps])
+                    cube([socket_rail_t,socket_seat_depth+eps,port[2]+2*eps]);
+            // Rear-wall top stop with a flat underside aligned to the opening.
+            translate([x-w/2,base_size.y-wall-socket_top_lip_reach,bottom+port[2]])
+                cube([w,socket_top_lip_reach+eps,socket_top_lip_t]);
+            // Two shoulders at the interior end keep the connector body in the seat.
+            for (lip_x=[x-w/2-eps,x+w/2-socket_side_lip])
+                translate([lip_x,inner_y,bottom-eps])
+                    cube([socket_side_lip+eps,socket_side_lip_depth,port[2]+eps]);
+        }
+        // A cable tie runs across the seat below the socket and over its shell.
+        translate([start_x-eps,inner_y+3,bottom-socket_tie_slot.y-0.8])
+            cube([w+2*socket_rail_t+2*eps,socket_tie_slot.x,socket_tie_slot.y]);
+    }
+}
+
+module usb_power_tray() {
+    rail_t = 1.6;
+    inside_w = usb_power_pcb.x+2*usb_power_side_gap;
+    tray_w = inside_w+2*rail_t;
+    tray_left = usb_power_x-tray_w/2;
+    inner_y = base_size.y-wall-usb_power_pcb.y;
+    difference() {
+        union() {
+            translate([tray_left,inner_y,wall-eps])
+                cube([tray_w,usb_power_pcb.y+eps,usb_power_board_z-wall+eps]);
+            for (x=[tray_left,usb_power_x+inside_w/2])
+                translate([x,inner_y,usb_power_board_z-eps])
+                    cube([rail_t,usb_power_pcb.y+eps,usb_power_pcb.z+0.7+eps]);
+        }
+        translate([tray_left-eps,inner_y+3,usb_power_board_z-2.6])
+            cube([tray_w+2*eps,3,1.8]);
+    }
+}
+
+module speaker_supports() {
+    // Both front ears reach the floor. The rear-left ear is carried by the side wall.
+    for (right=[false,true])
+        let(p=speaker_ear_xy(right,false))
+            translate([p.x,p.y,wall-eps])
+                cylinder(d=speaker_seat_d,h=speaker_seat_z-wall+eps);
+    for (rear=[false,true])
+        let(p=speaker_ear_xy(false,rear), pad_t=5.6, pad_half_x=2.5,
+            reach=p.x+pad_half_x-wall, ledge_w=6)
+            hull() {
+                translate([wall-eps,p.y-ledge_w/2,speaker_seat_z-pad_t-reach])
+                    cube([eps*2,ledge_w,reach+pad_t]);
+                translate([p.x-pad_half_x,p.y-ledge_w/2,speaker_seat_z-pad_t])
+                    cube([2*pad_half_x,ledge_w,pad_t]);
+            }
+}
+
+module speaker_screw_pilots() {
+    for (p=[speaker_ear_xy(false,false),speaker_ear_xy(true,false),
+            speaker_ear_xy(false,true)])
+        translate([p.x,p.y,speaker_seat_z-speaker_pilot_depth])
+            cylinder(d=speaker_pilot_d,h=speaker_pilot_depth+eps);
+}
+
+module chassis_slide_rib() {
+    // Chamfer the underside of the guide where it grows out of the side wall.
+    rib_front = rail_front-2;
+    rib_length = rail_entry_y-rib_front+eps;
+    hull() {
+        translate([wall-eps,rib_front,rail_z-(rail_lip_x-wall)-0.8])
+            cube([2*eps,rib_length,base_size.z-rail_z+
+                       rail_lip_x-wall+0.8]);
+        translate([rail_lip_x-eps,rib_front,rail_z-0.8])
+            cube([eps,rib_length,base_size.z-rail_z+0.8]);
+    }
+}
+
+module chassis_slide_groove() {
+    mouth_width = rail_stem_x+rail_stem_t+rail_gap-rail_outer;
+    translate([rail_outer,rail_front,rail_z-rail_gap])
+        cube([mouth_width,base_size.y-rail_front+eps,rail_t+2*rail_gap]);
+    // Above the groove, remove the rear rim locally so that the rail stem can pass.
+    translate([rail_outer,rail_entry_y,rail_z-rail_gap])
+        cube([mouth_width,base_size.y-rail_entry_y+eps,base_size.z-rail_z+rail_gap+eps]);
+}
+
+module mic_axis() {
+    translate([mic_xz.x,0,mic_xz.y]) rotate([-90,0,0]) children();
+}
+
+module mic_front_rim() {
+    inner_round = [
+        for (angle=[0:15:90])
+            [mic_rim_radii.x+mic_rim_round*(1-cos(angle)),
+             -mic_rim_raise+mic_rim_round*(1-sin(angle))]
+    ];
+    outer_round = [
+        for (angle=[90:-15:0])
+            [mic_rim_radii.y-mic_rim_round*(1-cos(angle)),
+             -mic_rim_raise+mic_rim_round*(1-sin(angle))]
+    ];
+    mic_axis() rotate_extrude($fn=96)
+        polygon(concat([[mic_rim_radii.x,eps]],inner_round,outer_round,[[mic_rim_radii.y,eps]]));
+}
+
+module mic_front_openings() {
+    mic_axis() {
+        translate([0,0,-eps])
+            cylinder(d=mic_port_d,h=wall+2*eps);
+        translate([0,0,mic_face_t])
+            cylinder(d=mic_relief_d,h=wall-mic_face_t+eps);
+        for (ring=mic_hole_rings)
+            let(radius=ring[0],diameter=ring[1],count=ring[2],phase=ring[3])
+                for (i=[0:count-1])
+                    rotate([0,0,phase+i*360/count])
+                        translate([radius,0,-eps])
+                            cylinder(d=diameter,h=wall+2*eps);
+    }
+}
+
+module mic_mount() {
+    side_clearance = 0.2;
+    side_t = 1.5;
+    guard_h = 4;
+    retaining_lip = 0.65;
+    slot_depth = mic_pcb_t+mic_pcb_fit;
+    full_depth = slot_depth+1.2;
+    // The round PCB drops in from above. The two rear lips retain its outer edge.
+    for (side=[-1,1])
+        translate([mic_xz.x+side*(mic_d/2+side_clearance+side_t/2),
+                   wall,mic_xz.y-guard_h/2]) {
+            hull() {
+                translate([-side_t/2,-eps,-full_depth])
+                    cube([side_t,2*eps,guard_h+full_depth]);
+                translate([-side_t/2,0,0])
+                    cube([side_t,full_depth,guard_h]);
+            }
+            translate([min(0,-side*retaining_lip)-side_t/2,slot_depth,0])
+                cube([side_t+retaining_lip,full_depth-slot_depth,guard_h]);
+        }
+    // Rest the lower edge on a short shelf supported by the front wall.
+    translate([mic_xz.x-2,wall,mic_xz.y-mic_d/2])
+        hull() {
+            translate([0,-eps,-slot_depth-1])
+                cube([4,2*eps,slot_depth+1]);
+            translate([0,0,-1])
+                cube([4,slot_depth,1]);
+        }
+}
+
 module chassis() {
     difference() {
-        rounded_shell(base_size.x,base_size.y,base_size.z,wall,wall,5,1);
-        // Speaker grille on the left, clear of the microphone.
-        for (z=[6:3.4:19.6])
-            translate([7,-eps,z]) rotate([-90,0,0])
-                rounded_prism(39,1.35,wall+2*eps,0.65);
-        // Temporary rear lead opening, to be set from the S3 PCB and cable.
-        translate([76,base_size.y-wall-eps,5]) rotate([-90,0,0])
-            translate([0,-8,0]) rounded_prism(14,8,wall+2*eps,1.5);
+        union() {
+            rounded_shell(base_size.x,base_size.y,base_size.z,wall,wall,5,1);
+            for (port=rear_sockets) socket_seat(port);
+            usb_power_tray();
+            speaker_supports();
+            mic_mount();
+            mic_front_rim();
+            both_sides() chassis_slide_rib();
+        }
+        for (port=rear_sockets)
+            rear_opening(port[0],base_size.y-wall-eps,rear_socket_z,
+                         port[1],port[2],wall+2*eps,0.7);
+        speaker_screw_pilots();
+        mic_front_openings();
+        both_sides() chassis_slide_groove();
+        rear_opening(usb_power_x,base_size.y-wall-eps,usb_power_z,
+                     usb_power_opening.x,usb_power_opening.y,wall+2*eps,1.25);
+    }
+}
+
+module deck_slide_rail() {
+    tongue_x = rail_outer+rail_gap;
+    y0 = rail_front;
+    run = rail_entry_y-y0;
+    translate([rail_stem_x,y0,-rail_drop-rail_t])
+        cube([rail_stem_t,run,rail_drop+rail_t+eps]);
+    // Narrow the leading 1.2 mm but leave a shoulder to contact the front stop.
+    hull() {
+        translate([rail_lip_x-0.3,y0,-rail_drop-rail_t])
+            cube([rail_stem_x-rail_lip_x+0.3+eps,eps,rail_t]);
+        translate([tongue_x,y0+1.2,-rail_drop-rail_t])
+            cube([rail_stem_x-tongue_x+eps,run-1.2,rail_t]);
+    }
+    // This plug closes the visible portion of the relief cut at the rear rim.
+    intersection() {
+        translate([tongue_x,base_size.y-wall,-rail_drop-rail_t])
+            cube([rail_stem_x+rail_stem_t-tongue_x,wall,rail_drop+rail_t+eps]);
+        translate([0,0,-rail_drop-rail_t])
+            rounded_prism(base_size.x,base_size.y,rail_drop+rail_t+eps,5);
+    }
+}
+
+module speaker_grille() {
+    center = [speaker_origin.x+speaker_size.x/2,speaker_origin.y+speaker_size.y/2];
+    // Use the 001-A round hole profile and pitch over the centre of the speaker.
+    for (row=[-3:3]) {
+        last_col = abs(row)==3 ? 3 : 5;
+        for (col=[-last_col:last_col])
+            translate([center.x+col*3.5,center.y+row*3.5,0])
+                rounded_through_hole(2,2,deck_t,0.3,6);
     }
 }
 
@@ -44,66 +326,140 @@ module deck() {
     difference() {
         union() {
             rounded_prism(base_size.x,base_size.y,deck_t,5);
-            // Four underside locator blocks for the concept lid.
-            for (x=[wall+0.35,base_size.x-wall-0.35-7],
-                 y=[7,base_size.y-14])
-                translate([x,y,-1.2]) cube([7,7,1.2+eps]);
+            both_sides() deck_slide_rail();
         }
         for (x=pin_x())
             centered_slot(x,neck_y,-eps,dock_pin.x+2*dock_gap,
                           dock_pin.y+2*dock_gap,deck_t+2*eps,1);
-        centered_slot(base_size.x/2,neck_y,-eps,14,6,deck_t+2*eps,1);
-        for (x=[79:3:85])
-            translate([x,12,-eps]) cylinder(d=1.4,h=deck_t+2*eps);
+        speaker_grille();
     }
 }
 
-module monitor_profile(width,height,r,y,center_z) {
-    translate([base_size.x/2-width/2,y,center_z-height/2])
+module deck_print_pose() {
+    translate([0,base_size.y,deck_t]) rotate([180,0,0]) deck();
+}
+
+module monitor_profile(width,height,r,y,center_z,center_x=base_size.x/2) {
+    translate([center_x-width/2,y,center_z-height/2])
         rotate([90,0,0]) rounded_prism(width,height,eps,r);
 }
 
+function screen_hole_centers() = [
+    for (x=[-1,1],z=[-1,1])
+        [base_size.x/2+x*screen_mount_pitch.x/2,
+         head_size.z/2+z*screen_mount_pitch.y/2]
+];
+
+assert(screen_pilot_d<screen_pcb_hole_d && screen_chamfer<screen_lip_t);
+assert((screen_mount_pitch.x-screen_boss_d)/2>screen_glass.x/2);
+
 module monitor_shell() {
+    difference() {
+        hull() {
+            monitor_profile(head_size.x-2,head_size.z-1.5,8,bezel_depth+2*eps,head_size.z/2);
+            monitor_profile(head_size.x,head_size.z,8,5,head_size.z/2);
+            monitor_profile(head_size.x-2,head_size.z-1,7,17,head_size.z/2);
+            monitor_profile(head_size.x-14,head_size.z-9,8,39,head_size.z/2);
+            monitor_profile(head_size.x-28,head_size.z-16,8,head_size.y,head_size.z/2);
+        }
+        // Leave a closed rear wall behind the recessed cable panel.
+        hull() {
+            monitor_profile(screen_module.x+3,screen_module.y+2,3,bezel_depth-2*eps,head_size.z/2);
+            monitor_profile(screen_module.x+3,screen_module.y+2,3,13,head_size.z/2);
+            monitor_profile(head_size.x-21,head_size.z-16,6,38,head_size.z/2);
+            monitor_profile(head_size.x-34,head_size.z-22,6,rear_panel_y-wall,head_size.z/2);
+        }
+        // The pocket floor is an XZ plane, parallel to the display face.
+        rear_opening(base_size.x/2,rear_panel_y,rear_panel_z,rear_panel_size.x,
+                     rear_panel_size.y,head_size.y-rear_panel_y+2*eps,1.6);
+        for (port=rear_wire_ports)
+            rear_opening(port[0],rear_panel_y-wall-1,rear_panel_z,
+                         port[1],port[2],wall+1+eps,0.9);
+    }
+}
+
+module screen_bezel() {
     difference() {
         union() {
             hull() {
-                monitor_profile(head_size.x-4,head_size.z-3,8,0,head_size.z/2);
-                monitor_profile(head_size.x,head_size.z,8,5,head_size.z/2);
-                monitor_profile(head_size.x-2,head_size.z-1,7,17,head_size.z/2);
-                monitor_profile(head_size.x-14,head_size.z-9,8,39,head_size.z/2);
-                monitor_profile(head_size.x-28,head_size.z-16,8,head_size.y,head_size.z/2);
+                monitor_profile(head_size.x-4,head_size.z-3,8,eps,head_size.z/2);
+                monitor_profile(head_size.x-2,head_size.z-1.5,8,bezel_depth,head_size.z/2);
             }
+            for (p=screen_hole_centers())
+                translate([p.x,screen_pcb_front,p.y]) rotate([90,0,0])
+                    cylinder(d=screen_boss_d,h=screen_standoff_h+eps);
         }
-        // A tapered open rear cavity keeps material along the tapered walls.
+        // Front chamfer leads into the straight 49 x 37 mm window.
         hull() {
-            monitor_profile(screen_module.x+3,screen_module.y+2,4,4.1,head_size.z/2);
-            monitor_profile(screen_module.x+3,screen_module.y+2,4,13,head_size.z/2);
-            monitor_profile(head_size.x-21,head_size.z-16,6,38,head_size.z/2);
-            monitor_profile(head_size.x-34,head_size.z-22,6,head_size.y+eps,head_size.z/2);
+            monitor_profile(screen_window.x+2*screen_chamfer,screen_window.y+2*screen_chamfer,
+                            2.5,-eps,screen_center_z,screen_center_x);
+            monitor_profile(screen_window.x,screen_window.y,2,screen_chamfer,screen_center_z,screen_center_x);
         }
-        // Shaped bezel suggests the original CRT glass while accepting a flat screen.
-        hull() {
-            monitor_profile(screen_window.x+3,screen_window.y+3,6,-eps,head_size.z/2);
-            monitor_profile(screen_window.x,screen_window.y,4,4.3,head_size.z/2);
-        }
-        centered_slot(base_size.x/2,21,-eps,13,7,7,1);
+        translate([screen_center_x-screen_window.x/2,screen_lip_t+eps,
+                   screen_center_z-screen_window.y/2])
+            rotate([90,0,0])
+                rounded_prism(screen_window.x,screen_window.y,screen_lip_t+2*eps,2);
+        // From the screen face back, clear the glass but leave the screw bosses.
+        translate([base_size.x/2-(screen_glass.x+0.6)/2,bezel_depth+eps,
+                   (head_size.z-screen_glass.y-0.6)/2])
+            rotate([90,0,0])
+                rounded_prism(screen_glass.x+0.6,screen_glass.y+0.6,
+                              bezel_depth-screen_lip_t+eps,1);
+        for (p=screen_hole_centers())
+            translate([p.x,screen_pcb_front+eps,p.y]) rotate([90,0,0])
+                cylinder(d=screen_pilot_d,h=screen_standoff_h-0.2+eps);
     }
 }
 
 module display_preview() {
-    // Dark mock screen behind the window, drawn as a hardware envelope.
     color("#132835")
-        translate([base_size.x/2-screen_module.x/2,4.4,(head_size.z-screen_module.y)/2])
-            cube([screen_module.x,screen_module.z,screen_module.y]);
-    for (x=[base_size.x/2-10,base_size.x/2+10])
-        color("#56D9F1") translate([x-2.3,4.38,head_size.z/2-4])
+        translate([base_size.x/2-screen_glass.x/2,screen_lip_t+eps,
+                   (head_size.z-screen_glass.y)/2])
+            cube([screen_glass.x,screen_standoff_h-eps,screen_glass.y]);
+    color("#315B73") difference() {
+        translate([base_size.x/2-screen_module.x/2,screen_pcb_front,
+                   (head_size.z-screen_module.y)/2])
+            cube([screen_module.x,screen_module.z-screen_standoff_h,screen_module.y]);
+        for (p=screen_hole_centers())
+            translate([p.x,screen_lip_t+screen_module.z+eps,p.y]) rotate([90,0,0])
+                cylinder(d=screen_pcb_hole_d,h=screen_module.z+2*eps);
+    }
+    for (x=[screen_center_x-8,screen_center_x+8])
+        color("#56D9F1") translate([x-2.3,screen_lip_t+eps/2,screen_center_z-4])
             rotate([90,0,0]) rounded_prism(4.6,8,0.01,2);
 }
 
 module hardware_envelopes() {
-    color("#2A887A") translate([43,41,wall+0.2]) cube(s3_size);
-    color("#6F7175") translate([8.5,wall+0.4,4.2]) cube(speaker_size);
-    color("#9B73B5") translate([75,7,base_size.z-6]) cube(mic_size);
+    color("#2A887A") translate(s3_origin) cube(s3_size);
+    color("#396D9C")
+        translate([usb_power_x-usb_power_pcb.x/2,
+                   base_size.y-wall-usb_power_pcb.y,usb_power_board_z])
+            cube(usb_power_pcb);
+    color("#6F7175") speaker_envelope();
+    color("#9B73B5") mic_envelope();
+}
+
+module mic_envelope() {
+    mic_axis() difference() {
+        translate([0,0,wall]) cylinder(d=mic_d,h=mic_pcb_t);
+        translate([0,0,wall-eps]) cylinder(d=mic_port_d,h=mic_pcb_t+2*eps);
+    }
+    mic_axis() translate([0,0,wall+mic_pcb_t-eps])
+        cylinder(d=7,h=mic_depth-mic_pcb_t+eps);
+}
+
+module speaker_envelope() {
+    difference() {
+        translate(speaker_origin) cube(speaker_size);
+        for (right=[false,true],rear=[false,true])
+            let(p=speaker_ear_xy(right,rear)) {
+                // Backside clearance is estimated from the photo and only affects this mock-up.
+                translate([p.x-4.8,p.y-3.7,speaker_origin.z-eps])
+                    cube([9.6,7.4,speaker_seat_z-speaker_origin.z+eps]);
+                translate([p.x,p.y,speaker_seat_z-eps])
+                    cylinder(d=speaker_hole_d,h=speaker_ear_setback+2*eps);
+            }
+    }
 }
 
 color_body="#DDD0BC";
@@ -137,7 +493,6 @@ module monitor_stand() {
                 centered_slot(x,neck_y,-dock_pin.z,dock_pin.x,dock_pin.y,
                               dock_pin.z+1,0.9);
         }
-        centered_slot(base_size.x/2,neck_y,-eps,10,6,neck_h+2.3,1);
     }
 }
 
@@ -145,29 +500,39 @@ module monitor_pose() {
     translate([0,head_y,neck_h+1.5]) rotate([-screen_tilt,0,0]) children();
 }
 
-module monitor(show_screen=false) {
+module monitor(show_screen=false,bezel_pull=0) {
     color(color_monitor) union() {
         monitor_stand();
         monitor_pose() monitor_shell();
     }
-    if (show_screen) monitor_pose() display_preview();
+    monitor_pose() translate([0,-bezel_pull,0]) {
+        color(color_monitor) screen_bezel();
+        if (show_screen) display_preview();
+    }
 }
 
 if (part=="assembled") {
     color(color_body) chassis();
-    color(color_body) translate([0,0,base_size.z+0.08]) deck();
-    translate([0,0,base_size.z+deck_t+0.16]) monitor(true);
+    color(color_body) translate([0,0,base_size.z]) deck();
+    translate([0,0,base_size.z+deck_t+0.08]) monitor(true);
 }
 if (part=="exploded") {
     color(color_body) chassis();
     hardware_envelopes();
     color(color_body) translate([0,0,base_size.z+15]) deck();
-    translate([0,0,base_size.z+deck_t+40]) monitor(true);
+    translate([0,0,base_size.z+deck_t+40]) monitor(true,13);
 }
 if (part=="layout") {
     color(color_body) chassis();
-    color(color_body) translate([base_size.x+10,0,1.2]) deck();
-    translate([0,base_size.y+10,dock_pin.z]) monitor();
+    color(color_body) translate([base_size.x+10,0,0]) deck_print_pose();
+    translate([0,base_size.y+36,dock_pin.z]) monitor(false,15);
 }
 if (part=="head") monitor();
 if (part=="body") color(color_body) chassis();
+if (part=="lid") color(color_body) deck_print_pose();
+if (part=="base-slide") {
+    color(color_body) chassis();
+    hardware_envelopes();
+    color(color_monitor) translate([0,43,base_size.z]) deck();
+}
+if (part=="bezel") color(color_monitor) screen_bezel();
