@@ -31,4 +31,15 @@
 - design.json 的 print_views 列出明确可打印的登记视图 ID，通常为 layout（全套）、base（底壳）、lid（上盖）。单零件可只登记该零件。未验证的试装文件须标注状态；概念实体、组装展示和爆炸图不作为打印文件。
 - 渲染成功后，将最新登记的可打印 STL 复制到 print/，版本或登记变化时删除该目录中被替代的同设计生成 STL；Git 历史保留旧版本。各独立设计共存。README 及网页给出下载入口。
 - 每次授权推送由本地或 CI 生成真实 STL，与 PNG 一同提交；失败不覆盖为假数据，未完成应报告。默认标准模式不变。
-- 对登记 print_3mf_parts 的设计，从独立零件 STL 自动生成 MNNN-A-Vx.y.3mf（通用模型，独立对象，毫米，平铺）；禁止把 layout、组装或爆炸视图作为单独部件。PETG/PLA 默认共用通用 3MF，不写入未经验证的切片参数。打印机/耗材专用项目在实际切片和试印验证后另存，不自动覆盖。CI 在 STL 更新后同步生成并提交通用 3MF。局部打印需在切片软件核对对象列表及预览。
+- 对登记 print_3mf_parts 的设计，从独立零件 STL 自动生成 MNNN-A-Vx.y.3mf（通用模型，独立对象，毫米，平铺）。PETG/PLA 可共用通用几何。CI 在 STL 更新后同步生成并提交通用 3MF。
+
+## 新设计和修改后的切片
+
+- `3d-models` 管理参数化源文件、结构、装配、公差、版本、独立 STL 和打印成果。外部 `3DPrintToolkit` 负责打印机、耗材、工艺、排版、多色和逐件策略、分盘、碰撞检查、Bambu Studio 切片与统计。两个仓库独立，复用 Toolkit CLI。
+- 用户要求新建或修改可打印模型时，完成尺寸和装配检查后，为每个独立零件登记 `print_views` 或 `print_3mf_parts`。使用 `python tools/print_job.py plan NNN-A` 建立 `print/print-job.json`，按用途和用户指定更新耗材、颜色与方向，再用 `python tools/print_job.py generate NNN-A` 导出当前 CAD 的独立 STL 并切片。只讨论设计、明确要求暂不生成或仅调整文档时，跳过切片。
+- 默认 Bambu Lab P2S、0.4 mm 喷嘴、0.2 mm 层高、标准工艺、`auto` 策略。耗材和颜色以任务配置和用户要求为准。电子外壳可用 PETG。更换材料或颜色时从相同设计重新生成，使用 Toolkit 支持的预设，核对报告中的实际映射。
+- 对使用 AMS 的多色独立零件，优先尝试逐件打印并安排同色连续，缩减换色和冲刷。保留碰撞检查，按引擎结果重排或分盘。只有任务显式允许时才回退逐层。从实际报告确认策略、分盘、告警、耗材和时间。
+- 几何、材料或工艺变化后，运行 `python tools/print_job.py check NNN-A` 识别失效产物，再运行 `python tools/print_job.py regenerate NNN-A`。更新设计版本、说明及 CHANGELOG。检查本次报告和 3MF 校验结果，禁止复用已失效的切片。`check` 省略编号可检查全库。
+- 每次打印任务有独立的 `output/print-toolkit/` 子目录，保存 STL、任务、日志和报告。`*.project.3mf` 用于 Bambu Studio 编辑和重切，`*.gcode.3mf` 是已切片文件，通用几何 3MF 只用于模型交换。记录切片和实物验证状态。需要分发专用文件时按用户授权另行保存或发布。
+- 首次运行按 `tools/print-toolkit.lock.json` 查找或初始化 Toolkit。缺 Toolkit 或可运行的 Bambu Studio 时交付 STL、任务及 `pending_slice` 记录，并说明如何移交。引擎在实际任务中失败时检查日志，报告失败。只有真实切片及验证通过才标记 `sliced_verified`。
+- 切片和校验只生成文件。禁止自动启动打印机、绕过碰撞检查、编造统计、未授权发布 MakerWorld 或修改 Toolkit。出现通用工具缺陷时记录复现方式。按授权提交和推送，保留现有设计和发布链接。环境配置与命令见 [打印流程](docs/print-toolkit.md)。

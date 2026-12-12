@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "project": "model",
+  "printer": "Bambu Lab P2S",
+  "nozzle": 0.4,
+  "layer_height": 0.2,
+  "process": "standard",
+  "bed_type": "textured_pei",
+  "print_sequence": "auto",
+  "supply": "ams",
+  "ams_slots": 4,
+  "optimization": {
+    "minimize_color_changes": true,
+    "prefer_by_object": true,
+    "allow_multiple_plates": true,
+    "allow_layer_fallback": false
+  },
+  "filaments": {
+    "part": { "preset": "Generic PLA", "color": "white" }
+  },
+  "objects": [
+    { "file": "models/part.stl", "name": "part", "filament": "part", "orientation": "keep", "repair": false }
+  ]
+}

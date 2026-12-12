@@ -21,7 +21,18 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 - `python tools/render.py --design 001-A`：更新真实 CAD PNG。
 - `python tools/render.py --site`：构建网站及 PNG、STL（Linux 无显示时使用 xvfb-run）。
 - `python tools/build.py 001-A --view layout`：导出设计中登记的 STL 视图；layout 为打印平铺。
-- 使用 Bambu Studio 切片并记录实际打印结果，验证后再标记完成。
+
+## 生成 Bambu Studio 打印文件
+
+```sh
+python tools/print_job.py init
+python tools/print_job.py doctor --probe
+python tools/print_job.py generate 001-A
+```
+
+默认使用 P2S、0.4 mm 喷嘴和 0.2 mm 标准层高。脚本从设计的 `print/print-job.json` 读取耗材和颜色，导出当前 CAD 的独立 STL，调用锁定版本的 [3DPrintToolkit](https://github.com/cylim76/3DPrintToolkit)。每次运行在设计的 `output/print-toolkit/` 中保存工程 `.project.3mf`、已切片 `.gcode.3mf` 和报告。缺少切片环境时保存待切片任务。
+
+Windows 可使用 `./scripts/print-job.ps1 generate 001-A`。新模型用 `plan` 建立任务，修改后用 `regenerate`，用 `check` 检查旧产物。详见 [配置和接续打印](docs/print-toolkit.md)和[集成测试报告](docs/print-toolkit-integration-report.md)。
 
 ## 公共资源
 libraries/openscad、libraries/freecad：共用组件；tools/：构建与检查；website/：全库在线预览；.github/：自动发布。
