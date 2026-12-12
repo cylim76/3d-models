@@ -12,7 +12,7 @@ python tools/print_job.py doctor --probe
 python tools/print_job.py update
 ```
 
-`init` 按显式参数、环境变量、本地配置、已锁定的托管副本、同级 `3DPrintToolkit/` 查找工具。找不到时通过 Git 把锁定提交获取到忽略的 `.printtoolkit/toolkit`，使用提交中的代码安装独立虚拟环境。显式指定的副本需处于锁定提交。安装从 Git 对象读取，外部工作区可继续独立开发。
+`init` 按显式参数、环境变量、本地配置、已锁定的托管副本、同级 `3DPrintToolkit/` 查找工具。找不到时通过 Git 把锁定提交获取到忽略的 `.printtoolkit/toolkit`，使用提交中的代码安装独立虚拟环境。只要本地副本包含锁定的 Git 对象，当前分支可独立开发。安装包和 Linux 安装脚本均从锁定的 Git 对象读取。
 
 `tools/print-toolkit.lock.json` 记录仓库、Git 提交、Toolkit 和默认 Bambu Studio 版本及任务 schema。启动时检查提交、安装版本和 CLI 接口。需要升级时先核对 Toolkit 的接口和实际切片，更新锁文件，再执行 `update` 拉取该提交到托管副本。日常生成复用锁定版本。私有访问优先使用已连接仓库或本机 Git 凭证管理器。若环境提供 `PRINTTOOLKIT_READ_TOKEN`，脚本仅在获取锁定提交时把它用于该仓库的 HTTPS 请求。
 
@@ -94,3 +94,5 @@ python -m printtoolkit run job.json -o sliced-output
 为 Codex Cloud 环境连接本模型库和私有 Toolkit 库。在环境准备阶段运行 `bash scripts/setup-codex-cloud.sh`，新 Ubuntu 环境可加 `--system-deps`。已安装依赖时使用默认参数，按锁文件准备虚拟环境及正式 AppImage。用 `--prepare-only` 配置只运行 OpenSCAD 和任务准备的环境。 `.printtoolkit/cloud-setup.json` 记录准备状态，后续任务复用本地已初始化的工具。 [Codex Cloud 环境设置](https://learn.chatgpt.com/docs/environments/cloud-environments)
 
 **Refresh Bambu print files** 支持主分支自动刷新和手动分批。它从 Actions 缓存读取已验证产物和状态，跳过已一致的任务。用工作流当次的 `print-refresh.json` 选择有效产物或待切片包。模型库的 `PRINTTOOLKIT_DEPLOY_KEY` Secret 仅用于读取 Toolkit，工作流权限为 `contents: read`。所有切片产物由 Actions 归档，主分支的生成结果无需由工作流再提交。 [GitHub 工作流触发文档](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+
+Windows 和 GitHub 托管 Ubuntu 的实际结果见 [增量打印刷新验收](print-refresh-validation.md)。

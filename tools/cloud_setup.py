@@ -7,10 +7,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 from print_job import invoke, normalized_version
 from print_state import write_json
-from print_toolkit import (STATE, ToolkitUnavailable, configured_path, interpreter, pin,
+from print_toolkit import (STATE, ToolkitUnavailable, capture, configured_path, interpreter, pin,
                            process_env, resolve_source)
 
 
@@ -33,10 +34,16 @@ def setup(options):
     studio = configured_path(None, "PRINTTOOLKIT_STUDIO", "studio")
     profiles = configured_path(None, "PRINTTOOLKIT_PROFILES", "profiles")
     if sys.platform == "linux" and not (studio and studio.is_file()):
-        installer = source / "scripts/install_studio_linux.py"
-        install = subprocess.run([sys.executable, str(installer), "--root", str(STATE / "studio")],
-                                 check=False, capture_output=True, text=True, encoding="utf-8",
-                                 env=process_env(), timeout=420)
+        with TemporaryDirectory(dir=STATE) as temporary:
+            scratch = Path(temporary)
+            for name in ("install_studio_linux.py", "studio-linux.lock.json"):
+                payload = capture(["git", "-C", source, "show", f"{pin()['commit']}:scripts/{name}"],
+                                  env=process_env()).stdout
+                (scratch / name).write_bytes(payload)
+            install = subprocess.run(
+                [sys.executable, str(scratch / "install_studio_linux.py"), "--root", str(STATE / "studio")],
+                check=False, capture_output=True, text=True, encoding="utf-8", env=process_env(), timeout=420,
+            )
         if install.returncode:
             return details | {"reason": f"官方 Linux Studio 安装失败。{install.stderr.strip()}"}
         actual = json.loads(install.stdout)

@@ -21,12 +21,21 @@ def main():
     parser.add_argument("--openscad", default="openscad")
     parser.add_argument("--studio", type=Path)
     parser.add_argument("--profiles", type=Path)
+    parser.add_argument("--resume-after-cad", action="store_true",
+                        help="continue a test directory that passed the first four CAD scenarios")
     args = parser.parse_args()
     work = args.work.resolve()
-    work.mkdir(parents=True)
-    shutil.copy2(ROOT / "models.json", work)
-    for name in ("tools", "templates", "libraries", *[p.name for p in ROOT.glob("model-*") if p.is_dir()]):
-        shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("output", "__pycache__"))
+    if args.resume_after_cad:
+        evidence = json.loads((work / "acceptance.json").read_text(encoding="utf-8"))
+        assert evidence["04-source-refresh"]["results"][0]["status"] == "sliced_verified"
+        shutil.copytree(ROOT / "tools", work / "tools", dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+    else:
+        work.mkdir(parents=True)
+        shutil.copy2(ROOT / "models.json", work)
+        for name in ("tools", "templates", "libraries", *[p.name for p in ROOT.glob("model-*") if p.is_dir()]):
+            shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("output", "__pycache__"))
+        evidence = {}
     openscad = Path(args.openscad)
     env = os.environ | {"OPENSCAD": str(openscad.resolve()) if openscad.is_file() else args.openscad}
     if args.studio:
@@ -34,7 +43,6 @@ def main():
     if args.profiles:
         env["PRINTTOOLKIT_PROFILES"] = str(args.profiles.resolve())
     base = [sys.executable, "tools/print_job.py", "--toolkit", str(args.toolkit.resolve())]
-    evidence = {}
 
     def call(name, *arguments, failure=False, studio=None):
         flags = ["--studio", str(studio)] if studio else []
@@ -55,28 +63,31 @@ def main():
 
     original_source = (ROOT / SOURCE).read_bytes()
     original_plan = (ROOT / PLAN).read_bytes()
-    first = call("01-batch", "regenerate", "--all")
-    for key in ("001-A", "004-A"):
-        assert first[key]["status"] == "sliced_verified" and len(first[key]["rendered"]) == 2
-    assert all(first[key]["status"] == "not_configured" for key in ("002-A", "003-A"))
-    unchanged = call("02-unchanged", "regenerate", "--all")
-    for key in ("001-A", "004-A"):
-        assert unchanged[key]["action"] == "skipped" and unchanged[key]["run"] == first[key]["run"]
+    if args.resume_after_cad:
+        rebuilt = {item["design"]: item for item in evidence["04-source-refresh"]["results"]}
+    else:
+        first = call("01-batch", "regenerate", "--all")
+        for key in ("001-A", "004-A"):
+            assert first[key]["status"] == "sliced_verified" and len(first[key]["rendered"]) == 2
+        assert all(first[key]["status"] == "not_configured" for key in ("002-A", "003-A"))
+        unchanged = call("02-unchanged", "regenerate", "--all")
+        for key in ("001-A", "004-A"):
+            assert unchanged[key]["action"] == "skipped" and unchanged[key]["run"] == first[key]["run"]
 
-    source = work / SOURCE
-    text = source.read_text(encoding="utf-8")
-    assert text.count("wall=2.2;") == 1
-    source.write_text(text.replace("wall=2.2;", "wall=2.25;"), encoding="utf-8")
-    changed = call("03-source-status", "check", failure=True)
-    assert changed["001-A"]["status"] == "stale" and changed["004-A"]["status"] == "sliced_verified"
-    rebuilt = call("04-source-refresh", "regenerate", "--stale-only")
-    assert rebuilt["001-A"]["status"] == "sliced_verified" and len(rebuilt["001-A"]["rendered"]) == 2
-    assert rebuilt["004-A"]["action"] == "skipped"
-    assert ((work / first["001-A"]["run"] / "input/models/base.stl").read_bytes()
-            != (work / rebuilt["001-A"]["run"] / "input/models/base.stl").read_bytes())
+        source = work / SOURCE
+        text = source.read_text(encoding="utf-8")
+        assert text.count("wall=2.2;") == 1
+        source.write_text(text.replace("wall=2.2;", "wall=2.25;"), encoding="utf-8")
+        changed = call("03-source-status", "check", failure=True)
+        assert changed["001-A"]["status"] == "stale" and changed["004-A"]["status"] == "sliced_verified"
+        rebuilt = call("04-source-refresh", "regenerate", "--stale-only")
+        assert rebuilt["001-A"]["status"] == "sliced_verified" and len(rebuilt["001-A"]["rendered"]) == 2
+        assert rebuilt["004-A"]["action"] == "skipped"
+        assert ((work / first["001-A"]["run"] / "input/models/base.stl").read_bytes()
+                != (work / rebuilt["001-A"]["run"] / "input/models/base.stl").read_bytes())
 
     plan = work / PLAN
-    data = json.loads(plan.read_text(encoding="utf-8"))
+    data = json.loads(original_plan)
     data["filaments"]["lid"]["color"] = "#3380DD"
     plan.write_text(json.dumps(data), encoding="utf-8")
     color = call("05-color", "regenerate", "001-A")["001-A"]

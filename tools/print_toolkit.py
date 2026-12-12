@@ -77,7 +77,7 @@ def repo_valid(path, lock):
     try:
         root = Path(git(path, "rev-parse", "--show-toplevel"))
         return (root.resolve() == path.resolve() and
-                git(path, "rev-parse", "HEAD") == lock["commit"])
+                git(path, "rev-parse", "--verify", lock["commit"] + "^{commit}") == lock["commit"])
     except (OSError, subprocess.CalledProcessError):
         return False
 
@@ -87,9 +87,10 @@ def resolve_source(explicit=None, *, install=False, update=False):
     managed = STATE / "toolkit"
     chosen = configured_path(explicit, "PRINTTOOLKIT_ROOT", "toolkit")
     if chosen and not update:
-        if not repo_valid(chosen, lock):
-            raise ToolkitUnavailable(f"指定的 Toolkit 必须检出锁定提交 {lock['commit']}。")
-        return chosen
+        if repo_valid(chosen, lock):
+            return chosen
+        if not install:
+            raise ToolkitUnavailable(f"指定的 Toolkit 没有锁定提交 {lock['commit']}。")
     if not update:
         for candidate in (managed, ROOT.parent / "3DPrintToolkit"):
             if repo_valid(candidate, lock):
@@ -114,7 +115,7 @@ def resolve_source(explicit=None, *, install=False, update=False):
         capture(["git", "-C", managed, "checkout", "--detach", lock["commit"]], env=process_env())
     except (OSError, subprocess.SubprocessError) as e:
         raise ToolkitUnavailable("无法检出锁定的 Toolkit。请连接私有仓库或提供只读访问权限。") from e
-    if not repo_valid(managed, lock):
+    if not repo_valid(managed, lock) or git(managed, "rev-parse", "HEAD") != lock["commit"]:
         raise ToolkitUnavailable("未能校验托管 Toolkit 的提交。")
     return managed
 
@@ -161,16 +162,16 @@ def initialize(explicit, *, install, update):
     python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     marker = env / "print-toolkit.lock.json"
     chosen = configured_path(explicit, "PRINTTOOLKIT_ROOT", "toolkit")
-    source = resolve_source(chosen, install=install, update=update) if chosen or update else None
+    source = resolve_source(chosen, install=install, update=True) if update else None
     try:
         if json.loads(marker.read_text(encoding="utf-8")) == lock:
             check_python(python, lock)
-            return python, source or env
+            return python, source or (chosen if chosen and repo_valid(chosen, lock) else env)
     except (OSError, ValueError, ToolkitUnavailable):
         pass
     if not install:
         raise ToolkitUnavailable("尚未初始化锁定版本的 Toolkit Python 环境。请运行 init。")
-    source = source or resolve_source(install=True)
+    source = source or resolve_source(chosen, install=True)
     STATE.mkdir(exist_ok=True)
     try:
         subprocess.run([sys.executable, "-m", "venv", str(env)], check=True, env=process_env())
