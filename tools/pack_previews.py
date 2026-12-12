@@ -10,10 +10,10 @@ from pathlib import Path
 from struct import Struct, pack, pack_into, unpack_from
 from tempfile import TemporaryDirectory
 
-from registry import ROOT, catalogue
+from registry import ROOT
 
-STRUCTURAL_VIEWS = {("001-A", "base"), ("001-A", "lid"), ("003-A", "stand")}
-CAD_PALETTE = ["#3e999f", "#eab700"]
+BODY_COLOR = "#3e999f"
+CUT_COLOR = "#eab700"
 FACET = Struct("<12fH")
 HEADER = b"OpenSCAD gallery preview with face colors".ljust(80, b" ")
 SCALE = (1000, 1000, 1000, 100)
@@ -86,17 +86,17 @@ def cut_face(facet, index):
     return False
 
 
-def structural_mesh(design, view, data, cache, expanded_csg, run_openscad):
+def structural_mesh(data, geometry, cache, parse_csg, run_openscad):
     """Mark surfaces exposed by CSG subtraction without changing geometry."""
-    with TemporaryDirectory() as directory:
+    negative = "".join(cutters(parse_csg(geometry)))
+    if not negative:
+        return None
+    digest = sha256(b"structural-2\n" + pack("<H", 1) + data + negative.encode()).hexdigest()
+    cached = cache / (digest + ".stl")
+    if cached.exists():
+        return cached.read_bytes()
+    with TemporaryDirectory(dir=cache) as directory:
         work = Path(directory)
-        negative = "".join(cutters(expanded_csg(design, view, work)))
-        if not negative:
-            return None
-        digest = sha256(b"structural-1\n" + data + negative.encode()).hexdigest()
-        cached = cache / (digest + ".stl")
-        if cached.exists():
-            return cached.read_bytes()
         source = work / "cutters.csg"
         source.write_text("union() {\n" + negative + "\n}", encoding="utf-8")
         output = work / "cutters.stl"
@@ -105,36 +105,44 @@ def structural_mesh(design, view, data, cache, expanded_csg, run_openscad):
         tagged = bytearray(data)
         marked = 0
         for i, facet in enumerate(FACET.iter_unpack(memoryview(data)[84:])):
-            tag = int(cut_face(facet, index))
-            pack_into("<H", tagged, 84 + 50 * i + 48, tag)
-            marked += tag
-        if 0 < marked < count_faces(data):
-            cached.write_bytes(tagged)
+            if cut_face(facet, index):
+                pack_into("<H", tagged, 84 + 50 * i + 48, 1)
+                marked += 1
+        if marked:
+            result = work / "tagged.stl"
+            result.write_bytes(tagged)
+            result.replace(cached)
             return tagged
         return None
 
 
-def combine_parts(site, parts):
+def combine_parts(site, parts, groups, mark_cuts):
     palette = []
     payload = bytearray(HEADER + b"\0" * 4)
     total = 0
-    for part in parts:
-        color = part.get("color") or "#d6c7ad"
+    for i, part in enumerate(parts):
+        # The first CAD component is the main part; keep distinct secondary materials.
+        color = BODY_COLOR if i == 0 else (part.get("color") or "#d6c7ad")
         if color not in palette:
             palette.append(color)
         tag = palette.index(color)
         data = (site / part["stl"]).read_bytes()
         count = count_faces(data)
+        cut_mesh = mark_cuts(data, groups.get(part.get("color"), ""))
+        if cut_mesh and CUT_COLOR not in palette:
+            palette.append(CUT_COLOR)
+        cut_tag = palette.index(CUT_COLOR) if cut_mesh else tag
         start = len(payload)
         payload.extend(memoryview(data)[84:])
         for i in range(count):
-            pack_into("<H", payload, start + 50 * i + 48, tag)
+            cut = cut_mesh and unpack_from("<H", cut_mesh, 84 + 50 * i + 48)[0] == 1
+            pack_into("<H", payload, start + 50 * i + 48, cut_tag if cut else tag)
         total += count
     pack_into("<I", payload, 80, total)
     return payload, palette
 
 
-def main(expanded_csg, run_openscad):
+def main(geometry_by_view, parse_csg, run_openscad):
     output = ROOT / "website" / "output"
     site = output / "pages"
     manifest = site / "catalogue.json"
@@ -143,8 +151,6 @@ def main(expanded_csg, run_openscad):
     cache.mkdir(parents=True, exist_ok=True)
     asset_dir = site / "materials"
     asset_dir.mkdir(exist_ok=True)
-    sources = {(info["id"], v["id"]): (design, v)
-               for _, _, design, info in catalogue() for v in info["views"]}
 
     def color_asset(tagged, palette):
         key = sha256(tagged).hexdigest()
@@ -156,17 +162,28 @@ def main(expanded_csg, run_openscad):
         design_id, view = item
         mesh = (site / view["stl"]).read_bytes()
         count_faces(mesh)
+        view.pop("preview", None)
+        view.pop("gzip", None)
         chosen = view
-        if (design_id, view["id"]) in STRUCTURAL_VIEWS:
+        view["color"] = BODY_COLOR
+        palette = [BODY_COLOR]
+        groups = geometry_by_view.get((design_id, view["id"]), {})
+
+        def mark_cuts(raw, geometry):
             try:
-                color = structural_mesh(*sources[design_id, view["id"]], mesh, cache, expanded_csg, run_openscad)
-                if color:
-                    chosen = view["preview"] = color_asset(color, CAD_PALETTE)
-                    mesh = color
+                return structural_mesh(raw, geometry, cache, parse_csg, run_openscad)
             except (OSError, RuntimeError, ValueError) as error:
                 print(f"Structure colors unavailable for {design_id}/{view['id']}: {error}")
-        if chosen is view and view.get("parts"):
-            mesh, palette = combine_parts(site, view["parts"])
+                return None
+
+        if view.get("parts"):
+            mesh, palette = combine_parts(site, view["parts"], groups, mark_cuts)
+        else:
+            tagged = mark_cuts(mesh, "".join(groups.values()))
+            if tagged:
+                mesh = tagged
+                palette.append(CUT_COLOR)
+        if len(palette) > 1:
             chosen = view["preview"] = color_asset(mesh, palette)
         if len(mesh) > 8192:
             compressed = compress(mesh, compresslevel=6, mtime=0)
@@ -182,6 +199,6 @@ def main(expanded_csg, run_openscad):
 
 
 if __name__ == "__main__":
-    from color_preview import expanded_csg, run_openscad
+    from color_preview import main as export_colors, parse_csg, run_openscad
 
-    main(expanded_csg, run_openscad)
+    main(export_colors(), parse_csg, run_openscad)

@@ -139,6 +139,7 @@ def main():
     version = tool.stdout + tool.stderr
     jobs = {}
     grouped = {}
+    geometry_by_view = {}
     with TemporaryDirectory() as directory:
         for model in data["designs"]:
             for published in model["views"]:
@@ -157,6 +158,7 @@ def main():
                 except (OSError, ValueError, RuntimeError) as error:
                     print(f"Color preview unavailable for {model['id']}/{view['id']}: {error}")
                     continue
+                geometry_by_view[model["id"], view["id"]] = groups
                 if len(groups) == 1:
                     color = next(iter(groups))
                     if color:
@@ -188,10 +190,10 @@ def main():
             mesh.unlink()
     catalogue_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Exported {len(jobs) - len(failed)} color meshes for the gallery.")
+    return geometry_by_view
 
 
 if __name__ == "__main__":
     from pack_previews import main as pack_previews
 
-    main()
-    pack_previews(expanded_csg, run_openscad)
+    pack_previews(main(), parse_csg, run_openscad)
