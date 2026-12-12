@@ -30,7 +30,9 @@ jobs:
         id: cad-cache
         uses: actions/cache/restore@v4
         with:
-          path: website/output/cache
+          path: |
+            website/output/cache
+            website/output/color-cache
           key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
             cad-views-v1-${{ runner.os }}-
@@ -45,11 +47,15 @@ jobs:
           fi
       - name: Package independent print objects as 3MF
         run: python3 tools/package_3mf.py --site
+      - name: Add OpenSCAD colors to the interactive preview
+        run: python3 tools/color_preview.py
       - name: Save CAD build cache
         if: steps.cad-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: website/output/cache
+          path: |
+            website/output/cache
+            website/output/color-cache
           key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
       - name: Commit CAD preview PNGs, STLs and 3MF
         run: |

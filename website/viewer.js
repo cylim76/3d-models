@@ -21,24 +21,30 @@ let request = 0;
 let frame;
 const pointers = new Map();
 
-function readStl(buffer) {
+function readStl(buffer, color) {
   const data = new DataView(buffer);
   const count = data.getUint32(80, true);
   if (!count || data.byteLength !== 84 + 50 * count) throw new Error('Invalid binary STL');
-  const min = [Infinity, Infinity, Infinity];
-  const max = [-Infinity, -Infinity, -Infinity];
-  const triangles = Array.from({ length: count }, (_, index) => {
+  const material = /^#[\da-f]{6}$/i.test(color || '') ? color : '#d6c7ad';
+  const rgb = material.slice(1).match(/../g).map(channel => parseInt(channel, 16));
+  return Array.from({ length: count }, (_, index) => {
     const start = 84 + index * 50;
     const readVector = offset => [0, 1, 2].map(axis => data.getFloat32(start + offset + axis * 4, true));
-    const vertices = [12, 24, 36].map(readVector);
-    for (const vertex of vertices) {
+    return { normal: readVector(0), vertices: [12, 24, 36].map(readVector), rgb };
+  });
+}
+
+function centerFaces(triangles) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  for (const face of triangles) {
+    for (const vertex of face.vertices) {
       vertex.forEach((value, axis) => {
         min[axis] = Math.min(min[axis], value);
         max[axis] = Math.max(max[axis], value);
       });
     }
-    return { normal: readVector(0), vertices };
-  });
+  }
   const center = min.map((value, axis) => (value + max[axis]) / 2);
   radius = Math.hypot(...max.map((value, axis) => value - center[axis]));
   for (const face of triangles) {
@@ -71,18 +77,19 @@ function draw() {
     return [x * cy - y * sy, z * cp + depth * sp, z * sp - depth * cp];
   }
 
-  const projected = faces.map(({ normal, vertices }) => {
+  const projected = faces.map(({ normal, vertices, rgb }) => {
     const points = vertices.map(rotate);
     const [nx, ny, nz] = rotate(normal);
     const depth = points.reduce((sum, point) => sum + point[2], 0);
-    const light = Math.max(0, -0.32 * nx + 0.5 * ny + 0.8 * nz);
-    return { points, depth, nz, light };
+    const light = Math.max(0, Math.min(1, -0.32 * nx + 0.5 * ny + 0.8 * nz));
+    return { points, depth, nz, light, rgb };
   }).filter(face => face.nz > 0).sort((a, b) => a.depth - b.depth);
 
   context.lineWidth = 0.5;
   context.lineJoin = 'round';
-  for (const { points, light } of projected) {
-    const color = `hsl(206 48% ${29 + 35 * light}%)`;
+  for (const { points, light, rgb } of projected) {
+    const illumination = 0.39 + 0.61 * light;
+    const color = `rgb(${rgb.map(channel => Math.round(channel * illumination)).join(' ')})`;
     context.fillStyle = color;
     context.strokeStyle = color;
     context.beginPath();
@@ -134,25 +141,46 @@ canvas.addEventListener('wheel', event => {
   changeZoom(Math.exp(-event.deltaY * 0.001));
 }, { passive: false });
 
+async function fetchMesh(mesh) {
+    const response = await fetch(mesh.stl, {cache:'no-cache'});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return readStl(await response.arrayBuffer(), mesh.color);
+}
+
+async function loadMeshes(view) {
+    if (view.parts?.length) {
+        try {
+            return (await Promise.all(view.parts.map(fetchMesh))).flat();
+        } catch {
+            // A missing material asset should leave the standard STL usable.
+        }
+    }
+    return fetchMesh(view);
+}
+
 async function load(view, button) {
     const id = ++request;
     faces = [];
     scheduleDraw();
-    preview.src = view.image;
+    const imageUrl = new URL(view.image, document.baseURI);
+    imageUrl.searchParams.set('rev', catalogue.revision);
+    preview.src = imageUrl;
     preview.hidden = false;
-    imageLink.href = view.image;
+    imageLink.href = imageUrl;
     imageLink.hidden = false;
     source.href = 'https://github.com/cylim76/3d-models/blob/' + catalogue.revision + '/' + view.source;
     source.hidden = false;
     for (const b of viewNav.querySelectorAll('button')) b.setAttribute('aria-pressed', b === button);
     status.textContent = '正在加载 3D 模型…';
     try {
-        const response = await fetch(view.stl, {cache:'no-cache'});
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const buffer = await response.arrayBuffer();
+        const triangles = await loadMeshes(view);
         if (id !== request) return;
-        faces = readStl(buffer);
+        faces = centerFaces(triangles);
         zoom = 1;
+        if (view.camera) {
+            yaw = -view.camera[1] * Math.PI / 180;
+            pitch = Math.max(-1.56, Math.min(1.56, (90 - view.camera[0]) * Math.PI / 180));
+        }
         scheduleDraw();
         status.textContent = '拖动旋转 · 滚轮或双指缩放';
     } catch {
@@ -162,8 +190,9 @@ async function load(view, button) {
 function choose() {
     ++request;
     const d = catalogue.designs.find(d => d.id === select.value);
-    const origins = d.derived_from.map(o => o.id + ' V' + o.version).join(' + ') || '原始设计';
-    metadata.textContent = d.id + ' · V' + d.version + ' · ' + d.status + ' · 来源：' + origins + ' · ' + d.description;
+    const origins = d.derived_from.map(o => o.id + ' V' + o.version).join(' + ');
+    const state = {prototype:'试装', development:'开发中'}[d.status] || d.status;
+    metadata.textContent = ['V' + d.version, state, d.description, origins && '源自 ' + origins].filter(Boolean).join(' · ');
     viewNav.replaceChildren();
     printLinks.replaceChildren();
     const printFiles = d.print_files || [];
