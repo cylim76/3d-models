@@ -38,7 +38,35 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .links a { align-content: center; color: #24536c; }
 .print-links a { margin-right: .65rem; line-height: 1.85; }
 .print-links small { display: block; color: #5b6268; }
-.print-links:empty, a[hidden], img[hidden] { display: none; }
+.print-links:empty, a[hidden], img[hidden], .preview-measurements[hidden] { display: none; }
+.photo-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden;
+}
+.photo-dialog::backdrop { background: rgba(12, 18, 25, .9); }
+.photo-stage {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  box-sizing: border-box; padding: 56px 20px; overflow: hidden; touch-action: none;
+}
+.photo-stage img {
+  display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+  min-width: 0; min-height: 0; object-fit: contain; cursor: grab;
+  user-select: none; -webkit-user-drag: none;
+}
+.photo-stage img:active { cursor: grabbing; }
+.photo-toolbar {
+  position: absolute; top: 8px; inset-inline: 8px; display: flex; align-items: center;
+  gap: 5px; color: white; pointer-events: none;
+}
+.photo-toolbar button {
+  min-width: 42px; min-height: 42px; background: #243649; color: white;
+  border: 1px solid #657587; pointer-events: auto; font-size: 1.05rem;
+}
+.photo-toolbar button:hover { background: #3c526a; }
+.photo-toolbar button:disabled { opacity: .45; }
+.photo-toolbar button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+#photo-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { min-width: 0; }
 #viewer { position: relative; height: 100dvh; min-height: 320px; overflow: hidden; background: #f3f1ed; }
 canvas { display: block; touch-action: none; }
@@ -53,7 +81,16 @@ canvas { display: block; touch-action: none; }
   font-size: .75rem;
   pointer-events: none;
 }
-.preview { display: block; width: min(100% - 1.5rem, 48rem); height: auto; margin: .75rem auto; border-radius: .4rem; }
+.preview-pane { display: flex; align-items: flex-start; gap: .75rem; max-width: 62rem; margin: .75rem auto; padding-inline: .75rem; }
+.preview { display: block; min-width: 0; width: 100%; max-width: 48rem; height: auto; margin-inline: auto; border-radius: .4rem; }
+.preview-measurements { flex: 0 0 min(15rem, 28%); padding: .65rem; background: #fbfaf8; border-radius: .4rem; }
+.preview-measurements h2 { margin: 0 0 .5rem; font-size: .83rem; }
+.preview-measurements dl { display: grid; grid-template-columns: 1fr auto; gap: .4rem .55rem; margin: 0; font-size: .8rem; }
+.preview-measurements dd { margin: 0; white-space: nowrap; }
+@media (max-width: 760px) {
+  .preview-pane { flex-direction: column; }
+  .preview-measurements { width: 100%; }
+}
 @media (max-width: 630px) {
   .gallery { grid-template-columns: minmax(100px, 34vw) minmax(0, 1fr); }
   .sidebar { padding: .65rem .45rem; gap: .65rem; }
@@ -71,13 +108,30 @@ canvas { display: block; touch-action: none; }
     <nav id="views" aria-label="模型视图"></nav>
     <p class="meta" id="metadata"></p>
     <div class="meta print-links" id="print-links"></div>
-    <div class="links"><a id="model-source" hidden>CAD 源文件</a><a id="image-link" hidden>PNG 原图</a></div>
+    <div class="links"><a id="model-source" hidden>CAD 源文件</a><a id="image-link" aria-haspopup="dialog" hidden>PNG 原图</a><a id="dimensions-link" aria-haspopup="dialog" hidden>尺寸图</a></div>
   </aside>
   <main class="workspace">
     <div id="viewer" aria-label="3D 模型"><p id="status" role="status">正在加载模型清单…</p></div>
-    <img id="preview" class="preview" alt="CAD 渲染预览" loading="lazy" decoding="async" hidden>
+    <div class="preview-pane">
+      <img id="preview" class="preview" alt="CAD 渲染预览" loading="lazy" decoding="async" hidden>
+      <aside id="preview-measurements" class="preview-measurements" hidden>
+        <h2>尺寸（mm）</h2>
+        <dl></dl>
+      </aside>
+    </div>
   </main>
 </div>
-<script type="module" src="./viewer.js?v=3"></script>
+<dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-title">
+  <div id="photo-stage" class="photo-stage"><img id="photo-image" draggable="false" alt=""></div>
+  <div class="photo-toolbar">
+    <span id="photo-title" aria-live="polite"></span>
+    <button type="button" id="photo-prev" aria-label="上一张">←</button>
+    <button type="button" id="photo-next" aria-label="下一张">→</button>
+    <button type="button" id="photo-smaller" aria-label="缩小">−</button>
+    <button type="button" id="photo-larger" aria-label="放大">+</button>
+    <button type="button" id="photo-close" aria-label="关闭图片" autofocus>×</button>
+  </div>
+</dialog>
+<script type="module" src="./viewer.js?v=5"></script>
 </body>
 </html>

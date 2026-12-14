@@ -3,16 +3,16 @@
   "model_id": "001",
   "name": "standard",
   "title": "ESP32-C6 路由器外壳 · 标准设计",
-  "version": "0.4",
+  "version": "0.6",
   "status": "development",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-10",
+  "updated_on": "2026-12-14",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "圆角、通风、隐藏卡扣、渐薄式平面弹性按键、PCB 防晃限位和 LUCAS DESIGN 标识；候选支撑坐标与实物尚未核验",
+  "description": "圆角通风外壳，带隐藏卡扣、渐薄式按键和椭圆形 PCB 后支撑。后支撑按实测 51.8 mm 设加高限位，待试装核对天线净空",
   "views": [
     {
       "id": "assembled",
@@ -62,6 +62,8 @@
       "camera": "0,0,0,55,0,25,200"
     }
   ],
+  "dimension_views": ["base"],
+  "dimension_source": "preview/measurements.scad",
   "print_views": [
     "layout",
     "base",

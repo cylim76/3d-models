@@ -47,6 +47,14 @@ def validate():
                 raise ValueError(f"Invalid preview image path: {image}")
             if "parameters" in v and not inside(p, v["parameters"]["file"]).is_file():
                 raise ValueError(f"Missing parameters: {did}")
+        dimensioned = d.get("dimension_views", [])
+        if (not isinstance(dimensioned, list) or any(not isinstance(v, str) for v in dimensioned)
+                or len(set(dimensioned)) != len(dimensioned) or not set(dimensioned) <= view_ids):
+            raise ValueError(f"Invalid dimension_views: {did}")
+        if source := d.get("dimension_source"):
+            annotation = inside(p, source)
+            if annotation.suffix != ".scad" or not annotation.is_file():
+                raise ValueError(f"Invalid dimension_source: {did}")
         printable = d.get("print_views", [])
         if not isinstance(printable,list) or any(not isinstance(x,str) for x in printable):
             raise ValueError(f"Invalid print_views: {did}")

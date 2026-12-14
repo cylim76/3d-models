@@ -21,6 +21,7 @@
 - 设计有几何修改时更新版本、CHANGELOG 和对应 PNG；真实 CAD 渲染图片提交 Git。运行 python tools/render.py --design NNN-A；登记 design.json 的 views。网页按登记表自动生成清单。
 - preview/assembled.png：组装外观（单件为其整体外观）；多零件且已有装配定义的设计须提供 exploded.png（爆炸）、layout.png（平铺打印）；未实现的装配/布局注明缺失，不伪造图片。interior.png、front.png、rear.png、left.png、right.png、top.png、bottom.png、section.png、dimensions.png、detail-*.png、section-*.png 按需扩展。
 - PNG 默认 1200×900、统一背景和等轴测视角；正交视图固定方向。覆盖当前预览，Git 保留历史；实物照片放 tests/photos/，带设计版本；参考图放 references/。
+- 普通立体预览 PNG 保持干净。同名 `-dimensions.png` 左侧放立体效果，右侧放带尺寸线的正交视图，按需增加侧视图或局部剖面。每个有登记视图的设计默认生成组装尺寸图，独立零件可在 `design.json` 的 `dimension_views` 增列。先运行 `tools/render.py`，再运行 `python tools/preview_dimensions.py --design NNN-A`。主尺寸由 STL 外廓自动计算，细节尺寸及尺寸线端点来自 CAD 参数。网页在原图旁显示摘要，并提供原图与尺寸图弹窗。
 - README 使用相对链接展示真实 PNG。新增视图在 design.json 登记，修改目录必须检查所有相对路径、构建及网页发布。
 - 运行渲染及非空网格检查；未运行须如实说明，切片成功不等于实物验证。FreeCAD 渲染须按环境配置；不能以 OpenSCAD 示意图代替。
 

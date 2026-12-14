@@ -18,13 +18,18 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    env:
+      BASE_REVISION: ${{ github.event.before }}
+      FULL_REBUILD: ${{ inputs.full_rebuild || contains(github.event.head_commit.message, '[full-cad]') || false }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/configure-pages@v5
-      - run: sudo apt-get update && sudo apt-get install -y openscad xvfb xauth
+      - run: sudo apt-get update && sudo apt-get install -y openscad xvfb xauth python3-pil fonts-noto-cjk
       - run: python3 tools/validate.py
       - name: Restore CAD build cache
         id: cad-cache
@@ -35,8 +40,6 @@ jobs:
           restore-keys: |
             cad-views-v1-${{ runner.os }}-
       - name: Render changed views and build catalogue
-        env:
-          FULL_REBUILD: ${{ inputs.full_rebuild || contains(github.event.head_commit.message, '[full-cad]') || false }}
         run: |
           if [ "$FULL_REBUILD" = "true" ]; then
             xvfb-run -a python3 tools/render.py --site --force
@@ -45,6 +48,13 @@ jobs:
           fi
       - name: Package independent print objects as 3MF
         run: python3 tools/package_3mf.py --site
+      - name: Publish dimensioned preview companions
+        run: |
+          args=()
+          if [ "$FULL_REBUILD" != "true" ] && git cat-file -e "${BASE_REVISION}^{commit}" 2>/dev/null; then
+            args+=(--changed-since "$BASE_REVISION")
+          fi
+          xvfb-run -a python3 tools/preview_dimensions.py --site "${args[@]}"
       - name: Restore CAD color cache
         id: color-cache
         uses: actions/cache/restore@v4
@@ -69,7 +79,29 @@ jobs:
           key: cad-colors-v1-${{ runner.os }}-${{ github.sha }}
       - name: Commit CAD preview PNGs, STLs and 3MF
         run: |
-          git add -A -- ':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl' ':(glob)model-*/**/print/*.3mf'
+          paths=()
+          if [ "$FULL_REBUILD" != "true" ] && git cat-file -e "${BASE_REVISION}^{commit}" 2>/dev/null; then
+            declare -A designs=()
+            while IFS= read -r -d '' path; do
+              if [[ "$path" =~ ^(model-[^/]+/[0-9]+-[a-z]+-[^/]+)/ ]] && [ -f "${BASH_REMATCH[1]}/design.json" ]; then
+                designs["${BASH_REMATCH[1]}"]=1
+              fi
+            done < <(git diff --name-only --no-renames -z "$BASE_REVISION" "$GITHUB_SHA" -- 'model-*')
+            for design in "${!designs[@]}"; do
+              paths+=(":(glob)$design/preview/*.png" ":(glob)$design/print/*.stl" ":(glob)$design/print/*.3mf")
+            done
+          else
+            paths+=(':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl' ':(glob)model-*/**/print/*.3mf')
+          fi
+          matched_paths=()
+          for pathspec in "${paths[@]}"; do
+            if [ -n "$(git ls-files --cached --others --exclude-standard -- "$pathspec")" ]; then
+              matched_paths+=("$pathspec")
+            fi
+          done
+          if [ "${#matched_paths[@]}" -gt 0 ]; then
+            git add -A -- "${matched_paths[@]}"
+          fi
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

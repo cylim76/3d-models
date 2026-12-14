@@ -5,7 +5,10 @@ const viewNav = document.querySelector('#views');
 const metadata = document.querySelector('#metadata');
 const source = document.querySelector('#model-source');
 const preview = document.querySelector('#preview');
+const measurements = document.querySelector('#preview-measurements');
+const measurementList = measurements.querySelector('dl');
 const imageLink = document.querySelector('#image-link');
+const dimensionsLink = document.querySelector('#dimensions-link');
 const printLinks = document.querySelector('#print-links');
 let catalogue;
 let renderer;
@@ -276,6 +279,139 @@ function assetUrl(path) {
   return url;
 }
 
+function createPhotoViewer() {
+    const dialog = document.querySelector('#photo-dialog');
+    const stage = document.querySelector('#photo-stage');
+    const photo = document.querySelector('#photo-image');
+    const title = document.querySelector('#photo-title');
+    const prev = document.querySelector('#photo-prev');
+    const next = document.querySelector('#photo-next');
+    const pointers = new Map();
+    let gallery = [], active = 0, scale = 1, x = 0, y = 0;
+    let start, dragged = false;
+
+    function transform() {
+        const clamp = (v, max) => Math.max(-max, Math.min(max, v));
+        x = clamp(x, Math.max(0, (photo.clientWidth * scale - stage.clientWidth) / 2));
+        y = clamp(y, Math.max(0, (photo.clientHeight * scale - stage.clientHeight) / 2));
+        photo.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    function zoomBy(factor, cursor) {
+        const rect = stage.getBoundingClientRect();
+        const cx = cursor ? cursor.x - rect.left - rect.width / 2 : 0;
+        const cy = cursor ? cursor.y - rect.top - rect.height / 2 : 0;
+        const nextScale = Math.max(1, Math.min(8, scale * factor));
+        const ratio = nextScale / scale;
+        x = cx - (cx - x) * ratio;
+        y = cy - (cy - y) * ratio;
+        scale = nextScale;
+        transform();
+    }
+
+    function show(index) {
+        active = (index + gallery.length) % gallery.length;
+        const item = gallery[active];
+        scale = 1;
+        x = y = 0;
+        pointers.clear();
+        transform();
+        photo.src = assetUrl(item.path);
+        photo.alt = item.label;
+        title.textContent = `${item.label} · ${active + 1}/${gallery.length}`;
+        prev.disabled = next.disabled = gallery.length < 2;
+    }
+
+    function flip(direction) {
+        if (gallery.length > 1) show(active + direction);
+    }
+
+    function gesture() {
+        const [first, second] = pointers.values();
+        if (!second) return { ...first, distance: 0 };
+        return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2,
+            distance: Math.hypot(first.x - second.x, first.y - second.y) };
+    }
+
+    photo.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || pointers.size >= 2) return;
+        const point = { x: event.clientX, y: event.clientY };
+        if (!pointers.size) {
+            start = point;
+            dragged = false;
+        } else {
+            dragged = true;
+        }
+        pointers.set(event.pointerId, point);
+        photo.setPointerCapture(event.pointerId);
+    });
+    photo.addEventListener('pointermove', event => {
+        if (!pointers.has(event.pointerId)) return;
+        const before = gesture();
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        const after = gesture();
+        if (!dragged && Math.hypot(after.x - start.x, after.y - start.y) < 6) return;
+        dragged = true;
+        if (before.distance && after.distance) zoomBy(after.distance / before.distance, before);
+        x += after.x - before.x;
+        y += after.y - before.y;
+        transform();
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        photo.addEventListener(type, event => pointers.delete(event.pointerId));
+    }
+
+    stage.addEventListener('pointerdown', event => {
+        if (event.target !== photo && !pointers.size) dragged = false;
+    });
+    stage.addEventListener('click', event => {
+        if (dragged) return;
+        if (event.target !== photo) {
+            dialog.close();
+        } else {
+            const rect = dialog.getBoundingClientRect();
+            const position = (event.clientX - rect.left) / rect.width;
+            if (position < .3) flip(-1);
+            else if (position > .7) flip(1);
+        }
+    });
+    stage.addEventListener('wheel', event => {
+        event.preventDefault();
+        const unit = [1, 15, stage.clientHeight][event.deltaMode] || 1;
+        zoomBy(Math.exp(-event.deltaY * unit * .002), { x: event.clientX, y: event.clientY });
+    }, { passive: false });
+    prev.addEventListener('click', () => flip(-1));
+    next.addEventListener('click', () => flip(1));
+    document.querySelector('#photo-smaller').addEventListener('click', () => zoomBy(1 / 1.3));
+    document.querySelector('#photo-larger').addEventListener('click', () => zoomBy(1.3));
+    document.querySelector('#photo-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        flip(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+    dialog.addEventListener('close', () => {
+        pointers.clear();
+        photo.removeAttribute('src');
+    });
+    photo.addEventListener('load', transform);
+
+    return (event, design, path) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        gallery = design.views.flatMap(view => {
+            const items = [{ path: view.image, label: view.title + ' · 原图' }];
+            if (view.dimensions_image) items.push({ path: view.dimensions_image, label: view.title + ' · 尺寸图' });
+            return items;
+        });
+        dragged = false;
+        dialog.showModal();
+        show(gallery.findIndex(item => item.path === path));
+    };
+}
+
+const openPhoto = createPhotoViewer();
+
 async function fetchMesh(mesh) {
   async function fetchAsset(path, compressed) {
     const response = await fetch(assetUrl(path));
@@ -327,8 +463,25 @@ async function load(view, button) {
     const imageUrl = assetUrl(view.image);
     preview.src = imageUrl;
     preview.hidden = false;
+    const entries = view.preview_measurements || [];
+    measurementList.replaceChildren();
+    for (const [label, value] of entries) {
+        const term = document.createElement('dt');
+        const size = document.createElement('dd');
+        term.textContent = label;
+        size.textContent = value;
+        measurementList.append(term, size);
+    }
+    measurements.hidden = !entries.length;
     imageLink.href = imageUrl;
     imageLink.hidden = false;
+    const design = catalogue.designs.find(item => item.id === select.value);
+    imageLink.onclick = event => openPhoto(event, design, view.image);
+    dimensionsLink.hidden = !view.dimensions_image;
+    if (view.dimensions_image) {
+        dimensionsLink.href = assetUrl(view.dimensions_image);
+        dimensionsLink.onclick = event => openPhoto(event, design, view.dimensions_image);
+    }
     source.href = 'https://github.com/cylim76/3d-models/blob/' + catalogue.revision + '/' + view.source;
     source.hidden = false;
     for (const b of viewNav.querySelectorAll('button')) b.setAttribute('aria-pressed', b === button);
@@ -374,7 +527,7 @@ function choose() {
         note.textContent = d.status === 'development' ? '（试装版，尚未实物验证）' : '（请按设计说明检查打印条件）';
         printLinks.append(note);
     }
-    preview.hidden = imageLink.hidden = source.hidden = true;
+    preview.hidden = measurements.hidden = imageLink.hidden = dimensionsLink.hidden = source.hidden = true;
     geometry = undefined;
     scheduleDraw();
     if (!d.views.length) { status.textContent = '待开发，暂无可预览 CAD 模型'; return; }
