@@ -75,6 +75,15 @@
       "camera": "0,0,0,79,0,152,180"
     },
     {
+      "id": "stand-key",
+      "title": "支架定位键",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-stand-key.png",
+      "defines": {
+        "part": "stand-key"
+      }
+    },
+    {
       "id": "layout",
       "title": "零件平铺",
       "source": "openscad/retro-desktop.scad",
@@ -113,6 +122,15 @@
         "part": "body"
       },
       "camera": "0,0,0,60,0,325,260"
+    },
+    {
+      "id": "lid",
+      "title": "机箱上盖",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-lid.png",
+      "defines": {
+        "part": "lid"
+      }
     },
     {
       "id": "base-slide",
@@ -164,5 +182,7 @@
       },
       "camera": "0,0,0,60,0,155,240"
     }
-  ]
+  ],
+  "dimension_views": ["keyboard", "stand", "stand-key", "screen-shell", "body", "lid", "bezel"],
+  "dimension_source": "drawings/measurements.scad"
 }

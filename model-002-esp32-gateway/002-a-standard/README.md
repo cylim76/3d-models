@@ -7,6 +7,10 @@
 clearance 为预留参数，当前底盒尚未使用；装配公差须实测。
 OpenSCAD Customizer 参数文件：openscad/parameters.json。
 
+## 工程尺寸图
+
+[开口底盒零件图](drawings/assembled-dimensions.png)标出外廓、内腔和底板剖面，使用 Demo 参数。上盖和硬件安装结构仍待设计。
+
 ## CAD 预览
 
 ### 底盒外观（单件）

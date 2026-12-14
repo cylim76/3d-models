@@ -32,8 +32,11 @@ def dimension_views(info):
         return []
     main = next((view["id"] for view in views if view["id"] == "assembled"), views[0]["id"])
     extras = info.get("dimension_views", [])
-    ids = dict.fromkeys([main, *extras])
-    return [(next(view for view in views if view["id"] == view_id), view_id in extras) for view_id in ids]
+    by_id = {view["id"]: view for view in views}
+    print_parts = [name for name in (*info.get("print_3mf_parts", []), *info.get("print_views", []))
+                   if name not in {"assembled", "assembly", "exploded", "layout"}]
+    ids = dict.fromkeys([main, *print_parts, *extras])
+    return [(by_id[view_id], bool(info.get("dimension_source")) or view_id in extras) for view_id in ids]
 
 
 def mesh_bounds(mesh):

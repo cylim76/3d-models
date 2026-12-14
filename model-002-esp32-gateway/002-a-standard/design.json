@@ -25,5 +25,6 @@
         "set": "Demo"
       }
     }
-  ]
+  ],
+  "dimension_source": "drawings/measurements.scad"
 }

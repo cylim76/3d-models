@@ -46,6 +46,14 @@
 
 机箱后板的 USB-C 开口暂定 11 × 5.5 mm，内侧托架暂按 15 × 14 mm 电源转接板，带边轨和扎带孔。USB-C 面朝外，配合开口与固定点待实测。转接板从 VBUS 和 GND 向 S3 的 5V/VIN 与 GND 供电，先核对该开发板的 5V 输入定义。使用带独立 CC1/CC2 下拉的 5V 受电板。若开发板无电源隔离，外部 5V 和开发板自带 USB 供电不要同时接。
 
+## 工程尺寸图
+
+- [整机装配图](drawings/assembled-dimensions.png)
+- [机箱底壳](drawings/detail-body-dimensions.png) · [机箱上盖](drawings/detail-lid-dimensions.png)
+- [显示器后壳](drawings/detail-screen-shell-dimensions.png) · [屏幕前框](drawings/detail-bezel-dimensions.png)
+- [弯颈支架](drawings/detail-stand-dimensions.png) · [支架定位键](drawings/detail-stand-key-dimensions.png)（同款两件）
+- [微缩键盘](drawings/detail-keyboard-dimensions.png)
+
 ## CAD 预览
 
 ![合盖](preview/assembled.png)

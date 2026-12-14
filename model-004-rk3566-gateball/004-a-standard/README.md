@@ -20,6 +20,12 @@
 
 [正背面布局图](references/gateball-43-layout.png)按显示模组规格更新。外形 973.8 × 567 × 40 mm，可视区 944.3 × 532.4 mm，分辨率 1920 × 1080，亮度 2000 cd/m²，接口为 51 针 LVDS。外层铁箱开框和后腔深度待确认模组固定方式、后部凸出件和接线净空。
 
+## 工程尺寸图
+
+- [装配尺寸图](drawings/assembled-dimensions.png)标外廓及扩展仓净宽。
+- [底壳尺寸图](drawings/base-dimensions.png)标固定柱孔距、后部扩展仓和固定柱剖面。
+- [上盖尺寸图](drawings/lid-dimensions.png)标盖板与定位片尺寸。
+
 ## CAD 预览
 
 [在线三维预览](https://cylim76.github.io/3d-models/) · [OpenSCAD 源文件](openscad/enclosure.scad)
