@@ -62,8 +62,8 @@
       "camera": "0,0,0,55,0,25,200"
     }
   ],
-  "dimension_views": ["base"],
-  "dimension_source": "preview/measurements.scad",
+  "dimension_views": ["assembled", "base", "lid"],
+  "dimension_source": "drawings/measurements.scad",
   "print_views": [
     "layout",
     "base",

@@ -54,17 +54,19 @@ def command(design, view, output, executable):
     finally:
         tmp.unlink(missing_ok=True)
 
-def fingerprint(design, view, version):
+def fingerprint(design, view, version, *, renderer_source=None):
     h = hashlib.sha256()
     h.update(version.encode("utf-8"))
     h.update(json.dumps({k:v for k,v in view.items() if k != "title"}, sort_keys=True).encode("utf-8"))
-    h.update((ROOT / "tools" / "render.py").read_bytes())
+    if renderer_source is None:
+        renderer_source = (ROOT / "tools" / "render.py").read_bytes()
+    h.update(renderer_source)
     for folder in (design, design.parent / "common", design.parent / "references", ROOT / "libraries"):
         if not folder.is_dir():
             continue
         for file in sorted(folder.rglob("*")):
             rel = file.relative_to(folder)
-            if not file.is_file() or any(p in {"output","preview","print","tests","__pycache__",".git"} for p in rel.parts):
+            if not file.is_file() or any(p in {"output","preview","drawings","print","tests","__pycache__",".git"} for p in rel.parts):
                 continue
             if file.name in {"design.json","README.md","CHANGELOG.md",".gitkeep"}:
                 continue

@@ -39,6 +39,37 @@ jobs:
           key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
           restore-keys: |
             cad-views-v1-${{ runner.os }}-
+      - name: Reuse CAD cache for the drawings directory migration
+        if: env.FULL_REBUILD != 'true' && github.event.before == '95b35abe1af56b3db087be86e4b4901a73149f17'
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import sys
+
+          sys.path.insert(0, str(Path.cwd() / "tools"))
+          from registry import catalogue
+          from render import fingerprint, valid_artifact
+
+          # The old export command is identical. Only the cache scan excludes the new drawings folder.
+          previous = subprocess.check_output(["git", "show", f"{os.environ['BASE_REVISION']}:tools/render.py"])
+          tool = subprocess.run(["openscad", "--version"], capture_output=True, text=True, check=True)
+          version = tool.stdout + tool.stderr
+          cache = Path("website/output/cache")
+          for _, _, folder, design in catalogue():
+              for view in design["views"]:
+                  old = cache / fingerprint(folder, view, version, renderer_source=previous)
+                  new = cache / fingerprint(folder, view, version)
+                  files = ("preview.png", "mesh.stl")
+                  if all(valid_artifact(old / name) for name in files):
+                      new.mkdir(parents=True, exist_ok=True)
+                      for name in files:
+                          if not valid_artifact(new / name):
+                              shutil.copy2(old / name, new / name)
+                      print(f"Reused {design['id']}/{view['id']} CAD cache")
+          PY
       - name: Render changed views and build catalogue
         run: |
           if [ "$FULL_REBUILD" = "true" ]; then
@@ -77,7 +108,7 @@ jobs:
         with:
           path: website/output/color-cache
           key: cad-colors-v1-${{ runner.os }}-${{ github.sha }}
-      - name: Commit CAD preview PNGs, STLs and 3MF
+      - name: Commit previews, drawings and print files
         run: |
           paths=()
           if [ "$FULL_REBUILD" != "true" ] && git cat-file -e "${BASE_REVISION}^{commit}" 2>/dev/null; then
@@ -88,10 +119,10 @@ jobs:
               fi
             done < <(git diff --name-only --no-renames -z "$BASE_REVISION" "$GITHUB_SHA" -- 'model-*')
             for design in "${!designs[@]}"; do
-              paths+=(":(glob)$design/preview/*.png" ":(glob)$design/print/*.stl" ":(glob)$design/print/*.3mf")
+              paths+=(":(glob)$design/preview/*.png" ":(glob)$design/drawings/*-dimensions.png" ":(glob)$design/print/*.stl" ":(glob)$design/print/*.3mf")
             done
           else
-            paths+=(':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/print/*.stl' ':(glob)model-*/**/print/*.3mf')
+            paths+=(':(glob)model-*/**/preview/*.png' ':(glob)model-*/**/drawings/*-dimensions.png' ':(glob)model-*/**/print/*.stl' ':(glob)model-*/**/print/*.3mf')
           fi
           matched_paths=()
           for pathspec in "${paths[@]}"; do

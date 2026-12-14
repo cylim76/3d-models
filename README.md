@@ -21,7 +21,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 ## 常用命令
 - `python tools/validate.py`：检查模型登记及路径。
 - `python tools/render.py --design 001-A`：更新真实 CAD PNG。
-- `python tools/preview_dimensions.py --design 001-A`：用已渲染的 CAD 和 STL 生成单独的 `-dimensions.png`。
+- `python tools/preview_dimensions.py --design 001-A`：用已渲染的 CAD 和 STL 生成 `drawings/` 下的装配及零件尺寸图。
 - `python tools/render.py --site`：构建网站及 PNG、STL（Linux 无显示时使用 xvfb-run）。
 - `python tools/build.py 001-A --view layout`：导出设计中登记的 STL 视图；layout 为打印平铺。
 

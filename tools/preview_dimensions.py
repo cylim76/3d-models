@@ -49,7 +49,7 @@ def mesh_bounds(mesh):
 
 
 def empty_features():
-    return {"summary": [], "profile": None, "lines": [], "ellipses": [], "note": None}
+    return {"summary": [], "profile": None, "lines": [], "ellipses": [], "capsules": [], "note": None}
 
 
 def measure_features(folder, view, openscad, directory, annotation_source=None):
@@ -91,6 +91,8 @@ def measure_features(folder, view, openscad, directory, annotation_source=None):
             features["profile"] = values
         elif tag == "preview-ellipse":
             features["ellipses"].append(values)
+        elif tag == "preview-capsule":
+            features["capsules"].append(values)
         elif tag == "preview-note":
             features["note"], = values
     return features
@@ -114,8 +116,8 @@ def valid_dimensions(path):
 
 
 def companion_path(folder, view):
-    clean = inside(folder, view["image"])
-    return clean.with_stem(clean.stem + "-dimensions")
+    name = Path(view["image"]).stem
+    return inside(folder, f"drawings/{name}-dimensions.png")
 
 
 def changed_paths(base):
@@ -158,6 +160,7 @@ def build_dimensions(folder, info, openscad, version):
             print(f"DIMENSIONS {info['id']}/{view['id']}")
         target = companion_path(folder, view)
         if not target.is_file() or target.read_bytes() != saved.read_bytes():
+            target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(saved, target)
         images.append((view["id"], target, read(summary_file)))
     return images

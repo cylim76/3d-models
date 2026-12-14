@@ -165,6 +165,12 @@ def compose(mesh, iso_image, bounds, features, title, font, openscad, directory,
         a = point_top((cx - width / 2, cy + length / 2))
         b = point_top((cx + width / 2, cy - length / 2))
         layout.ellipse((*a, *b), outline=DETAIL, width=2)
+    for projection, cx, cy, width, height in features["capsules"]:
+        point, _ = placements[projection]
+        a = point((cx - width / 2, cy + height / 2))
+        b = point((cx + width / 2, cy - height / 2))
+        radius = min(b[0] - a[0], b[1] - a[1]) / 2
+        layout.rounded_rectangle((*a, *b), radius=radius, outline=DETAIL, width=2)
     for projection, label, p, q, side, lane in features["lines"]:
         point, box = placements[projection]
         sheet.dim(point(p), point(q), box, side, label, lane, DETAIL)

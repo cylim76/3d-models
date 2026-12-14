@@ -49,9 +49,14 @@
 
 可分别导入 Bambu Studio 切片；全套文件不包含单独按帽。组装图和爆炸图只供查看，不用于打印。实际 PCB 接触点及装配尚未验证。
 
+## 工程尺寸图
+
+- [装配尺寸图](drawings/assembled-dimensions.png)包含外廓和 USB-C 接口尺寸。
+- [底壳尺寸图](drawings/detail-base-dimensions.png)包含后柱局部剖面。
+- [上盖尺寸图](drawings/detail-lid-dimensions.png)包含盖厚、按键顶杆间距和卡扣间距。
+
 ## CAD 预览
 
-[组装尺寸图](preview/assembled-dimensions.png) · [底壳后支撑尺寸图](preview/detail-base-dimensions.png)
 ![组装图](preview/assembled.png)
 
 ![爆炸图](preview/exploded.png)
