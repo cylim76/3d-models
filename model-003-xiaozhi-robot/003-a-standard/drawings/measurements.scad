@@ -22,6 +22,20 @@ if ($preview_dimensions && part=="body") {
           "，局部壁厚 ",mic_face_t,"；喇叭托块底孔 Ø",speaker_pilot_d,"，均为试装设计值。")]);
 }
 
+if ($preview_dimensions && part=="s3-fit") {
+    x=s3_origin.x;
+    y=s3_origin.y;
+    width=s3_pcb.y;
+    length=s3_pcb.x;
+    echo(["preview-mm","S3 PCB 长 × 宽 × 厚",s3_pcb]);
+    echo(["preview-mm","承托柱中心距",s3_post_pitch]);
+    echo(["preview-mm","天线端侧挡标称净宽",width+2*s3_edge_gap]);
+    echo(["preview-line","top",str(length," PCB 长"),[x,y+width],[x+length,y+width],"above",0]);
+    echo(["preview-line","top",str(width," PCB 宽"),[x+length,y],[x+length,y+width],"right",0]);
+    echo(["preview-note",str("USB-C 端板边靠左内壁，低台高 ",s3_seat_h,"，端挡高出低台 ",
+          s3_corner_rise," mm。柱中心距左内壁 ",s3_post_x,"，两柱间距 ",s3_post_pitch," mm。")]);
+}
+
 if ($preview_dimensions && part=="lid") {
     pin_pitch=pin_x()[1]-pin_x()[0];
     echo(["preview-mm","盖板厚度",deck_t]);

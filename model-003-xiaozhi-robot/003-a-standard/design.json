@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.10",
+  "version": "0.11",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-15",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "V0.8 燕尾配合与固定角度，键盘榫及两处槽条单独打印，显示器支柱与底座分件粘接",
+  "description": "新增 S3 贴左壁定位、双圆柱承托、天线端圆角包角及左侧双 USB-C 试装开口",
   "views": [
     {
       "id": "assembled",
@@ -124,6 +124,16 @@
       "camera": "0,0,0,60,0,325,260"
     },
     {
+      "id": "s3-fit",
+      "title": "S3 主板安装与天线端限位",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-s3-fit.png",
+      "defines": {
+        "part": "s3-fit"
+      },
+      "camera": "50,36,9,29,0,132,190"
+    },
+    {
       "id": "lid",
       "title": "机箱上盖",
       "source": "openscad/retro-desktop.scad",
@@ -229,6 +239,7 @@
     "stand-key",
     "screen-shell",
     "body",
+    "s3-fit",
     "lid",
     "bezel"
   ],

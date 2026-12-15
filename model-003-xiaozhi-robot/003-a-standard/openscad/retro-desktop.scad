@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.10, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,bezel,bezel-print,lid,base-slide,stand,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone,keyboard-tongue,chassis-track,stand-track]
+// 003-A V0.11, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone,keyboard-tongue,chassis-track,stand-track]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
@@ -44,9 +44,24 @@ screen_window_from_left = (screen_module.x-screen_window.x)/2;
 screen_center_x = base_size.x/2-screen_module.x/2+screen_window_from_left+screen_window.x/2;
 screen_center_z = (head_size.z+screen_module.y)/2-screen_window_from_top-screen_window.y/2;
 
-// Hardware volumes are X, Y, Z. PCB thickness and mic depth are estimates.
-s3_size = [63,28,1.6+3];
-s3_origin = [3.3,22,wall+1];
+// The USB end of the PCB is flush with the left inner wall.
+s3_pcb = [57.2,28.1,1.7];
+s3_component_h = 3;
+s3_antenna_w = 18;
+s3_seat_h = 1.5;
+s3_origin = [wall,22,wall+s3_seat_h];
+s3_post_x = 20; // From the left inner wall.
+s3_post_pitch = 12;
+s3_post_d = 4;
+s3_corner_leg = 4; // Inboard length along each PCB edge.
+s3_edge_gap = 0.3;
+s3_corner_wall = 1.5;
+s3_corner_rise = 2;
+s3_corner_radius = 0.7;
+s3_usb_span = 20.99; // Trial total span of both metal shells, confirm on the board.
+s3_usb_shell_w = 8.9; // Trial individual width.
+s3_usb_shell_h = 3.2;
+s3_usb_opening = [10.2,4.4];
 speaker_size = [69,30,16];
 speaker_pin_pattern = [63.5,24]; // Hole centres, X and Y, with the speaker facing up.
 speaker_hole_d = 4;
@@ -168,6 +183,45 @@ module usb_power_tray() {
     }
 }
 
+function s3_usb_y(side) =
+    s3_origin.y+s3_pcb.y/2+side*(s3_usb_span-s3_usb_shell_w)/2;
+
+module s3_usb_ports() {
+    z = s3_origin.z+s3_pcb.z+s3_usb_shell_h/2;
+    for (side=[-1,1])
+        translate([-eps,s3_usb_y(side)-s3_usb_opening.x/2,z-s3_usb_opening.y/2])
+            rotate([90,0,90])
+                rounded_prism(s3_usb_opening.x,s3_usb_opening.y,wall+2*eps,0.9);
+}
+
+module s3_corner_profile(thickness) {
+    outside = s3_edge_gap+s3_corner_wall;
+    reach = s3_corner_leg+outside;
+    // Round convex corners while preserving the square relief at the PCB corner.
+    offset(r=s3_corner_radius)
+        offset(delta=-s3_corner_radius)
+            union() {
+                translate([-s3_corner_leg,-outside]) square([reach,thickness]);
+                translate([outside-thickness,-outside]) square([thickness,reach]);
+            }
+}
+
+module s3_corner_seat() {
+    translate([0,0,-eps])
+        linear_extrude(s3_seat_h+eps) s3_corner_profile(s3_corner_leg);
+    translate([0,0,s3_seat_h-eps])
+        linear_extrude(s3_corner_rise+eps) s3_corner_profile(s3_corner_wall);
+}
+
+module s3_mounts() {
+    for (side=[-1,1])
+        translate([wall+s3_post_x,s3_origin.y+(s3_pcb.y+side*s3_post_pitch)/2,wall-eps])
+            cylinder(d=s3_post_d,h=s3_seat_h+eps);
+    for (side=[-1,1])
+        translate([s3_origin.x+s3_pcb.x,s3_origin.y+(1-side)*s3_pcb.y/2,wall])
+            scale([1,side,1]) s3_corner_seat();
+}
+
 module speaker_wall_seat(center_from_wall) {
     pad_width = 6;
     reach = center_from_wall+speaker_pad_half_depth;
@@ -185,7 +239,14 @@ module speaker_supports() {
         let(p=speaker_ear_xy(right,false))
             translate([p.x,wall,0]) rotate([0,0,90]) speaker_wall_seat(p.y-wall);
     rear_left = speaker_ear_xy(false,true);
-    translate([wall,rear_left.y,0]) speaker_wall_seat(rear_left.x-wall);
+    // Relieve the lowest part of the ramp where the flush S3 ports pass below it.
+    service_z = s3_origin.z+s3_pcb.z+max(s3_component_h,s3_usb_shell_h)+s3_corner_rise+0.6;
+    difference() {
+        translate([wall,rear_left.y,0]) speaker_wall_seat(rear_left.x-wall);
+        translate([wall-eps,s3_origin.y-s3_edge_gap,wall-eps])
+            cube([rear_left.x-wall+speaker_pad_half_depth+2*eps,
+                  s3_pcb.y+2*s3_edge_gap,service_z-wall+eps]);
+    }
 }
 
 module speaker_screw_pilots() {
@@ -317,6 +378,7 @@ module chassis(track_installed=false,track_offset=0) {
             for (port=rear_sockets) socket_seat(port);
             usb_power_tray();
             speaker_supports();
+            s3_mounts();
             mic_mount();
             mic_front_rim();
             lg_badge();
@@ -327,6 +389,7 @@ module chassis(track_installed=false,track_offset=0) {
             rear_opening(port[0],base_size.y-wall-eps,rear_socket_z,
                          port[1],port[2],wall+2*eps,0.7);
         speaker_screw_pilots();
+        s3_usb_ports();
         mic_front_openings();
         both_sides() chassis_slide_groove();
         keyboard_track_pocket(base_size.x);
@@ -499,8 +562,20 @@ module display_preview() {
             rotate([90,0,0]) rounded_prism(4.6,8,0.01,2);
 }
 
+module s3_board_preview() {
+    color("#2A887A") translate(s3_origin+[eps,0,eps])
+        cube(s3_pcb-[eps,0,eps]);
+    color("#306660")
+        translate(s3_origin+[s3_pcb.x-7,(s3_pcb.y-s3_antenna_w)/2,s3_pcb.z])
+            cube([6.98,s3_antenna_w,0.3]);
+    for (side=[-1,1])
+        color("#A4B1BA")
+            translate([wall+eps,s3_usb_y(side)-s3_usb_shell_w/2,s3_origin.z+s3_pcb.z-eps])
+                cube([6,s3_usb_shell_w,s3_usb_shell_h+eps]);
+}
+
 module hardware_envelopes() {
-    color("#2A887A") translate(s3_origin) cube(s3_size);
+    s3_board_preview();
     color("#396D9C")
         translate([usb_power_x-usb_power_pcb.x/2,
                    base_size.y-wall-usb_power_pcb.y,usb_power_board_z])
@@ -578,6 +653,10 @@ if (part=="keyboard-fit") {
     keyboard_in_track(53);
 }
 if (part=="body") color(color_body) chassis();
+if (part=="s3-fit") {
+    color(color_body) chassis(true);
+    s3_board_preview();
+}
 if (part=="lid") color(color_body) deck_print_pose();
 if (part=="base-slide") {
     color(color_body) chassis(true);

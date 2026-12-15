@@ -1,6 +1,6 @@
 # 003-A · 小智机器人外壳
 
-**V0.10 · 分件粘接支架与燕尾嵌条**
+**V0.11 · S3 主板固定与左侧双 USB-C**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
@@ -16,11 +16,21 @@
 
 薄后壳背面朝下放置，支架底座平底朝下，支柱宽插脚朝下，前框外观面朝上放置。切片时检查支柱穿线孔顶部、挂柱下方以及前框背面贴屏沉台所需的局部支撑。用 `part="bezel-print"` 导出朝向已摆好的前框。
 
-## 喇叭承托与后插滑盖
+## 喇叭承托
 
 以前部出声孔为正面。69 × 30 × 16 mm 喇叭平放，四孔为 63.5 × 24 mm、Ø4 mm。左前、右前两处斜撑托块连在前内壁，左后托块连在左内壁，右后孔预留为空。三个座留 Ø2.6 mm 上下贯通的自攻试装孔，可从托块下方顶出孔内残留的热熔胶。安装耳背面至发声面的高度暂按 2.5 mm，螺丝头、耳后缺口和耳座的贴合需核验。喇叭发声面距盖内侧 1.6 mm。
 
-以底壳内底面为基准，喇叭下方的叠放区有 7.6 mm 标称净高。S3 暂按 63 × 28 mm、1.6 mm 板厚和最高 3 mm 元件，板底按垫高 1 mm 计算，最高元件上方留 2 mm 给低矮焊线平走。接头和线束转弯安排在喇叭后缘以外，避开左侧斜撑，实物走线空间待试装。S3 的 USB-C 朝左，左壁开口以实物端口定位后加工。
+## S3 固定与拆装
+
+S3 PCB 按用户卡尺尺寸建模，长 57.2 mm、宽 28.1 mm、板厚 1.7 mm，USB-C 端的板边和插座面齐平并靠机箱左内壁定位。底壳有两根 Ø4 mm 承托圆柱，柱中心暂按距左内壁 20 mm、间距 12 mm，沿板宽居中。Ø4 mm 为试装选择。
+
+天线端两个镜像包角沿板侧边和端边各伸 4 mm。低台与两根圆柱齐平，距内底 1.5 mm。外侧挡边厚 1.5 mm、高出低台 2 mm，外拐角试用 R0.7 mm，侧向和端部单边间隙均暂定 0.3 mm。18 mm 宽的天线按居中示意，两个端挡之间留 20.1 mm，实物天线偏置待核对。
+
+左壁两个开口各为 10.2 × 4.4 mm，按金属壳外缘总跨距 20.99 mm、单口壳宽 8.9 mm、壳高 3.2 mm 和对称排列试留。两个端口的各自中心、开孔高度及插头能否插到底需用实物核对。
+
+PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 9.5 mm，包角最大伸到距托台前缘 7.7 mm 处。胶点与线束贴后壁布置。左后喇叭托块的下端给 USB-C 与拆板路径让位。先拔线并取下喇叭。CAD 包络核查采用抬板 2.25 mm、向机箱内平移 11 mm、再抬出，主板可越过端挡并避开左侧喇叭托座。喇叭在位时与 S3 的提起路径有重叠。实物装配时要检查胶堆、接头、走线和开口配合。[S3 装机预览](preview/detail-s3-fit.png) · [S3 安装尺寸](drawings/detail-s3-fit-dimensions.png)
+
+## 后插滑盖
 
 盖子从后向前插入。底壳两侧内壁有凹槽，盖底两侧有对应的凸轨，槽的配合面暂留 0.25 mm 打印间隙。轨头有导入面，到前端限位时外沿齐平，后部随盖封住两处导轨入口。导轨挡住向上的拉力，盖子从后方沿轨抽出。机箱保留出声孔、拾音孔和各接口开孔。
 
@@ -42,7 +52,7 @@
 
 [打印任务](print/print-job.json)登记 11 种零件，共 12 件。支架定位键打印两枚。整套采用 P2S、0.4 mm 喷嘴、PLA、0.16 mm 层高和纹理 PEI 板。用 `python tools/print_job.py regenerate 003-A` 生成可编辑和已切片 3MF。
 
-Bambu Studio 02.09.02.65 验证为一盘逐层打印，估算 5 小时 32 分钟、约 138 g，含支撑。三根燕尾嵌条在这次切片中无支撑工具路径。胶合后的强度、配合松紧仍待实物确认。[打印文件与切片报告](https://github.com/cylim76/3d-models/releases/tag/003-A-v0.10)
+Bambu Studio 02.09.02.65 已验证一盘逐层切片，预计 5 小时 33 分钟、约 138.22 g，含支撑。胶合后的强度、配合松紧仍待实物确认。[V0.11 打印文件与切片报告](https://github.com/cylim76/3d-models/releases/tag/003-A-v0.11)
 
 ## 背面接线
 
@@ -55,7 +65,7 @@ Bambu Studio 02.09.02.65 验证为一盘逐层打印，估算 5 小时 32 分钟
 ## 工程尺寸图
 
 - [整机装配图](drawings/assembled-dimensions.png)
-- [机箱底壳](drawings/detail-body-dimensions.png) · [机箱上盖](drawings/detail-lid-dimensions.png)
+- [机箱底壳](drawings/detail-body-dimensions.png) · [机箱上盖](drawings/detail-lid-dimensions.png) · [S3 装机](drawings/detail-s3-fit-dimensions.png)
 - [显示器后壳](drawings/detail-screen-shell-dimensions.png) · [屏幕前框](drawings/detail-bezel-dimensions.png)
 - [支架底座](drawings/detail-stand-dimensions.png) · [独立支柱](drawings/detail-stand-neck-dimensions.png) · [支架定位键](drawings/detail-stand-key-dimensions.png)（同款两件）
 - [微缩键盘](drawings/detail-keyboard-dimensions.png)
