@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M003-A-V0.13",
+  "project": "M003-A-V0.15",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.16,
@@ -85,20 +85,6 @@
       ],
       "repair": false,
       "quantity": 1
-    },
-    {
-      "file": "models/keyboard-tongue.stl",
-      "name": "keyboard-tongue",
-      "filament": "pla",
-      "orientation": "keep",
-      "repair": false
-    },
-    {
-      "file": "models/chassis-track.stl",
-      "name": "chassis-track",
-      "filament": "pla",
-      "orientation": "keep",
-      "repair": false
     },
     {
       "file": "models/stand-neck.stl",

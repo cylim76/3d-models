@@ -14,13 +14,25 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-mm","麦克风内沉位直径",mic_relief_d]);
     echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
-    echo(["preview-mm","燕尾槽嵌条止口深度",keyboard_track_insert_depth]);
-    echo(["preview-mm","槽顶斜面角度",45]);
+    mouth=keyboard_track_height.x/2;
+    root=keyboard_track_height.y/2;
+    center=keyboard_track_z;
+    reach=keyboard_track_depth;
+    echo(["preview-mm","一体燕尾槽深度",reach]);
+    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
+    echo(["preview-mm","燕尾槽中心距外底面",center]);
+    echo(["preview-profile","机箱前壁局部截面",
+          [[0,1.45],[keyboard_track_back,1.45],
+           [keyboard_track_back,keyboard_track_back_height],[wall,keyboard_track_back_height],
+           [wall,5.6],[0,5.6],
+           [0,center+mouth],[reach,center+root],[reach,center-root],[0,center-mouth]]]);
+    echo(["preview-line","profile",str(keyboard_track_height.x," 槽口"),
+          [0,center-mouth],[0,center+mouth],"left",0]);
+    echo(["preview-line","profile",str(reach," 槽深"),[0,center-root],[reach,center-root],"below",0]);
     echo(["preview-capsule","front",mic_xz[0],mic_xz[1],mic_port_d,mic_port_d]);
     echo(["preview-line","front",str(mic_xz[1]," 麦孔中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
-    echo(["preview-note",str("前麦孔 Ø",mic_port_d,"；内沉位 Ø",mic_relief_d,
-          "，局部壁厚 ",mic_face_t,"；喇叭托块底孔 Ø",speaker_pilot_d,"，均为试装设计值。")]);
+    echo(["preview-note","底壳平放，支撑绘制在燕尾槽内的上侧斜面。"]);
 }
 
 if ($preview_dimensions && part=="s3-fit") {
@@ -112,41 +124,12 @@ if ($preview_dimensions && part=="stand-key") {
 }
 
 if ($preview_dimensions && part=="keyboard") {
-    tongue_x=keyboard_tongue_x()-keyboard_insert_gap;
-    pocket_width=keyboard_tongue_length+2*keyboard_insert_gap;
+    tongue_x=keyboard_tongue_x();
+    tip=keyboard_size.y+keyboard_case_gap+keyboard_track_depth-0.2;
     echo(["preview-mm","键盘主体宽 × 深",keyboard_size]);
-    echo(["preview-mm","后沿嵌条凹位宽度",pocket_width]);
-    echo(["preview-line","top",str(pocket_width," 榫条凹位"),
-          [tongue_x,keyboard_size.y],[tongue_x+pocket_width,keyboard_size.y],"above",0]);
-    echo(["preview-note","键帽和底座一体打印，独立燕尾榫贴合后沿台阶及深度止挡。"]);
-}
-
-if ($preview_dimensions && part=="keyboard-tongue") {
-    echo(["preview-mm","燕尾榫长度",keyboard_tongue_length]);
-    echo(["preview-mm","嵌入键盘深度",keyboard_tongue_pad_depth]);
+    echo(["preview-mm","一体燕尾榫长度",keyboard_tongue_length]);
     echo(["preview-mm","燕尾头截面高度",1.86]);
-    echo(["preview-line","top",str(keyboard_tongue_length," 榫长"),
-          [0,0],[keyboard_tongue_length,0],"below",0]);
-    echo(["preview-note","宽粘接面朝下，凸榫朝上；配合截面沿用 V0.8。"]);
-}
-
-if ($preview_dimensions && part=="chassis-track") {
-    low=keyboard_track_insert_z.x;
-    front_top=keyboard_track_insert_z.y;
-    depth=keyboard_track_insert_depth;
-    mouth=keyboard_track_height.x/2;
-    root=keyboard_track_height.y/2;
-    center=keyboard_track_z;
-    echo(["preview-mm","对应外壳宽度",base_size.x]);
-    echo(["preview-mm","燕尾槽深度",keyboard_track_depth]);
-    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
-    echo(["preview-mm","接合斜面角度",45]);
-    echo(["preview-profile","嵌条截面 · 装配姿态",
-          [[0,low],[depth,low],[depth,front_top-depth],[0,front_top],
-           [0,center+mouth],[keyboard_track_depth,center+root],
-           [keyboard_track_depth,center-root],[0,center-mouth]]]);
-    echo(["preview-line","profile",str(keyboard_track_height.x," 槽口"),
-          [0,center-mouth],[0,center+mouth],"left",0]);
-    echo(["preview-line","profile",str(depth," 粘接深度"),[0,low],[depth,low],"below",0]);
-    echo(["preview-note","外侧斜面 45°，槽口朝上打印。燕尾配合与一体支架底座相同。"]);
+    echo(["preview-line","top",str(keyboard_tongue_length," 一体榫长"),
+          [tongue_x,tip],[tongue_x+keyboard_tongue_length,tip],"above",0]);
+    echo(["preview-note","键盘平放打印，在后沿一体燕尾榫下方生成可拆支撑。"]);
 }

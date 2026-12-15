@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M003-A-V0.13-stand-upright",
+  "project": "M003-A-V0.15-stand-upright",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.16,

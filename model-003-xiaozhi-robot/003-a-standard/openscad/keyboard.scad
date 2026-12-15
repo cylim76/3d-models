@@ -9,15 +9,11 @@ keyboard_track_z = 3.2;
 keyboard_track_depth = 1.2;
 keyboard_track_height = [1.45,2.4]; // Mouth, bottom of the dovetail.
 keyboard_track_back = 4.4;
+keyboard_track_back_height = keyboard_track_z+keyboard_track_height.y/2+0.4;
 keyboard_tongue_length = 90;
 keyboard_tongue_lead = 1.5;
-keyboard_track_insert_depth = 2.9;
-keyboard_track_insert_z = [1.05,
-    keyboard_track_z+keyboard_track_height.y/2+keyboard_track_depth+0.7];
-keyboard_tongue_pad_depth = 2.2;
-keyboard_tongue_pad_z = [1.45,4.05];
-keyboard_insert_gap = 0.18;
-keyboard_insert_color = "#95AFA7";
+keyboard_tongue_root_depth = 2.2;
+keyboard_tongue_root_z = [1.45,4.05];
 keyboard_nav_column = 15.55;
 keyboard_numpad_column = 19.10;
 keyboard_rows = [
@@ -49,7 +45,7 @@ module keyboard_track(width=base_size.x) {
 }
 
 module keyboard_track_backing() {
-    top = keyboard_track_insert_z.y+keyboard_insert_gap-wall+0.7;
+    top = keyboard_track_back_height;
     intersection() {
         rounded_prism(base_size.x,base_size.y,top,5);
         translate([0,wall-eps,wall-eps])
@@ -57,47 +53,7 @@ module keyboard_track_backing() {
     }
 }
 
-// The outside of the insert tapers at 45 degrees. The shared dovetail is
-// cut independently, with 0.7 mm of material over its deepest point.
-module keyboard_track_outer(width, depth, front_top) {
-    low = keyboard_track_insert_z.x;
-    translate([-eps,0,0]) rotate([90,0,90])
-        linear_extrude(height=width+2*eps)
-            polygon([[-eps,low],[depth,low],
-                     [depth,front_top-depth],[-eps,front_top+eps]]);
-}
-
-module keyboard_track_pocket(width) {
-    low = keyboard_track_insert_z.x;
-    back = keyboard_track_insert_depth;
-    difference() {
-        keyboard_track_outer(width,back+keyboard_insert_gap,
-                             keyboard_track_insert_z.y+keyboard_insert_gap);
-        // Floor-mounted stops set the front flush and leave room for glue.
-        for (x=[width/4,3*width/4])
-            translate([x-1.6,back,low-eps])
-                cube([3.2,keyboard_insert_gap+2*eps,1.4+eps]);
-    }
-}
-
-module keyboard_track_insert(width) {
-    difference() {
-        intersection() {
-            children();
-            keyboard_track_outer(width,keyboard_track_insert_depth,
-                                 keyboard_track_insert_z.y);
-        }
-        keyboard_track(width);
-    }
-}
-
-module keyboard_track_print_pose() {
-    translate([0,-keyboard_track_insert_z.x,keyboard_track_insert_depth])
-        rotate([-90,0,0]) children();
-}
-
 function keyboard_tongue_x() = (keyboard_size.x-keyboard_tongue_length)/2;
-function keyboard_tongue_pad_back() = keyboard_size.y-keyboard_tongue_pad_depth;
 
 module keyboard_tail_trim() {
     edge_y = keyboard_size.y;
@@ -110,15 +66,15 @@ module keyboard_tail_trim() {
     }
 }
 
-module keyboard_tongue_insert() {
+module keyboard_tongue() {
     face = keyboard_size.y+keyboard_case_gap;
     tip = face+keyboard_track_depth-0.2;
     x0 = keyboard_tongue_x();
     x1 = x0+keyboard_tongue_length;
-    back = keyboard_tongue_pad_back();
-    translate([x0,back,keyboard_tongue_pad_z.x])
+    back = keyboard_size.y-keyboard_tongue_root_depth;
+    translate([x0,back,keyboard_tongue_root_z.x])
         cube([keyboard_tongue_length,keyboard_size.y+0.27-back,
-              keyboard_tongue_pad_z.y-keyboard_tongue_pad_z.x]);
+              keyboard_tongue_root_z.y-keyboard_tongue_root_z.x]);
     keyboard_track_section(x0,keyboard_tongue_length,keyboard_size.y-eps,face+eps,1.02,1.02);
     keyboard_track_section(x0+keyboard_tongue_lead,
                            keyboard_tongue_length-2*keyboard_tongue_lead,
@@ -131,47 +87,23 @@ module keyboard_tongue_insert() {
     }
 }
 
-module keyboard_tongue_pocket() {
-    x0 = keyboard_tongue_x();
-    back = keyboard_tongue_pad_back();
-    low = keyboard_tongue_pad_z.x;
-    high = keyboard_tongue_pad_z.y;
-    y_end = keyboard_size.y+keyboard_case_gap;
-    difference() {
-        translate([x0-keyboard_insert_gap,back-keyboard_insert_gap,low])
-            cube([keyboard_tongue_length+2*keyboard_insert_gap,
-                  y_end-back+keyboard_insert_gap,high-low+keyboard_insert_gap]);
-        for (x=[x0+keyboard_tongue_length/4,x0+3*keyboard_tongue_length/4])
-            translate([x-1.6,back-keyboard_insert_gap-eps,low+0.4])
-                cube([3.2,keyboard_insert_gap+eps,high-low-0.8]);
-    }
-}
-
-module keyboard_tongue_print_pose() {
-    translate([-keyboard_tongue_x(),keyboard_tongue_pad_z.y,-keyboard_tongue_pad_back()])
-        rotate([90,0,0]) keyboard_tongue_insert();
-}
-
 module keyboard_in_track(offset_x=0,center_x=base_size.x/2,front_y=0) {
     translate([center_x-keyboard_size.x/2+offset_x,
-               front_y-keyboard_size.y-keyboard_case_gap,0]) keyboard(with_tongue=true);
+               front_y-keyboard_size.y-keyboard_case_gap,0]) keyboard();
 }
 
 module keyboard_case() {
-    difference() {
-        union() {
-            color("#ADA394") rounded_prism(keyboard_size.x,keyboard_size.y,1.2,3.4);
-            color(color_body) keyboard_tail_trim();
-            color(color_body)
-                intersection() {
-                    translate([0,0,1.15]) rounded_prism(keyboard_size.x,keyboard_size.y,
-                                                       keyboard_case_h.y,3.4);
-                    rotate([90,0,90]) linear_extrude(height=keyboard_size.x)
-                        polygon([[0,0],[keyboard_size.y,0],[keyboard_size.y,keyboard_case_h.y],
-                                 [0,keyboard_case_h.x]]);
-                }
+    color("#ADA394") rounded_prism(keyboard_size.x,keyboard_size.y,1.2,3.4);
+    color(color_body) {
+        keyboard_tail_trim();
+        keyboard_tongue();
+        intersection() {
+            translate([0,0,1.15]) rounded_prism(keyboard_size.x,keyboard_size.y,
+                                               keyboard_case_h.y,3.4);
+            rotate([90,0,90]) linear_extrude(height=keyboard_size.x)
+                polygon([[0,0],[keyboard_size.y,0],[keyboard_size.y,keyboard_case_h.y],
+                         [0,keyboard_case_h.x]]);
         }
-        keyboard_tongue_pocket();
     }
 }
 
@@ -238,9 +170,8 @@ module keyboard_numpad() {
                 rounded_prism(1.85,0.90,0.40,0.30);
 }
 
-module keyboard(with_tongue=false) {
+module keyboard() {
     keyboard_case();
-    if (with_tongue) color(keyboard_insert_color) keyboard_tongue_insert();
     for (row=[0:len(keyboard_rows)-1],i=[0:len(keyboard_rows[row])-1])
         let(keys=keyboard_rows[row], key=keys[i])
             keyboard_key(key_offset(keys,i),row,key.x,key.y,len(key)>2 ? key.z : 0);

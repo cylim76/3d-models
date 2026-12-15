@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.13",
+  "version": "0.15",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-15",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "机箱燕尾槽条用 45° 互补接合面，支架底座采用立放打印的一体燕尾槽。",
+  "description": "机箱前侧燕尾槽直接成形于底壳，键盘一体燕尾榫可在机箱和独立底座侧滑换装。",
   "views": [
     {
       "id": "assembled",
@@ -26,13 +26,13 @@
     },
     {
       "id": "keyboard",
-      "title": "微缩键盘",
+      "title": "微缩键盘 · 一体燕尾榫",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-keyboard.png",
       "defines": {
         "part": "keyboard"
       },
-      "camera": "0,0,0,32,0,12,230"
+      "camera": "0,0,0,48,0,158,230"
     },
     {
       "id": "keyboard-fit",
@@ -193,26 +193,6 @@
       "camera": "0,0,0,60,0,155,240"
     },
     {
-      "id": "keyboard-tongue",
-      "title": "键盘燕尾榫嵌条",
-      "source": "openscad/retro-desktop.scad",
-      "image": "preview/detail-keyboard-tongue.png",
-      "defines": {
-        "part": "keyboard-tongue"
-      },
-      "camera": "0,0,0,55,0,335,170"
-    },
-    {
-      "id": "chassis-track",
-      "title": "机箱燕尾槽嵌条",
-      "source": "openscad/retro-desktop.scad",
-      "image": "preview/detail-chassis-track.png",
-      "defines": {
-        "part": "chassis-track"
-      },
-      "camera": "0,0,0,55,0,335,170"
-    },
-    {
       "id": "stand-neck",
       "title": "独立支柱",
       "source": "openscad/retro-desktop.scad",
@@ -242,8 +222,6 @@
     "body",
     "lid",
     "bezel",
-    "keyboard-tongue",
-    "chassis-track",
     "stand-neck"
   ]
 }
