@@ -1,20 +1,20 @@
 # 003-A · 小智机器人外壳
 
-**V0.8 · 薄屏桌面机与可换装键盘**
+**V0.10 · 分件粘接支架与燕尾嵌条**
 
-显示器采用独立薄后壳与圆角前框，从一体式弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
+显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
 机箱主体合盖尺寸为 100 × 72 × 30 mm，含 2.4 mm 厚顶盖。前壁 LG 圆章与麦克风凸缘均凸出 0.4 mm，机箱最大深度为 72.4 mm。LG 圆章直径约 16 mm，L、G 的阴刻线宽为 1.2 mm，圆点直径为 1.65 mm。三处均阴刻 0.4 mm 深，刻底与前壁齐平。屏壳主体为 90 × 14 × 60 mm（宽 × 深 × 高）。横放屏幕模组宽 78 mm、高 49 mm、厚 5 mm，可视区宽 49 mm、高 37 mm。原顶部排针位于右侧，插线、亮屏区与前后壳贴合仍待实测。
 
 ## 固定仰角支架
 
-支架由圆角宽脚、向屏幕弯曲的颈部和上端挂扣座连成一体，屏幕固定后仰 8°。屏幕后壳用两个钥匙孔挂在支架短柱上。向下滑入后由顶部小舌定位，拆卸时轻抬小舌，再沿键槽向上滑。
+支柱和圆角底座分件打印，从上方把支柱的宽斜插脚插入底座后粘接。插脚下端为 22 × 11 mm，上端为 30 × 16.1 mm，插座底部留约 1.25 mm 实体。侧面和底部留约 0.18 mm 粘接间隙，由支柱肩部确定坐高。屏幕固定后仰 8°。屏幕后壳用两个钥匙孔挂在支架短柱上，向下滑入后由顶部小舌定位。拆卸时轻抬小舌再沿键槽向上滑。
 
 两枚独立打印的小定位键从支架平底插入，卡在机箱顶盖的定位孔里。屏幕及挂扣整体抬高 10 mm，弯颈中段开 16 × 26 mm（宽 × 高）的前后贯通长圆孔，孔下缘距支架底面 11.5 mm。屏幕线束从后壳下方台阶引出，穿过弯颈后接到机箱背面。两端接头的最大外轮廓、出线转弯和拆屏时的余线待实测。
 
-支架底座前沿局部加厚到 6.4 mm，并开与机箱相同的 1.2 mm 深燕尾槽。独立摆放时，将两枚定位键留在机箱上，再将同一把键盘从支架侧面滑入。底座与键盘共用桌面支撑，从支架后缘到键盘前缘约 68 mm。用 `part="standalone"` 查看装配，配合松紧和实物抗倾倒效果待验证。[独立显示器与键盘](preview/detail-standalone.png)
+支架底座前沿局部加厚到 6.4 mm，嵌入与机箱同截面的 1.2 mm 深燕尾槽条。独立摆放时，将两枚定位键留在机箱上，再将同一把键盘从支架侧面滑入。底座与键盘共用桌面支撑，从支架后缘到键盘前缘约 68 mm。用 `part="standalone"` 查看装配，配合松紧和实物抗倾倒效果待验证。[独立显示器与键盘](preview/detail-standalone.png)
 
-薄后壳背面朝下放置，支架宽脚朝下，前框外观面朝上放置。切片时检查支架穿线孔顶部、挂柱下方以及前框背面贴屏沉台所需的局部支撑。用 `part="bezel-print"` 导出朝向已摆好的前框。
+薄后壳背面朝下放置，支架底座平底朝下，支柱宽插脚朝下，前框外观面朝上放置。切片时检查支柱穿线孔顶部、挂柱下方以及前框背面贴屏沉台所需的局部支撑。用 `part="bezel-print"` 导出朝向已摆好的前框。
 
 ## 喇叭承托与后插滑盖
 
@@ -36,7 +36,13 @@
 
 键盘主体宽 136 mm、深 43 mm，含后侧凸榫最深约 44.5 mm。采用传统 104 键布局，数字区带双宽 0 键、双高加号和双高回车键。键帽和底座作为一件打印，图中的配色用于预览。默认带浮雕字标，用 0.4 mm 喷嘴打印前可在切片预览检查小字，也可将 `keyboard_legends` 设为 `false` 导出纯键帽。独立 OpenSCAD 输出选择 `part="keyboard"`。
 
-后缘做连续的低矮横边，两端渐收并融入壳体。中间 90 mm 为燕尾凸榫，两端有导入斜面，从机箱任一侧滑入前下缘贯通槽。槽深 1.2 mm、中心距桌面 3.2 mm，避开 LG 圆章和麦克风孔。槽后在前壁内侧补厚，平直处的槽底留约 2 mm。居中摆放时键盘左右各宽出机箱 18 mm。搭接用于桌面摆放，实体的滑动松紧和薄榫的成型待试印。
+后缘两端保留收窄横边，中间的 90 mm 燕尾榫做成独立嵌条。宽粘接板进键盘后缘 2.2 mm 的定位台阶。机箱和支架底座的槽条使用共用的 1.2 mm 深燕尾截面和距桌面 3.2 mm 的槽中心，粘接止口深 2.9 mm。三根嵌条由背面止挡控制与外壁齐平，胶涂在粘接背面，沿底部台阶坐实。键盘榫尖朝上、两槽槽口朝上打印。粘接前先用同一键盘分别试插两槽，实物松紧待验证。
+
+## 整套打印
+
+[打印任务](print/print-job.json)登记 11 种零件，共 12 件。支架定位键打印两枚。整套采用 P2S、0.4 mm 喷嘴、PLA、0.16 mm 层高和纹理 PEI 板。用 `python tools/print_job.py regenerate 003-A` 生成可编辑和已切片 3MF。
+
+Bambu Studio 02.09.02.65 验证为一盘逐层打印，估算 5 小时 32 分钟、约 138 g，含支撑。三根燕尾嵌条在这次切片中无支撑工具路径。胶合后的强度、配合松紧仍待实物确认。[打印文件与切片报告](https://github.com/cylim76/3d-models/releases/tag/003-A-v0.10)
 
 ## 背面接线
 
@@ -51,13 +57,14 @@
 - [整机装配图](drawings/assembled-dimensions.png)
 - [机箱底壳](drawings/detail-body-dimensions.png) · [机箱上盖](drawings/detail-lid-dimensions.png)
 - [显示器后壳](drawings/detail-screen-shell-dimensions.png) · [屏幕前框](drawings/detail-bezel-dimensions.png)
-- [弯颈支架](drawings/detail-stand-dimensions.png) · [支架定位键](drawings/detail-stand-key-dimensions.png)（同款两件）
+- [支架底座](drawings/detail-stand-dimensions.png) · [独立支柱](drawings/detail-stand-neck-dimensions.png) · [支架定位键](drawings/detail-stand-key-dimensions.png)（同款两件）
 - [微缩键盘](drawings/detail-keyboard-dimensions.png)
+- [键盘榫条](drawings/detail-keyboard-tongue-dimensions.png) · [机箱槽条](drawings/detail-chassis-track-dimensions.png) · [支架槽条](drawings/detail-stand-track-dimensions.png)
 
 ## CAD 预览
 
 ![合盖](preview/assembled.png)
 
-[键盘特写](preview/detail-keyboard.png) · [键盘侧滑连接](preview/detail-keyboard-fit.png) · [爆炸图](preview/exploded.png) · [弯颈与穿线孔](preview/detail-stand.png) · [零件平铺](preview/layout.png) · [显示器壳](preview/detail-head.png) · [机箱底壳](preview/detail-body.png) · [机箱半开与喇叭叠放](preview/detail-base-slide.png) · [机箱正面](preview/detail-mic-front.png) · [前框定位凹槽](preview/detail-bezel.png) · [后壳固定柱](preview/detail-screen-shell.png) · [背面接线](preview/detail-rear.png) · [机箱插座固定结构](preview/detail-rear-base.png)
+[键盘特写](preview/detail-keyboard.png) · [键盘侧滑连接](preview/detail-keyboard-fit.png) · [爆炸图](preview/exploded.png) · [弯颈与穿线孔](preview/detail-stand-neck.png) · [零件平铺](preview/layout.png) · [显示器壳](preview/detail-head.png) · [机箱底壳](preview/detail-body.png) · [机箱半开与喇叭叠放](preview/detail-base-slide.png) · [机箱正面](preview/detail-mic-front.png) · [前框定位凹槽](preview/detail-bezel.png) · [后壳固定柱](preview/detail-screen-shell.png) · [背面接线](preview/detail-rear.png) · [机箱插座固定结构](preview/detail-rear-base.png)
 
 [OpenSCAD 模型](openscad/retro-desktop.scad) · [设计登记](design.json) · [变更记录](CHANGELOG.md)

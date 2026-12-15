@@ -5,7 +5,7 @@ if ($preview_dimensions && part=="assembled") {
     echo(["preview-mm","显示器可视开窗",screen_window]);
     echo(["preview-line","top",str(base_size.x," 机箱主体宽"),
           [0,base_size.y],[base_size.x,base_size.y],"above",0]);
-    echo(["preview-note",str("合盖整机含微缩键盘，显示器名义仰角 ",screen_tilt,"°。")]);
+    echo(["preview-note",str("显示器名义仰角 ",screen_tilt,"°；支柱与底座及三根燕尾嵌条分别粘接。")]);
 }
 
 if ($preview_dimensions && part=="body") {
@@ -14,6 +14,7 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-mm","麦克风内沉位直径",mic_relief_d]);
     echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
+    echo(["preview-mm","燕尾槽嵌条止口深度",keyboard_track_insert_depth]);
     echo(["preview-capsule","front",mic_xz[0],mic_xz[1],mic_port_d,mic_port_d]);
     echo(["preview-line","front",str(mic_xz[1]," 麦孔中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
@@ -57,17 +58,25 @@ if ($preview_dimensions && part=="bezel") {
 }
 
 if ($preview_dimensions && part=="stand") {
-    cable_height=stand_cable_d+stand_rise;
-    cable_center=stand_cable_lower_z+stand_rise/2;
-    echo(["preview-mm","穿线孔宽 × 高",[stand_cable_d,cable_height]]);
     echo(["preview-mm","支架底座宽 × 深",[stand_foot.x,stand_foot.y]]);
     echo(["preview-mm","底座前沿高度",stand_front_height]);
+    echo(["preview-mm","支柱插座位置距底面",stand_joint_floor]);
+    echo(["preview-mm","前缘嵌条止口深度",keyboard_track_insert_depth]);
+    echo(["preview-note","宽底座前缘粘接槽条，中央斜插座粘接独立支柱。"]);
+}
+
+if ($preview_dimensions && part=="stand-neck") {
+    cable_height=stand_cable_d+stand_rise;
+    cable_center=stand_cable_lower_z+stand_rise/2-stand_joint_floor-stand_joint_gap;
+    echo(["preview-mm","穿线孔宽 × 高",[stand_cable_d,cable_height]]);
+    echo(["preview-mm","插脚宽 × 深",stand_joint_sizes[0]]);
+    echo(["preview-mm","插脚有效高度",stand_foot.z-stand_joint_floor-stand_joint_gap]);
     echo(["preview-capsule","front",0,cable_center,stand_cable_d,cable_height]);
     echo(["preview-line","front",str(stand_cable_d," 穿线宽"),
           [-stand_cable_d/2,cable_center],[stand_cable_d/2,cable_center],"above",0]);
     echo(["preview-line","front",str(cable_height," 孔高"),[0,cable_center-cable_height/2],
           [0,cable_center+cable_height/2],"left",0]);
-    echo(["preview-note","穿线长圆孔为模型名义尺寸，接头外廓及线束转弯仍待实测。"]);
+    echo(["preview-note","插脚朝下打印。穿线孔和屏幕挂扣沿用 V0.8，线束仍待实测。"]);
 }
 
 if ($preview_dimensions && part=="stand-key") {
@@ -79,10 +88,32 @@ if ($preview_dimensions && part=="stand-key") {
 }
 
 if ($preview_dimensions && part=="keyboard") {
-    tongue_x=(keyboard_size.x-keyboard_tongue_length)/2;
+    tongue_x=keyboard_tongue_x()-keyboard_insert_gap;
+    pocket_width=keyboard_tongue_length+2*keyboard_insert_gap;
     echo(["preview-mm","键盘主体宽 × 深",keyboard_size]);
-    echo(["preview-mm","燕尾凸榫长度",keyboard_tongue_length]);
-    echo(["preview-line","top",str(keyboard_tongue_length," 燕尾凸榫"),
-          [tongue_x,keyboard_size.y],[tongue_x+keyboard_tongue_length,keyboard_size.y],"above",0]);
-    echo(["preview-note","键帽、底座和侧滑凸榫为一个建模件。"]);
+    echo(["preview-mm","后沿嵌条凹位宽度",pocket_width]);
+    echo(["preview-line","top",str(pocket_width," 榫条凹位"),
+          [tongue_x,keyboard_size.y],[tongue_x+pocket_width,keyboard_size.y],"above",0]);
+    echo(["preview-note","键帽和底座一体打印，独立燕尾榫贴合后沿台阶及深度止挡。"]);
+}
+
+if ($preview_dimensions && part=="keyboard-tongue") {
+    echo(["preview-mm","燕尾榫长度",keyboard_tongue_length]);
+    echo(["preview-mm","嵌入键盘深度",keyboard_tongue_pad_depth]);
+    echo(["preview-mm","燕尾头截面高度",1.86]);
+    echo(["preview-line","top",str(keyboard_tongue_length," 榫长"),
+          [0,0],[keyboard_tongue_length,0],"below",0]);
+    echo(["preview-note","宽粘接面朝下，凸榫朝上；配合截面沿用 V0.8。"]);
+}
+
+if ($preview_dimensions && (part=="chassis-track" || part=="stand-track")) {
+    width=part=="chassis-track" ? base_size.x : stand_foot.x;
+    center=keyboard_track_z-keyboard_track_insert_z.x;
+    echo(["preview-mm","对应外壳宽度",width]);
+    echo(["preview-mm","燕尾槽深度",keyboard_track_depth]);
+    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
+    echo(["preview-line","top",str(keyboard_track_height.x," 槽口"),
+          [width/2,center-keyboard_track_height.x/2],
+          [width/2,center+keyboard_track_height.x/2],"right",0]);
+    echo(["preview-note","粘接面朝下，槽口朝上；两处槽的滑动截面相同。"]);
 }

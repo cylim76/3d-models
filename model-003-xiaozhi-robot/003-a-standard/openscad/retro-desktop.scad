@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.8, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,bezel,bezel-print,lid,base-slide,stand,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
+// 003-A V0.10, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,bezel,bezel-print,lid,base-slide,stand,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone,keyboard-tongue,chassis-track,stand-track]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
@@ -130,12 +130,14 @@ module socket_seat(port) {
         union() {
             translate([start_x,inner_y,wall-eps])
                 cube([w+2*socket_rail_t,socket_seat_depth+eps,bottom-wall+eps]);
-            for (rail_x=[start_x,x+w/2])
+            // Leave a slight relief at the wall cut so the guide and the
+            // aperture do not share a collinear STL seam.
+            for (rail_x=[start_x,x+w/2+eps])
                 translate([rail_x,inner_y,bottom-eps])
-                    cube([socket_rail_t,socket_seat_depth+eps,port[2]+2*eps]);
+                    cube([socket_rail_t-eps,socket_seat_depth+eps,port[2]+2*eps]);
             // Rear-wall top stop with a flat underside aligned to the opening.
-            translate([x-w/2,base_size.y-wall-socket_top_lip_reach,bottom+port[2]])
-                cube([w,socket_top_lip_reach+eps,socket_top_lip_t]);
+            translate([x-w/2+eps,base_size.y-wall-socket_top_lip_reach,bottom+port[2]])
+                cube([w-2*eps,socket_top_lip_reach+eps,socket_top_lip_t]);
             // Two shoulders at the interior end keep the connector body in the seat.
             for (lip_x=[x-w/2-eps,x+w/2-socket_side_lip])
                 translate([lip_x,inner_y,bottom-eps])
@@ -303,7 +305,12 @@ module mic_mount() {
         }
 }
 
-module chassis() {
+module chassis_track_insert() {
+    keyboard_track_insert(base_size.x)
+        rounded_prism(base_size.x,base_size.y,keyboard_track_insert_z.y,5);
+}
+
+module chassis(track_installed=false,track_offset=0) {
     difference() {
         union() {
             rounded_shell(base_size.x,base_size.y,base_size.z,wall,wall,5,1);
@@ -322,10 +329,12 @@ module chassis() {
         speaker_screw_pilots();
         mic_front_openings();
         both_sides() chassis_slide_groove();
-        keyboard_track();
+        keyboard_track_pocket(base_size.x);
         rear_opening(usb_power_x,base_size.y-wall-eps,usb_power_z,
                      usb_power_opening.x,usb_power_opening.y,wall+2*eps,1.25);
     }
+    if (track_installed)
+        color(keyboard_insert_color) translate([0,-track_offset,0]) chassis_track_insert();
 }
 
 module deck_slide_rail() {
@@ -529,39 +538,57 @@ include <display_stand.scad>
 include <keyboard.scad>
 
 if (part=="assembled") {
-    color(color_body) chassis();
+    color(color_body) chassis(true);
     color(color_body) translate([0,0,base_size.z]) deck();
     translate([0,0,base_size.z+deck_t]) display_mount(true);
     keyboard_in_track();
 }
 if (part=="exploded") {
-    color(color_body) chassis();
+    color(color_body) chassis(true,10);
     hardware_envelopes();
     color(color_body) translate([0,0,base_size.z+15]) deck();
     translate([0,0,base_size.z+deck_t+27]) display_mount(true,1);
+    translate([-18,-70,0]) {
+        keyboard();
+        color(keyboard_insert_color) translate([0,7,0]) keyboard_tongue_insert();
+    }
 }
 if (part=="layout") {
     color(color_body) chassis();
     color(color_body) translate([base_size.x+10,0,0]) deck_print_pose();
     display_print_layout();
     translate([118,157,0]) keyboard();
+    color(stand_color) translate([157,242,0]) stand_neck_print_pose();
+    color(keyboard_insert_color) {
+        translate([0,208,0]) keyboard_tongue_print_pose();
+        translate([100,208,0]) keyboard_track_print_pose() chassis_track_insert();
+        translate([0,220,0]) keyboard_track_print_pose()
+            translate([stand_foot.x/2,stand_foot.y/2,0]) stand_track_insert();
+    }
 }
 if (part=="head") screen_head(true);
 if (part=="screen-shell") monitor_shell();
 if (part=="stand") color(stand_color) fixed_stand();
+if (part=="stand-neck") color(stand_color) stand_neck_print_pose();
 if (part=="standalone") standalone_display(standalone_keyboard_offset);
 if (part=="stand-key") translate([0,0,key_head.z]) rotate([180,0,0]) stand_key();
 if (part=="keyboard") keyboard();
 if (part=="keyboard-fit") {
-    color(color_body) chassis();
+    color(color_body) chassis(true);
     keyboard_in_track(53);
 }
 if (part=="body") color(color_body) chassis();
 if (part=="lid") color(color_body) deck_print_pose();
 if (part=="base-slide") {
-    color(color_body) chassis();
+    color(color_body) chassis(true);
     hardware_envelopes();
     color(color_monitor) translate([0,43,base_size.z]) deck();
 }
 if (part=="bezel") color(color_monitor) screen_bezel();
 if (part=="bezel-print") color(color_monitor) screen_bezel_print_pose();
+if (part=="keyboard-tongue") color(keyboard_insert_color) keyboard_tongue_print_pose();
+if (part=="chassis-track")
+    color(keyboard_insert_color) keyboard_track_print_pose() chassis_track_insert();
+if (part=="stand-track")
+    color(keyboard_insert_color) keyboard_track_print_pose()
+        translate([stand_foot.x/2,stand_foot.y/2,0]) stand_track_insert();

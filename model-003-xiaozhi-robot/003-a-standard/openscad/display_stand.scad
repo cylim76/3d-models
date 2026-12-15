@@ -6,6 +6,9 @@ screen_dock_z = 26;
 stand_center_y = 43;
 stand_foot = [52,24.5,4.6];
 stand_front_height = 6.4;
+stand_joint_floor = 1.25;
+stand_joint_gap = 0.18;
+stand_joint_sizes = [[22,11],[30,16.1]];
 stand_rise = 10;
 stand_cable_d = 16;
 stand_cable_lower_z = 19.5;
@@ -92,21 +95,58 @@ module stand_base() {
     }
 }
 
-module fixed_stand() {
+module stand_track_insert() {
+    translate([-stand_foot.x/2,-stand_foot.y/2,0])
+        keyboard_track_insert(stand_foot.x)
+            translate([stand_foot.x/2,stand_foot.y/2,0]) stand_base();
+}
+
+module stand_joint(socket=false) {
+    gap = socket ? stand_joint_gap : 0;
+    low = stand_joint_floor + (socket ? 0 : stand_joint_gap);
+    hull() {
+        centered_slot(0,stand_neck_controls[0][1],low,
+                      stand_joint_sizes[0].x+2*gap,stand_joint_sizes[0].y+2*gap,eps,2);
+        centered_slot(0,stand_neck_controls[0][1],stand_foot.z,
+                      stand_joint_sizes[1].x+2*gap,stand_joint_sizes[1].y+2*gap,2*eps,2);
+    }
+}
+
+module stand_neck() {
     difference() {
         union() {
-            stand_base();
-            stand_curved_neck();
-            fixed_screen_pose() screen_support_fasteners();
+            stand_joint();
+            intersection() {
+                union() {
+                    stand_curved_neck();
+                    fixed_screen_pose() screen_support_fasteners();
+                }
+                translate([-100,-100,stand_foot.z]) cube([200,200,100]);
+            }
         }
         hull() for (z=[stand_cable_lower_z,stand_cable_lower_z+stand_rise])
             translate([0,-stand_foot.y,z]) rotate([-90,0,0])
                 cylinder(d=stand_cable_d,h=2*stand_foot.y,$fn=96);
-        translate([-stand_foot.x/2,-stand_foot.y/2,0]) keyboard_track(stand_foot.x);
+    }
+}
+
+module stand_neck_print_pose() {
+    translate([0,0,-stand_joint_floor-stand_joint_gap]) stand_neck();
+}
+
+module fixed_stand(assembled=false,track_offset=0,neck_offset=0) {
+    difference() {
+        stand_base();
+        stand_joint(socket=true);
+        translate([-stand_foot.x/2,-stand_foot.y/2,0]) keyboard_track_pocket(stand_foot.x);
         for (x=[-dock_x,dock_x])
             centered_slot(x,neck_y-stand_center_y,-eps,
                           key_head.x+2*key_fit,key_head.y+2*key_fit,
                           key_head.z+key_fit+eps,1.2);
+    }
+    if (assembled) {
+        color(keyboard_insert_color) translate([0,-track_offset,0]) stand_track_insert();
+        color(stand_color) translate([0,0,neck_offset]) stand_neck();
     }
 }
 
@@ -127,14 +167,14 @@ module display_mount(show_screen=false,spread=0) {
     translate([base_size.x/2,stand_center_y,0]) {
         for (x=[-dock_x,dock_x])
             color(key_color) translate([x,neck_y-stand_center_y,-6*spread]) stand_key();
-        color(stand_color) fixed_stand();
-        translate([0,-12*spread,10*spread]) fixed_screen_pose()
+        color(stand_color) fixed_stand(true,8*spread,11*spread);
+        translate([0,-12*spread,24*spread]) fixed_screen_pose()
             screen_head(show_screen,8*spread);
     }
 }
 
 module standalone_display(keyboard_offset=0) {
-    color(stand_color) fixed_stand();
+    color(stand_color) fixed_stand(true);
     fixed_screen_pose() screen_head(true);
     keyboard_in_track(keyboard_offset,center_x=0,front_y=-stand_foot.y/2);
 }

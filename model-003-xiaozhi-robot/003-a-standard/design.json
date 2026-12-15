@@ -3,16 +3,16 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.8",
+  "version": "0.10",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-13",
+  "updated_on": "2026-12-15",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "薄屏、带 16 × 26 mm 穿线孔的弯颈和可在机箱与独立支架间换装的微缩键盘",
+  "description": "V0.8 燕尾配合与固定角度，键盘榫及两处槽条单独打印，显示器支柱与底座分件粘接",
   "views": [
     {
       "id": "assembled",
@@ -66,13 +66,13 @@
     },
     {
       "id": "stand",
-      "title": "弯颈支架与穿线孔",
+      "title": "支架底座",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-stand.png",
       "defines": {
         "part": "stand"
       },
-      "camera": "0,0,0,79,0,152,180"
+      "camera": "0,0,0,55,0,335,107"
     },
     {
       "id": "stand-key",
@@ -181,8 +181,69 @@
         "part": "body"
       },
       "camera": "0,0,0,60,0,155,240"
+    },
+    {
+      "id": "keyboard-tongue",
+      "title": "键盘燕尾榫嵌条",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-keyboard-tongue.png",
+      "defines": {
+        "part": "keyboard-tongue"
+      },
+      "camera": "0,0,0,55,0,335,170"
+    },
+    {
+      "id": "chassis-track",
+      "title": "机箱燕尾槽嵌条",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-chassis-track.png",
+      "defines": {
+        "part": "chassis-track"
+      },
+      "camera": "0,0,0,55,0,335,170"
+    },
+    {
+      "id": "stand-track",
+      "title": "支架燕尾槽嵌条",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-stand-track.png",
+      "defines": {
+        "part": "stand-track"
+      },
+      "camera": "0,0,0,55,0,335,170"
+    },
+    {
+      "id": "stand-neck",
+      "title": "独立支柱",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-stand-neck.png",
+      "defines": {
+        "part": "stand-neck"
+      },
+      "camera": "0,0,0,77,0,151,190"
     }
   ],
-  "dimension_views": ["keyboard", "stand", "stand-key", "screen-shell", "body", "lid", "bezel"],
-  "dimension_source": "drawings/measurements.scad"
+  "dimension_views": [
+    "keyboard",
+    "stand",
+    "stand-key",
+    "screen-shell",
+    "body",
+    "lid",
+    "bezel"
+  ],
+  "dimension_source": "drawings/measurements.scad",
+  "print_views": [
+    "keyboard",
+    "stand",
+    "stand-key",
+    "screen-shell",
+    "body",
+    "lid",
+    "bezel",
+    "keyboard-tongue",
+    "chassis-track",
+    "stand-track",
+    "stand-neck"
+  ]
 }
