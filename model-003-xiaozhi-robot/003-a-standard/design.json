@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.11",
+  "version": "0.13",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-15",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "新增 S3 贴左壁定位、双圆柱承托、天线端圆角包角及左侧双 USB-C 试装开口",
+  "description": "机箱燕尾槽条用 45° 互补接合面，支架底座采用立放打印的一体燕尾槽。",
   "views": [
     {
       "id": "assembled",
@@ -66,13 +66,13 @@
     },
     {
       "id": "stand",
-      "title": "支架底座",
+      "title": "一体燕尾槽底座 · 立放打印",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-stand.png",
       "defines": {
-        "part": "stand"
+        "part": "stand-print"
       },
-      "camera": "0,0,0,55,0,335,107"
+      "camera": "0,0,0,62,0,332,107"
     },
     {
       "id": "stand-key",
@@ -213,16 +213,6 @@
       "camera": "0,0,0,55,0,335,170"
     },
     {
-      "id": "stand-track",
-      "title": "支架燕尾槽嵌条",
-      "source": "openscad/retro-desktop.scad",
-      "image": "preview/detail-stand-track.png",
-      "defines": {
-        "part": "stand-track"
-      },
-      "camera": "0,0,0,55,0,335,170"
-    },
-    {
       "id": "stand-neck",
       "title": "独立支柱",
       "source": "openscad/retro-desktop.scad",
@@ -254,7 +244,6 @@
     "bezel",
     "keyboard-tongue",
     "chassis-track",
-    "stand-track",
     "stand-neck"
   ]
 }

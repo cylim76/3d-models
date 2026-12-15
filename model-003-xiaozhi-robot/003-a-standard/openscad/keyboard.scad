@@ -12,7 +12,8 @@ keyboard_track_back = 4.4;
 keyboard_tongue_length = 90;
 keyboard_tongue_lead = 1.5;
 keyboard_track_insert_depth = 2.9;
-keyboard_track_insert_z = [1.05,5.10];
+keyboard_track_insert_z = [1.05,
+    keyboard_track_z+keyboard_track_height.y/2+keyboard_track_depth+0.7];
 keyboard_tongue_pad_depth = 2.2;
 keyboard_tongue_pad_z = [1.45,4.05];
 keyboard_insert_gap = 0.18;
@@ -48,7 +49,7 @@ module keyboard_track(width=base_size.x) {
 }
 
 module keyboard_track_backing() {
-    top = keyboard_track_insert_z.y+keyboard_insert_gap+0.7;
+    top = keyboard_track_insert_z.y+keyboard_insert_gap-wall+0.7;
     intersection() {
         rounded_prism(base_size.x,base_size.y,top,5);
         translate([0,wall-eps,wall-eps])
@@ -56,30 +57,35 @@ module keyboard_track_backing() {
     }
 }
 
-// Open both ends of the mounting recess. The lower ledge sets the desk
-// height, and two stops set the front face while leaving room for adhesive.
+// The outside of the insert tapers at 45 degrees. The shared dovetail is
+// cut independently, with 0.7 mm of material over its deepest point.
+module keyboard_track_outer(width, depth, front_top) {
+    low = keyboard_track_insert_z.x;
+    translate([-eps,0,0]) rotate([90,0,90])
+        linear_extrude(height=width+2*eps)
+            polygon([[-eps,low],[depth,low],
+                     [depth,front_top-depth],[-eps,front_top+eps]]);
+}
+
 module keyboard_track_pocket(width) {
     low = keyboard_track_insert_z.x;
-    high = keyboard_track_insert_z.y;
     back = keyboard_track_insert_depth;
     difference() {
-        translate([-eps,-eps,low])
-            cube([width+2*eps,back+keyboard_insert_gap+eps,high-low+keyboard_insert_gap]);
+        keyboard_track_outer(width,back+keyboard_insert_gap,
+                             keyboard_track_insert_z.y+keyboard_insert_gap);
+        // Floor-mounted stops set the front flush and leave room for glue.
         for (x=[width/4,3*width/4])
-            translate([x-1.6,back,low+0.45])
-                cube([3.2,keyboard_insert_gap+2*eps,high-low-0.9]);
+            translate([x-1.6,back,low-eps])
+                cube([3.2,keyboard_insert_gap+2*eps,1.4+eps]);
     }
 }
 
-// Clip the insert to its host's original rounded face before cutting the
-// shared V0.8 groove through it.
 module keyboard_track_insert(width) {
     difference() {
         intersection() {
             children();
-            translate([-eps,-eps,keyboard_track_insert_z.x])
-                cube([width+2*eps,keyboard_track_insert_depth+eps,
-                      keyboard_track_insert_z.y-keyboard_track_insert_z.x]);
+            keyboard_track_outer(width,keyboard_track_insert_depth,
+                                 keyboard_track_insert_z.y);
         }
         keyboard_track(width);
     }

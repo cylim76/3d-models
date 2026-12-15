@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "project": "M003-A-V0.13-stand-upright",
+  "printer": "Bambu Lab P2S",
+  "nozzle": 0.4,
+  "layer_height": 0.16,
+  "process": "standard",
+  "bed_type": "textured_pei",
+  "print_sequence": "by_layer",
+  "supply": "external",
+  "ams_slots": 4,
+  "optimization": {
+    "minimize_color_changes": true,
+    "prefer_by_object": true,
+    "allow_multiple_plates": true,
+    "allow_layer_fallback": false
+  },
+  "filaments": {
+    "pla": {
+      "preset": "Generic PLA",
+      "color": "#FFFFFF"
+    }
+  },
+  "objects": [
+    {
+      "file": "models/stand.stl",
+      "name": "stand",
+      "filament": "pla",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 1
+    }
+  ],
+  "process_overrides": {
+    "wall_loops": 3,
+    "enable_support": false,
+    "brim_type": "outer_only",
+    "brim_width": 5
+  }
+}

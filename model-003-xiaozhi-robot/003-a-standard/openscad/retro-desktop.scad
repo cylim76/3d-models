@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.11, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone,keyboard-tongue,chassis-track,stand-track]
+// 003-A V0.13, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone,keyboard-tongue,chassis-track]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
@@ -73,14 +73,15 @@ speaker_pad_t = 5.6;
 speaker_pad_half_depth = 2.5;
 mic_d = 14;
 mic_port_d = 2;
-mic_xz = [86.5,base_size.z/2];
+front_badge_z = base_size.z/2+1.5; // Clear the taller front edge of the sloping track.
+mic_xz = [86.5,front_badge_z];
 mic_relief_d = 6;
 mic_face_t = 0.6;
 mic_hole_rings = [[2.3,1.2,6,30],[4.1,1.5,12,15],[6.2,1.5,16,11.25]]; // Radius, hole diameter, count, phase.
 mic_rim_radii = [7.35,8.5];
 mic_rim_raise = 0.4;
 mic_rim_round = 0.2;
-lg_xz = [13.5,base_size.z/2];
+lg_xz = [13.5,front_badge_z];
 lg_badge_raise = mic_rim_raise;
 lg_engrave_depth = 0.4;
 lg_stroke = 1.2;
@@ -637,13 +638,12 @@ if (part=="layout") {
     color(keyboard_insert_color) {
         translate([0,208,0]) keyboard_tongue_print_pose();
         translate([100,208,0]) keyboard_track_print_pose() chassis_track_insert();
-        translate([0,220,0]) keyboard_track_print_pose()
-            translate([stand_foot.x/2,stand_foot.y/2,0]) stand_track_insert();
     }
 }
 if (part=="head") screen_head(true);
 if (part=="screen-shell") monitor_shell();
 if (part=="stand") color(stand_color) fixed_stand();
+if (part=="stand-print") color(stand_color) stand_print_pose();
 if (part=="stand-neck") color(stand_color) stand_neck_print_pose();
 if (part=="standalone") standalone_display(standalone_keyboard_offset);
 if (part=="stand-key") translate([0,0,key_head.z]) rotate([180,0,0]) stand_key();
@@ -668,6 +668,3 @@ if (part=="bezel-print") color(color_monitor) screen_bezel_print_pose();
 if (part=="keyboard-tongue") color(keyboard_insert_color) keyboard_tongue_print_pose();
 if (part=="chassis-track")
     color(keyboard_insert_color) keyboard_track_print_pose() chassis_track_insert();
-if (part=="stand-track")
-    color(keyboard_insert_color) keyboard_track_print_pose()
-        translate([stand_foot.x/2,stand_foot.y/2,0]) stand_track_insert();

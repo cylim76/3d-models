@@ -5,7 +5,7 @@ if ($preview_dimensions && part=="assembled") {
     echo(["preview-mm","显示器可视开窗",screen_window]);
     echo(["preview-line","top",str(base_size.x," 机箱主体宽"),
           [0,base_size.y],[base_size.x,base_size.y],"above",0]);
-    echo(["preview-note",str("显示器名义仰角 ",screen_tilt,"°；支柱与底座及三根燕尾嵌条分别粘接。")]);
+    echo(["preview-note",str("显示器名义仰角 ",screen_tilt,"°；支柱与底座分件粘接，底座燕尾槽为一体。")]);
 }
 
 if ($preview_dimensions && part=="body") {
@@ -15,6 +15,7 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
     echo(["preview-mm","燕尾槽嵌条止口深度",keyboard_track_insert_depth]);
+    echo(["preview-mm","槽顶斜面角度",45]);
     echo(["preview-capsule","front",mic_xz[0],mic_xz[1],mic_port_d,mic_port_d]);
     echo(["preview-line","front",str(mic_xz[1]," 麦孔中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
@@ -71,12 +72,21 @@ if ($preview_dimensions && part=="bezel") {
     echo(["preview-note",str("贴屏边厚 ",screen_lip_t," mm，前缘倒角 ",screen_chamfer," mm。")]);
 }
 
-if ($preview_dimensions && part=="stand") {
+if ($preview_dimensions && (part=="stand" || part=="stand-print")) {
     echo(["preview-mm","支架底座宽 × 深",[stand_foot.x,stand_foot.y]]);
     echo(["preview-mm","底座前沿高度",stand_front_height]);
     echo(["preview-mm","支柱插座位置距底面",stand_joint_floor]);
-    echo(["preview-mm","前缘嵌条止口深度",keyboard_track_insert_depth]);
-    echo(["preview-note","宽底座前缘粘接槽条，中央斜插座粘接独立支柱。"]);
+    echo(["preview-mm","一体燕尾槽深度",keyboard_track_depth]);
+    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
+    if (part=="stand-print") {
+        h=stand_foot.y;
+        echo(["preview-line","top",str(keyboard_track_height.x," 槽口"),
+              [0,keyboard_track_z-keyboard_track_height.x/2],
+              [0,keyboard_track_z+keyboard_track_height.x/2],"right",0]);
+        echo(["preview-line","front",str(keyboard_track_depth," 槽深"),
+              [0,h-keyboard_track_depth],[0,h],"right",0]);
+    }
+    echo(["preview-note","底座后沿贴板、槽口朝上，中央斜插座用于粘接独立支柱。"]);
 }
 
 if ($preview_dimensions && part=="stand-neck") {
@@ -120,14 +130,23 @@ if ($preview_dimensions && part=="keyboard-tongue") {
     echo(["preview-note","宽粘接面朝下，凸榫朝上；配合截面沿用 V0.8。"]);
 }
 
-if ($preview_dimensions && (part=="chassis-track" || part=="stand-track")) {
-    width=part=="chassis-track" ? base_size.x : stand_foot.x;
-    center=keyboard_track_z-keyboard_track_insert_z.x;
-    echo(["preview-mm","对应外壳宽度",width]);
+if ($preview_dimensions && part=="chassis-track") {
+    low=keyboard_track_insert_z.x;
+    front_top=keyboard_track_insert_z.y;
+    depth=keyboard_track_insert_depth;
+    mouth=keyboard_track_height.x/2;
+    root=keyboard_track_height.y/2;
+    center=keyboard_track_z;
+    echo(["preview-mm","对应外壳宽度",base_size.x]);
     echo(["preview-mm","燕尾槽深度",keyboard_track_depth]);
     echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
-    echo(["preview-line","top",str(keyboard_track_height.x," 槽口"),
-          [width/2,center-keyboard_track_height.x/2],
-          [width/2,center+keyboard_track_height.x/2],"right",0]);
-    echo(["preview-note","粘接面朝下，槽口朝上；两处槽的滑动截面相同。"]);
+    echo(["preview-mm","接合斜面角度",45]);
+    echo(["preview-profile","嵌条截面 · 装配姿态",
+          [[0,low],[depth,low],[depth,front_top-depth],[0,front_top],
+           [0,center+mouth],[keyboard_track_depth,center+root],
+           [keyboard_track_depth,center-root],[0,center-mouth]]]);
+    echo(["preview-line","profile",str(keyboard_track_height.x," 槽口"),
+          [0,center-mouth],[0,center+mouth],"left",0]);
+    echo(["preview-line","profile",str(depth," 粘接深度"),[0,low],[depth,low],"below",0]);
+    echo(["preview-note","外侧斜面 45°，槽口朝上打印。燕尾配合与一体支架底座相同。"]);
 }
