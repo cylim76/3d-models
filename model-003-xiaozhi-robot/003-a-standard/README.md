@@ -52,7 +52,7 @@ PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 9.5 mm�
 
 [打印任务](print/print-job.json)登记 11 种零件，共 12 件。支架定位键打印两枚。整套采用 P2S、0.4 mm 喷嘴、PLA、0.16 mm 层高和纹理 PEI 板。用 `python tools/print_job.py regenerate 003-A` 生成可编辑和已切片 3MF。
 
-Bambu Studio 02.09.02.65 已验证一盘逐层切片，预计 5 小时 33 分钟、约 138.22 g，含支撑。胶合后的强度、配合松紧仍待实物确认。[V0.11 打印文件与切片报告](https://github.com/cylim76/3d-models/releases/tag/003-A-v0.11)
+Bambu Studio 02.09.02.65 已验证一盘逐层切片，预计 5 小时 33 分钟、约 138.22 g，含支撑。胶合后的强度、配合松紧仍待实物确认。[整盘已切片 3MF](print/M003-A-V0.11.gcode.3mf) · [完整打印包与切片报告](https://github.com/cylim76/3d-models/releases/tag/003-A-v0.11)
 
 ## 背面接线
 
