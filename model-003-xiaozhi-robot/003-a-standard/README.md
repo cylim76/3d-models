@@ -50,17 +50,22 @@ PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 9.5 mm�
 
 ## 整套打印
 
-[整套可编辑工程](print/M003-A-V0.15-all-parts.project.3mf)包含 8 种零件、共 9 件，其中支架定位键两枚，已排到两盘。整套采用 P2S、0.4 mm 喷嘴、PLA、0.16 mm 层高和纹理 PEI 板。[查看实际两盘排布](preview/print-plates.png) · [查看 CAD 零件平铺图](preview/layout.png)
+全套包含 8 种零件、共 9 件，其中支架定位键两枚。两种材料都使用 P2S、0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。Generic PLA 首层喷嘴和热床分别为 220 ℃、55 ℃，Generic PETG 为 255 ℃、70 ℃。
 
-局部打印时，从 Bambu Studio 的对象列表把所选零件移到空盘，再切片当前盘。也可以从 `print/` 导入该零件的 STL。[打印任务](print/print-job.json)可用 `python tools/print_job.py regenerate 003-A` 重新生成工程和切片。
+| 内容 | PLA | PETG |
+| --- | --- | --- |
+| 全套 9 件，两盘自动支撑 | [切片](print/M003-A-V0.15-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.15-all-parts-PLA.project.3mf) | [切片](print/M003-A-V0.15-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.15-all-parts-PETG.project.3mf) |
+| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.15-stand-upright-PLA.gcode.3mf) | [切片](print/M003-A-V0.15-stand-upright-PETG.gcode.3mf) |
+| 机箱底壳，1 件，基准自动支撑 | [切片](print/M003-A-V0.15-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.15-body-PLA.project.3mf) | [切片](print/M003-A-V0.15-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.15-body-PETG.project.3mf) |
+| 其余 7 件，含键盘与两枚定位键 | [切片](print/M003-A-V0.15-remaining-PLA.gcode.3mf) | [切片](print/M003-A-V0.15-remaining-PETG.gcode.3mf) |
 
-支架底座使用[无支撑打印任务](print/stand-no-support.json)，设 5 mm 外侧裙边，单独打印一件，估算 31 分钟、4.41 g。[下载支架底座切片](print/M003-A-V0.15-stand-upright.gcode.3mf)
+Bambu Studio 估算全套两盘用时约 5 小时 45 分、136 g（PLA），或 6 小时 2 分、135 g（PETG）。分三盘时，PLA 约 6 小时 1 分，PETG 约 6 小时 28 分。
 
-机箱底壳单独打开，底面贴板。在 Bambu Studio 用「支撑绘制」选择燕尾槽内的上侧斜面，基准自动切片仅在靠麦克风一侧给槽内生成少量支撑，按需手动画选后检查支撑接触面的位置。[底壳 STL](print/M003-A-V0.15-body.stl) · [可编辑底壳工程](print/M003-A-V0.15-body-manual-support.project.3mf)
+手机可下载标为「切片」的 `.gcode.3mf`，通过手机转接 U 盘复制，再插入 P2S，从机身屏幕选 USB 文件和对应耗材。分成底座、底壳、其余零件三个单盘文件时，可以逐盘启动。Bambu Handy 的「重打」使用自己的打印历史，GitHub 文件需通过 U 盘或 Studio 导入。 [P2S 的 USB 文件入口](https://github.com/bambulab/BambuStudio/issues/8803)
 
-其余 7 件为一盘，启用自动支撑，估算 3 小时 46 分钟、81.79 g，包含一体键盘和两枚定位键。键盘燕尾榫下方使用可拆支撑。[下载其余零件切片](print/M003-A-V0.15-remaining.gcode.3mf)
+机箱底壳底面贴板。若要增加燕尾槽上侧斜面的支撑，打开对应材料的底壳工程，用 Bambu Studio 的「支撑绘制」补画后重新切片。键盘平放，燕尾榫下方有可拆支撑。底座无支撑版的桥接面、定位键槽和机箱拆支撑后的键盘滑入待实物核对。 [底壳 STL](print/M003-A-V0.15-body.stl)
 
-支架底座立放后，桥接面和定位键槽的松紧需实物核对。底壳拆除槽内支撑后检查键盘能否从侧面滑入。
+运行 `python tools/print_job.py regenerate 003-A` 生成两套全件工程和两套立放底座切片。可追加 `--select body` 单切机箱底壳。 [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json) · [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png)
 
 ## 背面接线
 

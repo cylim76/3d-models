@@ -35,7 +35,7 @@ python tools/print_job.py doctor --probe
 python tools/print_job.py regenerate 001-A
 ```
 
-默认使用 P2S、0.4 mm 喷嘴和 0.2 mm 标准层高。脚本从设计的 `print/print-job.json` 读取耗材和颜色，导出当前 CAD 的独立 STL，调用锁定版本的 [3DPrintToolkit](https://github.com/cylim76/3DPrintToolkit)。每次运行在设计的 `output/print-toolkit/` 中保存工程 `.project.3mf`、已切片 `.gcode.3mf` 和报告。缺少切片环境时保存待切片任务。
+默认使用 P2S、0.4 mm 喷嘴和 0.2 mm 标准层高。标准任务共用当前 CAD 的独立 STL，通过锁定版本的 [3DPrintToolkit](https://github.com/cylim76/3DPrintToolkit) 分别生成 Generic PLA 和 Generic PETG 的可编辑工程、切片与报告。输出位于设计的 `output/print-toolkit/`，缺少切片环境时保存待切片任务。需要单一预设时用 `--material`，品牌专用及混合材料任务按原配置运行。
 
 Windows 可使用 `./scripts/print-job.ps1 regenerate 001-A`。新模型用 `plan` 建立任务，`regenerate --all` 批量更新，`check` 查询当前一致性，`pending` 查看待完成任务。依赖一致时复用 STL 和切片。Linux/Codex Cloud 可用 `bash scripts/setup-codex-cloud.sh` 初始化。详见 [配置和接续打印](docs/print-toolkit.md) 和 [集成测试报告](docs/print-toolkit-integration-report.md)。
 

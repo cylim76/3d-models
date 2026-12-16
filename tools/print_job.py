@@ -22,6 +22,7 @@ from render import command as export_view
 
 TEMPLATE = ROOT / "templates/print-job.json"
 NON_PARTS = {"layout", "assembled", "assembly", "exploded"}
+STANDARD_MATERIALS = {"Generic PLA": "PLA", "Generic PETG": "PETG"}
 
 
 def part_views(info):
@@ -34,7 +35,7 @@ def starter(info):
     names = list(part_views(info))
     if not names:
         raise ValueError(f"{info['id']} 尚未登记独立可打印视图。请在 design.json 登记零件。")
-    job["project"] = f"M{info['id']}"
+    job["project"] = f"M{info['id']}-V{info['version']}"
     sample = job["objects"][0]
     job["objects"] = [dict(sample, file=f"models/{name}.stl", name=name) for name in names]
     return job
@@ -63,6 +64,9 @@ def resolve_job(info, folder, path, overrides):
                 filament["preset"] = overrides["material"]
                 filament.pop("overrides", None)
                 filament.pop("speed_cap_mm_s", None)
+        if suffix := STANDARD_MATERIALS.get(overrides["material"]):
+            if not job["project"].endswith(f"-{suffix}"):
+                job["project"] += f"-{suffix}"
     for assignment in overrides.get("color", []):
         slot, separator, value = assignment.partition("=")
         if not separator or not value or slot not in job.get("filaments", {}):
@@ -141,6 +145,17 @@ def overrides_for(args):
     )}
     settings["select"] = sorted(set(settings["select"]))
     return settings
+
+
+def job_variants(info, folder, plan, options):
+    if options["material"]:
+        return [options]
+    job = resolve_job(info, folder, plan, options)[0]
+    presets = {filament.get("preset") for filament in job.get("filaments", {}).values()}
+    if (len(presets) == 1 and presets <= STANDARD_MATERIALS.keys()
+            and all("filament" in item for item in job["objects"])):
+        return [dict(options, material=preset) for preset in STANDARD_MATERIALS]
+    return [options]
 
 
 def normalized_version(version):
@@ -260,9 +275,7 @@ def task_plan(folder, plan):
     return None if plan == (folder / "print/print-job.json").resolve() else plan
 
 
-def generate(args, runtime, folder, info, plan):
-    plan = task_plan(folder, plan)
-    options = overrides_for(args)
+def generate(args, runtime, folder, info, plan, options):
     plan_ref = relative(plan) if plan else None
     variant = task_id(plan_ref, options)
     with file_lock(STATE / "locks" / f"{info['id']}.lock"):
@@ -368,6 +381,8 @@ def refresh_job(args, runtime, folder, info, plan, plan_ref, options, variant):
 def plans(folder, info, args):
     if args.plan:
         return [args.plan]
+    if args.select:
+        return [None] if part_views(info) or (folder / "print/print-job.json").is_file() else []
     plans_found = sorted((folder / "print").glob("print-job-*.json"))
     if part_views(info) or (folder / "print/print-job.json").is_file():
         return [None, *plans_found]
@@ -391,22 +406,19 @@ def batch(args, build):
         for plan in available_plans:
             try:
                 plan = task_plan(folder, plan)
-                if build:
-                    result = generate(args, runtime, folder, info, plan)
-                else:
-                    selected = task_id(relative(plan) if plan else None, options)
-                    active = matching(list(history(folder)), selected)
-                    data = snapshot(info, folder, plan, options, runtime.identity)[-1]
-                    result = current_status(active, fingerprint(data))
-            except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
-                result = {"status": "failed", "reason": str(error)}
-            results.append({"design": info["id"], "plan": relative(plan) if plan and plan.is_relative_to(ROOT)
-                            else None, **result})
+                variants = job_variants(info, folder, plan, options)
+            except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+                results.append({"design": info["id"], "status": "failed", "reason": str(error)})
+                continue
+            for variant in variants:
+                result = run_variant(args, runtime, folder, info, plan, variant, build)
+                results.append({"design": info["id"], "plan": relative(plan) if plan else None,
+                                "material": variant["material"], **result})
     if args.summary:
         write_json(args.summary, {"engine": runtime.identity, "results": results})
     for item in results:
         if args.command != "pending" or item["status"] != "sliced_verified":
-            print(f"{item['design']} {item['status']} {item.get('action', '')} "
+            print(f"{item['design']} {item.get('material') or '原任务'} {item['status']} {item.get('action', '')} "
                   f"{item.get('run', '')} {item.get('reason', '')}".strip())
             if previous := item.get("previous_verified"):
                 print(f"  上次已验证（历史） {previous['run']} · {previous['design_version']}")
@@ -415,6 +427,18 @@ def batch(args, build):
     if args.command == "check":
         return int(any(item["status"] not in {"sliced_verified", "not_configured"} for item in results))
     return 0
+
+
+def run_variant(args, runtime, folder, info, plan, options, build):
+    try:
+        if build:
+            return generate(args, runtime, folder, info, plan, options)
+        selected = task_id(relative(plan) if plan else None, options)
+        active = matching(list(history(folder)), selected)
+        data = snapshot(info, folder, plan, options, runtime.identity)[-1]
+        return current_status(active, fingerprint(data))
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        return {"status": "failed", "reason": str(error)}
 
 
 def cli():

@@ -7,7 +7,7 @@
   "process": "standard",
   "bed_type": "textured_pei",
   "print_sequence": "by_layer",
-  "supply": "external",
+  "supply": "ams",
   "ams_slots": 4,
   "optimization": {
     "minimize_color_changes": true,

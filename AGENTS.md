@@ -46,7 +46,7 @@
 
 - `3d-models` 管理参数化源文件、结构、装配、公差、版本、独立 STL 和打印成果。外部 `3DPrintToolkit` 负责打印机、耗材、工艺、排版、多色和逐件策略、分盘、碰撞检查、Bambu Studio 切片与统计。两个仓库独立，复用 Toolkit CLI。
 - 用户要求新建或修改可打印模型时，完成尺寸和装配检查后，为每个独立零件登记 `print_views` 或 `print_3mf_parts`。使用 `python tools/print_job.py plan NNN-A` 建立 `print/print-job.json`，按用途和用户指定更新耗材、颜色与方向。默认执行 `python tools/print_job.py regenerate NNN-A`，从更新后的设计导出独立 STL 并切片。只讨论设计、明确要求暂不生成或仅调整文档时，跳过切片。
-- 默认 Bambu Lab P2S、0.4 mm 喷嘴、0.2 mm 层高、标准工艺、`auto` 策略。耗材和颜色以任务配置和用户要求为准。电子外壳可用 PETG。更换材料或颜色时从相同设计重新生成，使用 Toolkit 支持的预设，核对报告中的实际映射。
+- 默认 Bambu Lab P2S、0.4 mm 喷嘴、0.2 mm 层高、标准工艺、`auto` 策略。标准任务默认独立生成 Generic PLA 和 Generic PETG 两套，沿用登记的颜色、数量、方向及工艺。混合材料、品牌专用或显式指定 `--material` 的任务按其配置运行。更换材料后核对报告中的实际预设和参数。
 - 对使用 AMS 的多色独立零件，优先尝试逐件打印并安排同色连续，缩减换色和冲刷。保留碰撞检查，按引擎结果重排或分盘。只有任务显式允许时才回退逐层。从实际报告确认策略、分盘、告警、耗材和时间。
 - 源文件及依赖、STL、数量与方向、材料、颜色、机器、喷嘴、工艺、顺序和两种工具版本均纳入依赖检查。运行 `python tools/print_job.py check NNN-A` 检查计划，再运行 `regenerate NNN-A`。量产结果以当前任务状态为准。依赖一致且有已验证产物时跳过切片；纯工艺或配色变化复用已核对的 STL。更新设计版本、说明及 CHANGELOG，核对本次报告。
 - `regenerate --all` 扫描所有已登记打印任务，`regenerate --stale-only` 只重做已有失效任务，`regenerate NNN-A --force` 强制重切。`check` 省略编号时检查全库，`pending` 查询待完成任务。未登记独立零件或任务的概念设计保留 `not_configured`。

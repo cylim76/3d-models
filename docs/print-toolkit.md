@@ -30,7 +30,7 @@ Toolkit 会尝试自动查找 Bambu Studio 和官方配置。需要指定路径�
 
 1. 在 `design.json` 的 `views` 登记每个可打印零件，并通过 `print_views` 或 `print_3mf_parts` 指定。已登记的 OpenSCAD 视图使用现有构建逻辑导出。装配、布局和爆炸视图只用于查看。
 2. 用 `python tools/print_job.py plan NNN-A` 写入 `print/print-job.json`。暂未配置任务的设计也可使用 `generate` 自动创建本次运行的默认任务。每个对象引用形如 `models/base.stl` 的临时输入，对应登记的独立视图 ID。
-3. 修改任务中的材料槽位、颜色、摆放方向或其他项。默认模板采用 P2S、0.4 mm、0.2 mm 标准工艺和白色 Generic PLA，001-A 的任务使用黑白 Generic PETG。选择 PLA、PLA Lite、PLA Basic、PETG、PETG HF 等材料时使用实际支持的预设名，并在报告中核对映射与校准提示。详细字段见 [Toolkit 任务规范](https://github.com/cylim76/3DPrintToolkit/blob/main/docs/job-schema.md)。
+3. 修改任务中的材料槽位、颜色、摆放方向或其他项。默认模板采用 P2S、0.4 mm、0.2 mm 标准工艺和白色。若所有命名槽位使用同一种 Generic PLA 或 Generic PETG，默认分别生成两套，保留配色、方向、数量及工艺。其他预设或混合材料任务按原配置处理。`--material` 可显式只出一种预设。详细字段见 [Toolkit 任务规范](https://github.com/cylim76/3DPrintToolkit/blob/main/docs/job-schema.md)。
 4. 生成后核对两种 3MF 和报告，确认实际策略、颜色槽位、碰撞验证、用料、时间及警告。做实体打印前在 Bambu Studio 核对设备、喷嘴、任务和耗材。
 
 ```sh
@@ -42,7 +42,7 @@ python tools/print_job.py check 001-A
 python tools/print_job.py regenerate 001-A
 ```
 
-`--plan` 可指定仓库内的另一份原生 JSON 任务。把持久变体放在设计内的 `print/print-job-*.json`，批量操作会访问这些任务。需要以现有 STL 作为输入时，在任务中用相对路径引用当前设计内的 STL。默认 `models/<视图 ID>.stl` 从登记的 CAD 导出，并跟踪同零件在 `print/` 中的发布版本。
+`--plan` 可指定仓库内的另一份原生 JSON 任务。把持久变体放在设计内的 `print/print-job-*.json`，批量操作会访问这些任务。`--select` 默认只在主任务中选择零件，也可和 `--plan` 同用。默认 `models/<视图 ID>.stl` 从登记的 CAD 导出，并跟踪同零件在 `print/` 中的发布版本。要使用现有 STL，可在任务中用相对路径引用当前设计内的文件。
 
 替换指定耗材时，脚本清除旧耗材专属的覆盖参数，保持模型和工艺，同时使用命名槽位。多色 AMS 的 `auto` 优先尝试逐件，Toolkit 根据碰撞检查和引擎结果调整排列、顺序及分盘。需要允许回退逐层时，显式设置 `optimization.allow_layer_fallback`。用 `--compare` 请求生成并统计替代策略。
 
@@ -75,7 +75,7 @@ python tools/print_job.py regenerate 001-A
 | 检查当前一致性 | `python tools/print_job.py check` |
 | 查询未完成任务 | `python tools/print_job.py pending` |
 
-`--summary 状态.json` 可输出可读的批量状态。依赖变化、产物缺失或哈希不符显示 `stale`；本轮引擎失败显示 `failed`。历史成功档案在 `previous_verified` 中追溯，其 `status` 标明历史或失效。没有登记独立打印几何的设计显示 `not_configured`。
+`--summary 状态.json` 在 `results[].material` 标明耗材。标准任务的两种材料各有指纹、执行记录和产物，复用同一套已核对的 STL。依赖变化、产物缺失或哈希不符显示 `stale`；本轮引擎失败显示 `failed`。历史成功档案在 `previous_verified` 中追溯，其 `status` 标明历史或失效。没有登记独立打印几何的设计显示 `not_configured`。
 
 ```sh
 python tools/print_job.py reslice "<project.3mf路径>" -o "<新的重切目录>"

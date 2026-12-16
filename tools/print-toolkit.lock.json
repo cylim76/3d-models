@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/cylim76/3DPrintToolkit.git",
-  "commit": "466cbc28a99f28549b98ec098c93ad591b547669",
-  "version": "0.2.0",
+  "commit": "2d52c179c4b865856d70d139dff345914524d76c",
+  "version": "0.3.0",
   "bambu_version": "02.09.02.65",
   "job_schema": 1
 }
