@@ -1,12 +1,14 @@
 include <../openscad/enclosure.scad>
 
 if ($preview_dimensions && part=="assembled") {
-    echo(["preview-mm","名义合盖高度",rim_z+lid_t]);
+    echo(["preview-mm","名义合盖高度",lid_z]);
     echo(["preview-mm","扩展仓净宽",bay_w]);
+    echo(["preview-mm","滑轨单侧间隙",slide_gap]);
+    echo(["preview-line","top",str(round((cover_front_y-cover_back_y)*100)/100," 滑盖长"),
+          [cavity_max.x-slide_gap,cover_back_y],[cavity_max.x-slide_gap,cover_front_y],"right",0]);
     echo(["preview-line","top",str(bay_w," 侧仓净宽"),
           [bay_x,cavity_max.y],[bay_x+bay_w,cavity_max.y],"above",0]);
-    echo(["preview-note",str("整机 Z 外廓含 0.1 mm 预览分缝；名义合盖高度 ",rim_z+lid_t,
-          " mm。接口开口尺寸待实物复核。")]);
+    echo(["preview-note","上盖从背面接口窗同侧滑入，向主接口方向推至止挡。"]);
 }
 
 if ($preview_dimensions && part=="base") {
@@ -17,6 +19,14 @@ if ($preview_dimensions && part=="base") {
     echo(["preview-mm","板下固定柱高度",standoff_h]);
     echo(["preview-mm","扩展仓净宽",bay_w]);
     echo(["preview-mm","隔筋过线口宽",wire_gap[1]-wire_gap[0]]);
+    rear_x_min=pcb_size.x-rear_row_inset-rear_row_width-rear_window_clearance;
+    rear_x_max=pcb_size.x-rear_side_insert_inset+rear_window_clearance;
+    rear_z_min=pcb_top-rear_window_clearance;
+    rear_height=rear_connector_height+2*rear_window_clearance;
+    echo(["preview-mm","背面接口共用窗口",[rear_x_max-rear_x_min,rear_height]]);
+    echo(["preview-mm","右侧长圆孔",side_slot_size]);
+    echo(["preview-line","front",str(rear_x_max-rear_x_min," 背面窗口"),
+          [rear_x_min,rear_z_min],[rear_x_max,rear_z_min],"above",0]);
     echo(["preview-line","top",str(width_pitch," 柱距"),pcb_holes[2],pcb_holes[3],"above",0]);
     echo(["preview-line","top",str(length_pitch," 柱距"),pcb_holes[0],pcb_holes[2],"left",1]);
     echo(["preview-line","top",str(bay_w," 侧仓"),[bay_x,cavity_max.y],[bay_x+bay_w,cavity_max.y],"above",0]);
@@ -25,17 +35,22 @@ if ($preview_dimensions && part=="base") {
     right=(boss_d+pilot_d)/2;
     echo(["preview-profile","固定柱中心剖面",[[0,0],[boss_d,0],[boss_d,boss_top],[right,boss_top],
           [right,floor_t],[left,floor_t],[left,boss_top],[0,boss_top]]]);
-    echo(["preview-line","profile",str(pilot_d," 底孔"),[left,boss_top],[right,boss_top],"above",0]);
+    echo(["preview-line","profile",str(pilot_d," 底孔"),[left,boss_top],[right,boss_top],"below",0]);
     echo(["preview-line","profile",str(standoff_h," 柱高"),[boss_d,floor_t],[boss_d,boss_top],"right",0]);
-    echo(["preview-note","柱底孔用于 M3 塑料自攻试装，接口及螺丝配合待实测。"]);
+    echo(["preview-note",str("侧孔自背面 PCB 边起 ",side_slot_back_inset,
+          " mm，三处天线孔径 ",antenna_hole_d," mm。柱底孔用于 M3 塑料自攻试装。")]);
 }
 
 if ($preview_dimensions && part=="lid") {
     echo(["preview-mm","盖板厚度",lid_t]);
-    echo(["preview-mm","定位片伸出高度",lip_h]);
-    echo(["preview-mm","定位片厚度",lip_t]);
-    echo(["preview-line","front",str(lid_t," 盖板"),[outer_min.x,0],[outer_min.x,lid_t],"left",0]);
-    tab_x=cavity_max.x-lip_gap;
-    echo(["preview-line","front",str(lip_h),[tab_x,lid_t],[tab_x,lid_t+lip_h],"right",1]);
-    echo(["preview-note",str("上盖外表面朝下；定位片伸出盖板 ",lip_h," mm。")]);
+    echo(["preview-mm","滑榫单侧外伸",slide_depth]);
+    echo(["preview-mm","后缘指扣深度",slide_grip_depth]);
+    echo(["preview-mm","散热孔径 × 孔距",[vent_d,vent_pitch]]);
+    edge=5;
+    ramp=lid_t-slide_land-slide_depth;
+    echo(["preview-profile","滑榫端面局部",[[0,0],[edge,0],[edge,ramp],
+          [edge+slide_depth,lid_t-slide_land],[edge+slide_depth,lid_t],[0,lid_t]]]);
+    echo(["preview-line","profile",str(slide_depth," 榫宽"),[edge,ramp],
+          [edge+slide_depth,lid_t-slide_land],"above",0]);
+    echo(["preview-note","上盖外表面朝下平放打印；两侧 45° 斜面沿导轨滑入。"]);
 }

@@ -18,6 +18,7 @@ on:
       - 'tools/print-toolkit.lock.json'
       - 'templates/print-job.json'
       - 'scripts/setup-codex-cloud.sh'
+      - 'scripts/setup-cad-renderer.sh'
       - '.github/workflows/print-refresh.yml'
   workflow_dispatch:
     inputs:
@@ -122,6 +123,8 @@ jobs:
             options+=(--prepare-only)
           fi
           bash scripts/setup-codex-cloud.sh "${options[@]}"
+          bash scripts/setup-cad-renderer.sh "$RUNNER_TEMP/cad"
+          echo "$RUNNER_TEMP/cad/bin" >> "$GITHUB_PATH"
       - name: Check or refresh only requested jobs
         env:
           TOOLKIT_CHECKOUT: ${{ steps.toolkit.outcome == 'success' }}

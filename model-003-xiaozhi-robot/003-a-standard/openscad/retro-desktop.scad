@@ -1,7 +1,7 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.15, hardware-layout trial dimensions in mm. Front is -Y.
+// 003-A V0.16, hardware-layout trial dimensions in mm. Front is -Y.
 part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
@@ -62,6 +62,9 @@ s3_usb_span = 20.99; // Trial total span of both metal shells, confirm on the bo
 s3_usb_shell_w = 8.9; // Trial individual width.
 s3_usb_shell_h = 3.2;
 s3_usb_opening = [10.2,4.4];
+s3_usb_recess_wall = 1;
+s3_usb_plug_pocket = [13.2,7.4]; // 001-A plug clearance around each center.
+s3_usb_recess_rim_r = 0.5;
 speaker_size = [69,30,16];
 speaker_pin_pattern = [63.5,24]; // Hole centres, X and Y, with the speaker facing up.
 speaker_hole_d = 4;
@@ -98,8 +101,8 @@ rear_panel_size = [43,9];
 rear_wire_ports = [[39,10,4.5],[61,5,4.5]]; // X, width, height; bare wire bundles.
 // PH-style receptacle envelopes: confirm the actual housings before printing.
 rear_socket_z = 12.3;
-rear_sockets = [[34,15.2,6.2],[57,7.2,6.2]]; // X, opening width, height.
-socket_seat_depth = 10;
+rear_sockets = [[34,15.2,6.2,14,5],[57,7.2,6.2,6,5]]; // X, seat width/height, aperture width/height.
+socket_seat_depth = 6;
 socket_rail_t = 1.6;
 socket_tie_slot = [3,1.8];
 socket_top_lip_t = 1;
@@ -109,8 +112,9 @@ socket_side_lip_depth = 1;
 // Placeholder for a 5 V USB-C sink breakout. Size to the actual module before printing.
 usb_power_x = 83;
 usb_power_z = 10;
-usb_power_opening = [11,5.5];
+usb_power_opening = [10,4];
 usb_power_pcb = [15,14,1.6];
+usb_power_tray_depth = 10;
 usb_power_board_z = 6.5;
 usb_power_side_gap = 0.35;
 eps = 0.02;
@@ -160,7 +164,8 @@ module socket_seat(port) {
                     cube([socket_side_lip+eps,socket_side_lip_depth,port[2]+eps]);
         }
         // A cable tie runs across the seat below the socket and over its shell.
-        translate([start_x-eps,inner_y+3,bottom-socket_tie_slot.y-0.8])
+        translate([start_x-eps,inner_y+(socket_seat_depth-socket_tie_slot.x)/2,
+                   bottom-socket_tie_slot.y-0.8])
             cube([w+2*socket_rail_t+2*eps,socket_tie_slot.x,socket_tie_slot.y]);
     }
 }
@@ -170,14 +175,14 @@ module usb_power_tray() {
     inside_w = usb_power_pcb.x+2*usb_power_side_gap;
     tray_w = inside_w+2*rail_t;
     tray_left = usb_power_x-tray_w/2;
-    inner_y = base_size.y-wall-usb_power_pcb.y;
+    inner_y = base_size.y-wall-usb_power_tray_depth;
     difference() {
         union() {
             translate([tray_left,inner_y,wall-eps])
-                cube([tray_w,usb_power_pcb.y+eps,usb_power_board_z-wall+eps]);
+                cube([tray_w,usb_power_tray_depth+eps,usb_power_board_z-wall+eps]);
             for (x=[tray_left,usb_power_x+inside_w/2])
                 translate([x,inner_y,usb_power_board_z-eps])
-                    cube([rail_t,usb_power_pcb.y+eps,usb_power_pcb.z+0.7+eps]);
+                    cube([rail_t,usb_power_tray_depth+eps,usb_power_pcb.z+0.7+eps]);
         }
         translate([tray_left-eps,inner_y+3,usb_power_board_z-2.6])
             cube([tray_w+2*eps,3,1.8]);
@@ -189,6 +194,24 @@ function s3_usb_y(side) =
 
 module s3_usb_ports() {
     z = s3_origin.z+s3_pcb.z+s3_usb_shell_h/2;
+    // The plug clearance pockets overlap, so make one flat-bottomed recess.
+    recess_width = s3_usb_y(1)-s3_usb_y(-1)+s3_usb_plug_pocket.x;
+    recess_depth = wall-s3_usb_recess_wall;
+    rim = s3_usb_recess_rim_r;
+    translate([0,(s3_usb_y(-1)+s3_usb_y(1))/2,z])
+        rotate([90,0,90]) {
+            // Sample a quarter-circle from the exterior face to the straight pocket.
+            for (i=[0:5]) hull()
+                for (angle=[i*15,(i+1)*15]) {
+                    flare = rim*(1-sin(angle));
+                    inset = rim*(1-cos(angle));
+                    translate([-recess_width/2-flare,-s3_usb_plug_pocket.y/2-flare,inset-eps])
+                        rounded_prism(recess_width+2*flare,s3_usb_plug_pocket.y+2*flare,
+                                      2*eps,0.8+flare);
+                }
+            translate([-recess_width/2,-s3_usb_plug_pocket.y/2,rim-eps])
+                rounded_prism(recess_width,s3_usb_plug_pocket.y,recess_depth-rim+eps,0.8);
+        }
     for (side=[-1,1])
         translate([-eps,s3_usb_y(side)-s3_usb_opening.x/2,z-s3_usb_opening.y/2])
             rotate([90,0,90])
@@ -383,7 +406,7 @@ module chassis() {
         }
         for (port=rear_sockets)
             rear_opening(port[0],base_size.y-wall-eps,rear_socket_z,
-                         port[1],port[2],wall+2*eps,0.7);
+                         port[3],port[4],wall+2*eps,0.7);
         speaker_screw_pilots();
         s3_usb_ports();
         mic_front_openings();

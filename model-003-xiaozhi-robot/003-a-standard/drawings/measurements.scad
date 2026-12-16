@@ -14,6 +14,19 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-mm","麦克风内沉位直径",mic_relief_d]);
     echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
+    echo(["preview-mm","两组 PH2.0 托台深度",socket_seat_depth]);
+    echo(["preview-mm","PH2.0 6 针背板开孔",[rear_sockets[0][3],rear_sockets[0][4]]]);
+    echo(["preview-mm","PH2.0 2 针背板开孔",[rear_sockets[1][3],rear_sockets[1][4]]]);
+    echo(["preview-mm","USB-C 电源背板开孔",usb_power_opening]);
+    echo(["preview-mm","S3 USB-C 外侧沉口余厚",s3_usb_recess_wall]);
+    echo(["preview-mm","S3 USB-C 沉口外缘圆角",s3_usb_recess_rim_r]);
+    echo(["preview-mm","USB-C 电源托台深度",usb_power_tray_depth]);
+    rear_inner_y=base_size.y-wall;
+    echo(["preview-line","top",str(socket_seat_depth," PH2.0"),
+          [rear_sockets[0][0],rear_inner_y-socket_seat_depth],
+          [rear_sockets[0][0],rear_inner_y],"left",1]);
+    echo(["preview-line","top",str(usb_power_tray_depth," USB-C 托台"),
+          [usb_power_x,rear_inner_y-usb_power_tray_depth],[usb_power_x,rear_inner_y],"right",0]);
     mouth=keyboard_track_height.x/2;
     root=keyboard_track_height.y/2;
     center=keyboard_track_z;

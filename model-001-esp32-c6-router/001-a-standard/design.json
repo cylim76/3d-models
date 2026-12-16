@@ -3,16 +3,16 @@
   "model_id": "001",
   "name": "standard",
   "title": "ESP32-C6 路由器外壳 · 标准设计",
-  "version": "0.6",
+  "version": "0.7",
   "status": "development",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-14",
+  "updated_on": "2026-12-16",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "圆角通风外壳，带隐藏卡扣、渐薄式按键和椭圆形 PCB 后支撑。后支撑按实测 51.8 mm 设加高限位，待试装核对天线净空",
+  "description": "圆角通风外壳，带隐藏卡扣和渐薄式按键。去掉天线端两侧方形挡块，以椭圆形 PCB 后支撑的 51.8 mm 台阶定位。",
   "views": [
     {
       "id": "assembled",

@@ -1,4 +1,4 @@
-// 001-A V0.6. mm; X width, Y USB -> antenna, Z height.
+// 001-A V0.7. mm; X width, Y USB -> antenna, Z height.
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 use <../../../libraries/openscad/snap_fit.scad>
@@ -21,20 +21,16 @@ rear_support_x=[4.5,20.5];
 rear_support_anchor=50; rear_support_extension=3;
 rear_support_step=51.8; rear_support_step_h=1.6;
 lid_support_xy=[[4.5,29],[20.5,29],[4.5,50.4],[20.5,50.4]];
-// Trial rear stops contact only the last 1.6 mm on each side of the bare PCB.
-rear_stop_contact_w=1.6; rear_stop_depth=3.2;
-rear_pad_t=0.5; rear_stop_gap=0.1; // Extra clearance ahead of the unloaded pad.
 support_d=3; upper_gap=0.3; supports_enabled=true;
 // Lid post height reductions for A, B, C, D. B is omitted for the jumper.
 lid_post_trim=[0,undef,2.6,2.6];
 snap_ys=[18,40]; snap_t=1.3; snap_w=5; snap_h=5.4; snap_hook=0.6;
 slot_ys=[6,12,24,30,35,48,54]; slot_h=12; slot_w=3; slot_z=10.5;
 button_arm=12; button_width=5; button_gap=0.65; button_flex=1; button_stem_d=3; button_stem_extension=1;
-label_enabled=true; brand="LUCAS DESIGN"; model_version="M001-A V0.6";
+label_enabled=true; brand="LUCAS DESIGN"; model_version="M001-A V0.7";
 eps=0.02; $fn=36;
 x0=-side_gap-wall; y0=-front_gap-wall; ow=board_w+2*(side_gap+wall); ol=total_l+front_gap+rear_gap+2*wall;
 pcb_mid=floor_t+pin_clearance+below_pcb_center; pcb_bottom=pcb_mid-board_t/2; pcb_top=pcb_mid+board_t/2;
-rear_stop_y=board_l+rear_pad_t+rear_stop_gap;
 rim_z=pcb_mid+above_pcb_center+top_clearance;
 lip_w=ow-2*(wall+lid_gap); lip_l=ol-2*(wall+lid_gap);
 assert(abs(ow-2*wall-26)<0.001 && abs(ol-2*wall-60.1)<0.001 && abs(rim_z-floor_t-19)<0.001);
@@ -47,15 +43,6 @@ for(p=concat(base_support_xy,lid_support_xy)) assert(p[1]+support_d/2<board_l &&
 assert(rear_support_extension>0 && rear_support_step_h>0 && rear_support_step_h<board_t);
 assert(rear_support_step>rear_support_anchor-support_d/2 &&
        rear_support_step<rear_support_anchor+support_d/2+rear_support_extension);
-assert(rear_stop_contact_w>0 && 2*rear_stop_contact_w<board_w);
-assert(rear_pad_t>0 && rear_stop_gap>=0 && rear_stop_y+rear_stop_depth<total_l+rear_gap);
-
-module rear_board_stops() {
-    for (x=[-side_gap-eps,board_w-rear_stop_contact_w])
-        translate([x,rear_stop_y,floor_t-eps])
-            cube([side_gap+rear_stop_contact_w+eps,rear_stop_depth,
-                  pcb_top-floor_t-0.15+eps]);
-}
 
 module rear_pcb_support(x) {
     center_from_usb=rear_support_anchor+rear_support_extension/2;
@@ -82,7 +69,6 @@ module base() {
                 }
                 for(x=rear_support_x) rear_pcb_support(x);
             }
-            rear_board_stops();
             if(label_enabled) translate([board_w/2,39,floor_t]) model_label(brand,model_version,"BASE",2.5,0.4,2.2,0.04);
         }
         for(cx=usb_x)

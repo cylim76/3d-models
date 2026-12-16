@@ -1,6 +1,6 @@
 # 003-A · 小智机器人外壳
 
-**V0.15 · 机箱底壳一体燕尾槽**
+**V0.16 · 机箱背面接口开孔与托台调整**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
@@ -26,9 +26,9 @@ S3 PCB 按用户卡尺尺寸建模，长 57.2 mm、宽 28.1 mm、板厚 1.7 mm�
 
 天线端两个镜像包角沿板侧边和端边各伸 4 mm。低台与两根圆柱齐平，距内底 1.5 mm。外侧挡边厚 1.5 mm、高出低台 2 mm，外拐角试用 R0.7 mm，侧向和端部单边间隙均暂定 0.3 mm。18 mm 宽的天线按居中示意，两个端挡之间留 20.1 mm，实物天线偏置待核对。
 
-左壁两个开口各为 10.2 × 4.4 mm，按金属壳外缘总跨距 20.99 mm、单口壳宽 8.9 mm、壳高 3.2 mm 和对称排列试留。两个端口的各自中心、开孔高度及插头能否插到底需用实物核对。
+左壁两个开口各为 10.2 × 4.4 mm，按金属壳外缘总跨距 20.99 mm、单口壳宽 8.9 mm、壳高 3.2 mm 和对称排列试留。外侧采用 001-A 的局部沉口形式，从 2.4 mm 的侧壁外表面挖深 1.4 mm，沉口底部保留 1.0 mm。两孔中心距 12.09 mm，共用一个底部 25.29 × 7.4 mm 的沉口。外缘一圈做 R0.5 mm 圆角，外口最大 26.29 × 8.4 mm。两口的实物中心和插头插入深度待核对。
 
-PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 9.5 mm，包角最大伸到距托台前缘 7.7 mm 处。胶点与线束贴后壁布置。左后喇叭托块的下端给 USB-C 与拆板路径让位。先拔线并取下喇叭。CAD 包络核查采用抬板 2.25 mm、向机箱内平移 11 mm、再抬出，主板可越过端挡并避开左侧喇叭托座。喇叭在位时与 S3 的提起路径有重叠。实物装配时要检查胶堆、接头、走线和开口配合。[S3 装机预览](preview/detail-s3-fit.png) · [S3 安装尺寸](drawings/detail-s3-fit-dimensions.png)
+PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 13.5 mm，包角最大伸到距托台前缘 11.7 mm 处。胶点与线束贴后壁布置。左后喇叭托块的下端给 USB-C 与拆板路径让位。先拔线并取下喇叭。CAD 包络核查采用抬板 2.25 mm、向机箱内平移 11 mm、再抬出，主板可越过端挡并避开左侧喇叭托座。喇叭在位时与 S3 的提起路径有重叠。实物装配时要检查胶堆、接头、走线和开口配合。[S3 装机预览](preview/detail-s3-fit.png) · [S3 安装尺寸](drawings/detail-s3-fit-dimensions.png)
 
 ## 后插滑盖
 
@@ -52,28 +52,40 @@ PCB 后侧长边到两组 PH 插座托台前缘的名义平面间隙为 9.5 mm�
 
 全套包含 8 种零件、共 9 件，其中支架定位键两枚。两种材料都使用 P2S、0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。Generic PLA 首层喷嘴和热床分别为 220 ℃、55 ℃，Generic PETG 为 255 ℃、70 ℃。
 
+V0.16 的打印文件对应更新后的背板开孔、内支撑台及 S3 沉口。 [底壳 STL](print/M003-A-V0.16-body.stl) · [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json)
+
+### V0.16 打印文件
+
+P2S 0.4 mm 喷嘴、0.16 mm 层高、纹理 PEI 板。旧版切片可从 [V0.15 的 Git 归档](https://github.com/cylim76/3d-models/tree/8bb5ad97a059d67b956ee6bf08792b10e6f895ef/model-003-xiaozhi-robot/003-a-standard/print) 下载。
+
 | 内容 | PLA | PETG |
 | --- | --- | --- |
-| 全套 9 件，两盘自动支撑 | [切片](print/M003-A-V0.15-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.15-all-parts-PLA.project.3mf) | [切片](print/M003-A-V0.15-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.15-all-parts-PETG.project.3mf) |
-| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.15-stand-upright-PLA.gcode.3mf) | [切片](print/M003-A-V0.15-stand-upright-PETG.gcode.3mf) |
-| 机箱底壳，1 件，基准自动支撑 | [切片](print/M003-A-V0.15-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.15-body-PLA.project.3mf) | [切片](print/M003-A-V0.15-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.15-body-PETG.project.3mf) |
-| 其余 7 件，含键盘与两枚定位键 | [切片](print/M003-A-V0.15-remaining-PLA.gcode.3mf) | [切片](print/M003-A-V0.15-remaining-PETG.gcode.3mf) |
+| 全套 9 件，两盘自动支撑 | [切片](print/M003-A-V0.16-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.16-all-parts-PLA.project.3mf) | [切片](print/M003-A-V0.16-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.16-all-parts-PETG.project.3mf) |
+| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.16-stand-upright-PLA.gcode.3mf) | [切片](print/M003-A-V0.16-stand-upright-PETG.gcode.3mf) |
+| 机箱底壳，1 件，基准自动支撑 | [切片](print/M003-A-V0.16-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.16-body-PLA.project.3mf) | [切片](print/M003-A-V0.16-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.16-body-PETG.project.3mf) |
+| 其余 7 件，含键盘与两枚定位键 | [切片](print/M003-A-V0.16-remaining-PLA.gcode.3mf) | [切片](print/M003-A-V0.16-remaining-PETG.gcode.3mf) |
 
 Bambu Studio 估算全套两盘用时约 5 小时 45 分、136 g（PLA），或 6 小时 2 分、135 g（PETG）。分三盘时，PLA 约 6 小时 1 分，PETG 约 6 小时 28 分。
 
 手机可下载标为「切片」的 `.gcode.3mf`，通过手机转接 U 盘复制，再插入 P2S，从机身屏幕选 USB 文件和对应耗材。分成底座、底壳、其余零件三个单盘文件时，可以逐盘启动。Bambu Handy 的「重打」使用自己的打印历史，GitHub 文件需通过 U 盘或 Studio 导入。 [P2S 的 USB 文件入口](https://github.com/bambulab/BambuStudio/issues/8803)
 
-机箱底壳底面贴板。若要增加燕尾槽上侧斜面的支撑，打开对应材料的底壳工程，用 Bambu Studio 的「支撑绘制」补画后重新切片。键盘平放，燕尾榫下方有可拆支撑。底座无支撑版的桥接面、定位键槽和机箱拆支撑后的键盘滑入待实物核对。 [底壳 STL](print/M003-A-V0.15-body.stl)
-
-运行 `python tools/print_job.py regenerate 003-A` 生成两套全件工程和两套立放底座切片。可追加 `--select body` 单切机箱底壳。 [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json) · [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png)
+机箱底壳底面贴板。若要增加燕尾槽上侧斜面的支撑，打开对应材料的底壳工程，用 Bambu Studio 的「支撑绘制」补画后重新切片。键盘平放，燕尾榫下方有可拆支撑。底座无支撑版的桥接面、定位键槽和机箱拆支撑后的键盘滑入待实物核对。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png)
 
 ## 背面接线
 
-显示器背面下方做内凹台阶，台阶面与屏幕平行。6 芯信号线过线孔暂定 10 × 4.5 mm，2 芯电源线暂定 5 × 4.5 mm；预留的是裸线束空间，接头留在外面。机箱背板另开 15.2 × 6.2 mm 和 7.2 × 6.2 mm 的插座口，内侧有贴底 U 形托座及扎带穿孔。每个开口的内侧上沿加同宽压边，厚 1 mm、向内伸 1 mm。托座内端两侧各收口 1 mm 临时定位，装好后可在外壳与托座之间点热熔胶。孔宽、高和卡锁空间均须按实物接头调整。两组线从壳外连接，屏幕端的线束从台阶穿入并焊接到显示屏。独立 USB-C 给机箱供电，和通往屏幕的两组插座分开。
+显示器背面下方做内凹台阶，台阶面与屏幕平行。6 芯信号线过线孔暂定 10 × 4.5 mm，2 芯电源线暂定 5 × 4.5 mm；预留的是裸线束空间，接头留在外面。机箱背板的 6 针、2 针 PH2.0 开孔按原中心缩至 14 × 5 mm、6 × 5 mm，圆角 R0.7 mm。内侧接头座仍为 15.2 × 6.2 mm、7.2 × 6.2 mm，两处 U 形托台各从后内壁向内伸 6 mm。3 mm 宽的扎带孔居中，前后各留 1.5 mm。接头座上沿压边厚 1 mm、向内伸 1 mm，内端两侧各收口 1 mm，装好后可在外壳与托座之间点热熔胶。两组线从壳外连接，屏幕端的线束从台阶穿入并焊接到显示屏。独立 USB-C 给机箱供电，和通往屏幕的两组插座分开。
+
+正对机箱背面，各孔边缘以下表为准。横向从机箱左侧最外面量，竖向从机箱外底面量，单位为 mm。
+
+| 后板开孔 | 左缘至右缘 | 下缘至上缘 |
+| --- | ---: | ---: |
+| USB-C 电源 | 12–22 | 8–12 |
+| PH2.0 2 针 | 40–46 | 9.8–14.8 |
+| PH2.0 6 针 | 59–73 | 9.8–14.8 |
 
 ## USB-C 供电
 
-机箱后板的 USB-C 开口暂定 11 × 5.5 mm，内侧托架暂按 15 × 14 mm 电源转接板，带边轨和扎带孔。USB-C 面朝外，配合开口与固定点待实测。转接板从 VBUS 和 GND 向 S3 的 5V/VIN 与 GND 供电，先核对该开发板的 5V 输入定义。使用带独立 CC1/CC2 下拉的 5V 受电板。若开发板无电源隔离，外部 5V 和开发板自带 USB 供电不要同时接。
+机箱后板的 USB-C 开口为 10 × 4 mm，圆角 R1.25 mm，内侧托台从后内壁向内伸 10 mm，带边轨和扎带孔。电源转接板仍按 15 × 14 mm 预留，若从后内壁算起，板尾比托台多出 4 mm。USB-C 面朝外，开口与转接板固定点待实测。转接板从 VBUS 和 GND 向 S3 的 5V/VIN 与 GND 供电，先核对该开发板的 5V 输入定义。使用带独立 CC1/CC2 下拉的 5V 受电板。若开发板无电源隔离，外部 5V 和开发板自带 USB 供电不要同时接。
 
 ## 工程尺寸图
 

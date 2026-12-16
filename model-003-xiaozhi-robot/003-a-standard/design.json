@@ -3,16 +3,16 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.15",
+  "version": "0.16",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-15",
+  "updated_on": "2026-12-16",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "机箱前侧燕尾槽直接成形于底壳，键盘一体燕尾榫可在机箱和独立底座侧滑换装。",
+  "description": "机箱背板三个接口缩孔、托台各收短 4 mm，左侧双 USB-C 增加圆角沉口，余厚 1.0 mm。",
   "views": [
     {
       "id": "assembled",

@@ -15,7 +15,7 @@
   "description": "仅开口底盒示例，硬件尺寸待测",
   "views": [
     {
-      "id": "assembled",
+      "id": "base",
       "title": "底盒外观（单件）",
       "source": "openscad/enclosure.scad",
       "image": "preview/assembled.png",
@@ -26,5 +26,6 @@
       }
     }
   ],
-  "dimension_source": "drawings/measurements.scad"
+  "dimension_source": "drawings/measurements.scad",
+  "print_views": ["base"]
 }
