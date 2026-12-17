@@ -3,7 +3,7 @@
   "model_id": "004",
   "name": "standard",
   "title": "rk3566-gateball 标准设计",
-  "version": "0.5",
+  "version": "0.6",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-17",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "上盖从背面滑入双侧导轨。底板和上盖各有两列对齐的长圆形散热孔。主接口按实测调整，扩展仓设三个天线孔。",
+  "description": "主接口和天线孔调整，前壁、右壁和后壁设内侧沉位。扩展仓增加 ESP32 托柱，滑盖采用弹性鼓包与前壁托块。",
   "views": [
     {
       "id": "assembled",
