@@ -1,12 +1,12 @@
 # 004-A · rk3566-gateball 标准设计
 
-**V0.4 · 双侧导轨滑盖，接口试装版**
+**V0.5 · 底板和上盖采用通风长圆孔**
 
 依据 DC-A566B-V02 规格说明书第 9、10 页。裸 PCB 为 120 × 90 × 1.6 mm，四个 Ø3.8 mm 安装孔的中心距为 100 × 61 mm。底壳固定柱从板下留 5 mm，采用 Ø2.7 mm 的 M3 塑料试装底孔。板上 8 mm 元件包络以上另留 3.5 mm。
 
 主接口侧开双 USB、TF、板下 USIM、HDMI、音频、网口和 DC 电源孔。对侧给横向插拔的接口设共用圆角窗口。音频孔中心高度、卡槽与板面的距离、USB 双孔整体位置和插头进深待用实物复核。若加装散热片或风扇，按实测高度调整上方空间。
 
-底板和上盖各在居中的约 117.8 × 69.6 mm 区域内布孔，约占整块板面外廓的 50%。孔型沿用 001-A 的 Ø2 mm 圆孔，孔距 3.5 mm，内外孔口圆角 R0.3 mm。底板孔阵避开固定柱及隔筋。
+底板和上盖各有 24 条 40 × 2 mm 通风孔，两端为 R1 半圆。两块板在合盖位置的孔位对齐，孔长沿 PCB 的 X 方向，两列各 12 条。沿 Y 方向孔中心距 4 mm，孔间留 2 mm 加强筋，两列之间留 10 mm 实体带。底板孔避开扩展仓隔筋和四个固定柱，上盖孔避开滑榫和后缘指扣。
 
 ## 滑盖
 
@@ -58,8 +58,8 @@ PCB 元件朝上且接口正对观察者时，从双 USB 一侧的裸板边向�
 ## 工程尺寸图
 
 - [装配尺寸图](drawings/assembled-dimensions.png)标外廓、扩展仓净宽和滑盖长度。
-- [底壳尺寸图](drawings/base-dimensions.png)标固定柱孔距、扩展仓、固定柱剖面及背面接口窗口。
-- [上盖尺寸图](drawings/lid-dimensions.png)标盖板及滑榫局部端面。
+- [底壳尺寸图](drawings/base-dimensions.png)标固定柱孔距、扩展仓、固定柱剖面、背面接口窗口及底板通风孔。
+- [上盖尺寸图](drawings/lid-dimensions.png)标盖板、通风孔及滑榫局部端面。
 
 ## CAD 预览
 
@@ -69,15 +69,30 @@ PCB 元件朝上且接口正对观察者时，从双 USB 一侧的裸板边向�
 
 [滑盖半打开](preview/detail-slide.png) · [爆炸](preview/exploded.png) · [打印平铺](preview/layout.png) · [底壳](preview/base.png) · [上盖](preview/lid.png)
 
-底壳底面和上盖外表面朝打印平台。密集圆孔阵列使用 OpenSCAD Manifold 导出。先用试件验证固定柱底孔、盖子配合和接口插拔。
+底壳底面和上盖外表面朝打印平台。网格使用 OpenSCAD Manifold 导出。先用试件验证固定柱底孔、盖子配合和接口插拔。
 
 ## 打印文件
 
 P2S 0.4 mm 喷嘴、0.20 mm 层高、纹理 PEI 板。切片启用普通自动支撑，后部宽窗口及右侧长圆孔的成形待实物检查。
 
-| 耗材 | 已切片文件 | Bambu Studio 工程 |
-| --- | --- | --- |
-| Generic PLA | [PLA 切片](print/M004-A-V0.4-PLA.gcode.3mf) | [PLA 工程](print/M004-A-V0.4-PLA.project.3mf) |
-| Generic PETG | [PETG 切片](print/M004-A-V0.4-PETG.gcode.3mf) | [PETG 工程](print/M004-A-V0.4-PETG.project.3mf) |
+### 单独打印底壳的估时对比
 
-[底壳 STL](print/M004-A-V0.4-base.stl) · [上盖 STL](print/M004-A-V0.4-lid.stl) · [设计登记](design.json) · [变更记录](CHANGELOG.md)
+Linux 下用 Bambu Studio 02.09.02.65 切片。每次只放一件底壳，两版的打印方向、盘上位置和切片设置一致。
+
+| 耗材 | V0.4 圆孔 | V0.5 长圆孔 | 节省 |
+| --- | ---: | ---: | ---: |
+| Generic PLA | 4 小时 04 分 51 秒 | 1 小时 58 分 04 秒 | 2 小时 06 分 47 秒（51.8%） |
+| Generic PETG | 4 小时 10 分 11 秒 | 1 小时 58 分 20 秒 | 2 小时 11 分 51 秒（52.7%） |
+
+底板中层的 STL 截面检查到 24 条 40 × 2 mm 长圆孔。最近的固定柱净距约 4.0 mm，距扩展仓隔筋 19 mm。开孔面积约 1,899 mm²，V0.4 约为 1,879 mm²。实物打印与散热效果待验证。
+
+### V0.5 全套打印文件
+
+下表的切片在同一盘放置底壳与上盖。两版全套使用相同的切片设置，PLA 的预计打印时间较 V0.4 缩短 61.1%，PETG 缩短 62.1%。 [V0.4 圆孔版的 Git 归档](https://github.com/cylim76/3d-models/tree/1aa0a134962f2876d851a7093e9a6bc4bb180d2c/model-004-rk3566-gateball/004-a-standard/print)
+
+| 耗材 | V0.4 全套估时 | V0.5 全套估时 | V0.5 已切片文件 | V0.5 Bambu Studio 工程 |
+| --- | ---: | ---: | --- | --- |
+| Generic PLA | 7 小时 17 分 38 秒 | 2 小时 50 分 02 秒 | [PLA 切片](print/M004-A-V0.5-PLA.gcode.3mf) | [PLA 工程](print/M004-A-V0.5-PLA.project.3mf) |
+| Generic PETG | 7 小时 29 分 15 秒 | 2 小时 50 分 20 秒 | [PETG 切片](print/M004-A-V0.5-PETG.gcode.3mf) | [PETG 工程](print/M004-A-V0.5-PETG.project.3mf) |
+
+[V0.5 底壳 STL](print/M004-A-V0.5-base.stl) · [上盖 STL](print/M004-A-V0.5-lid.stl) · [设计登记](design.json) · [变更记录](CHANGELOG.md)

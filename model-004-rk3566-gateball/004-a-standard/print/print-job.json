@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M004-A-V0.4",
+  "project": "M004-A-V0.5",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.2,

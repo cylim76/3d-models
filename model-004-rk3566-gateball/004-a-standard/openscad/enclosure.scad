@@ -1,5 +1,4 @@
 use <../../../libraries/openscad/screw_mount.scad>
-use <../../../libraries/openscad/ventilation_grid.scad>
 
 part = "assembled"; // [assembled,slide,exploded,layout,base,lid]
 
@@ -27,9 +26,10 @@ slide_stop_inset = 0.8;
 slide_grip_d = 16;
 slide_grip_depth = 3;
 show_vents = true;
-vent_pitch = 3.5;
-vent_d = 2;
-vent_edge_r = 0.3;
+vent_size = [40, 2];
+vent_rows = 12;
+vent_pitch = 4;
+vent_web = 10; // Solid strip between the columns, centred on the RK3566 PCB.
 
 bay_w = 35;       // Width clear of the divider, before lid tabs.
 divider_t = 2;
@@ -49,7 +49,9 @@ bay_x = divider_x + divider_t;
 cavity_max = [bay_x + bay_w, pcb_size.y + 2.8];
 outer_min = cavity_min - [wall, wall];
 outer_max = cavity_max + [wall, wall];
-vent_region = (outer_max - outer_min) * sqrt(0.5);
+vent_columns = [for (side = [-1, 1])
+    (pcb_size.x + side*(vent_size.x + vent_web))/2];
+vent_first_y = (pcb_size.y - (vent_rows-1)*vent_pitch)/2;
 pcb_top = floor_t + standoff_h + pcb_size.z;
 rim_z = pcb_top + front_height + roof_clearance;
 lid_z = rim_z + lid_t;
@@ -130,29 +132,41 @@ module rear_connector_window() {
                       1, wall + 2*eps);
 }
 
+// The first end's centre is the local origin. The second lies along +X.
+module capsule_profile(size) {
+    hull()
+        for (x = [0, size.x - size.y])
+            translate([x,0]) circle(d = size.y);
+}
+
 module side_connector_slot() {
     end_r = side_slot_size.y/2;
     translate([outer_min.x - eps, side_slot_back_inset + end_r, pcb_top + end_r])
         rotate([90,0,90])
             linear_extrude(height = wall + 2*eps)
-                hull()
-                    for (x = [0, side_slot_size.x - side_slot_size.y])
-                        translate([x,0]) circle(d = side_slot_size.y);
+                capsule_profile(side_slot_size);
 }
 
-module panel_vents(thickness, is_floor = false) {
-    mouth_r = vent_d/2 + vent_edge_r;
-    count = [for (side = vent_region) floor((side - 2*mouth_r)/vent_pitch) + 1];
-    center = (outer_min + outer_max)/2;
-    keepout = mouth_r + wall/2;
+// Both panels use the same XY pattern. The cover is flipped only along Z.
+module panel_vents(thickness) {
+    end_offset = (vent_size.x-vent_size.y)/2;
+    radius = vent_size.y/2;
+    margin = wall/2;
+    assert(vent_size.x > vent_size.y && vent_rows >= 1);
+    assert(vent_pitch-vent_size.y >= margin && vent_web >= margin);
+    assert(vent_columns[0]-vent_size.x/2 >= cavity_min.x+margin);
+    assert(vent_columns[1]+vent_size.x/2 <= divider_x-margin);
+    assert(vent_first_y-radius >= max(cavity_min.y,cover_back_y+slide_grip_depth)+margin);
+    assert(vent_first_y+(vent_rows-1)*vent_pitch+radius <= cover_front_y-margin);
 
-    for (i = [0:count.x-1], j = [0:count.y-1]) {
-        p = center + ([i,j] - (count - [1,1])/2)*vent_pitch;
-        clear_divider = p.x < divider_x - keepout || p.x > bay_x + keepout;
-        nearby_bosses = [for (hole = pcb_holes) if (norm(p - hole) < boss_d/2 + keepout) hole];
-        if (!is_floor || (clear_divider && len(nearby_bosses) == 0))
-            translate([p.x,p.y,0])
-                rounded_through_hole(vent_d, vent_d, thickness, vent_edge_r);
+    for (x = vent_columns, row = [0:vent_rows-1]) {
+        y = vent_first_y+row*vent_pitch;
+        for (hole = pcb_holes)
+            assert(norm([max(0, abs(x-hole.x)-end_offset), y-hole.y])
+                   >= boss_d/2+radius+margin, "Floor vent too close to a mounting post");
+        translate([x-end_offset,y,-eps])
+            linear_extrude(height = thickness+2*eps)
+                capsule_profile(vent_size);
     }
 }
 
@@ -203,7 +217,7 @@ module base() {
         bay_antenna_holes();
         rear_connector_window();
         side_connector_slot();
-        if (show_vents) panel_vents(floor_t, is_floor = true);
+        if (show_vents) panel_vents(floor_t);
     }
 }
 

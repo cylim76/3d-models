@@ -45,7 +45,6 @@ if ($preview_dimensions && part=="lid") {
     echo(["preview-mm","盖板厚度",lid_t]);
     echo(["preview-mm","滑榫单侧外伸",slide_depth]);
     echo(["preview-mm","后缘指扣深度",slide_grip_depth]);
-    echo(["preview-mm","散热孔径 × 孔距",[vent_d,vent_pitch]]);
     edge=5;
     ramp=lid_t-slide_land-slide_depth;
     echo(["preview-profile","滑榫端面局部",[[0,0],[edge,0],[edge,ramp],
@@ -53,4 +52,12 @@ if ($preview_dimensions && part=="lid") {
     echo(["preview-line","profile",str(slide_depth," 榫宽"),[edge,ramp],
           [edge+slide_depth,lid_t-slide_land],"above",0]);
     echo(["preview-note","上盖外表面朝下平放打印；两侧 45° 斜面沿导轨滑入。"]);
+}
+
+if ($preview_dimensions && (part=="base" || part=="lid")) {
+    echo(["preview-mm",str("通风长圆孔（两列各 ",vent_rows," 条）"),vent_size]);
+    echo(["preview-mm","通风孔中心距",vent_pitch]);
+    echo(["preview-line","top",str(vent_size.x," 通风孔长"),
+          [vent_columns[0]-vent_size.x/2,vent_first_y],
+          [vent_columns[0]+vent_size.x/2,vent_first_y],"below",1]);
 }

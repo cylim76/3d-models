@@ -3,16 +3,16 @@
   "model_id": "004",
   "name": "standard",
   "title": "rk3566-gateball 标准设计",
-  "version": "0.4",
+  "version": "0.5",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-16",
+  "updated_on": "2026-12-17",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "上盖从背面滑入双侧导轨。主接口开孔按实测调整，背面设横插接口窗，右侧设长圆孔。底板和上盖设散热孔，扩展仓设三个天线孔。",
+  "description": "上盖从背面滑入双侧导轨。底板和上盖各有两列对齐的长圆形散热孔。主接口按实测调整，扩展仓设三个天线孔。",
   "views": [
     {
       "id": "assembled",
