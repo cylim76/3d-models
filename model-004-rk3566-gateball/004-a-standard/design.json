@@ -3,16 +3,16 @@
   "model_id": "004",
   "name": "standard",
   "title": "rk3566-gateball 标准设计",
-  "version": "0.6",
+  "version": "0.7",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-17",
+  "updated_on": "2026-12-18",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "主接口和天线孔调整，前壁、右壁和后壁设内侧沉位。扩展仓增加 ESP32 托柱，滑盖采用弹性鼓包与前壁托块。",
+  "description": "扩展仓的四根 ESP32 托柱新增 Ø2.4 mm、深 4.5 mm 的盲孔，配合 M2.6×5 自攻螺丝。",
   "views": [
     {
       "id": "assembled",

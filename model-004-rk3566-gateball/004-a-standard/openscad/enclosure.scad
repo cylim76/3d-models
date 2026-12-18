@@ -41,7 +41,7 @@ vent_rows = 12;
 vent_pitch = 4;
 vent_web = 10; // Solid strip between the columns, centred on the RK3566 PCB.
 brand = "LUCAS DESIGN";
-model_version = "M004-A V0.6";
+model_version = "M004-A V0.7";
 label_depth = 0.4;
 
 bay_w = 35;       // Width clear of the divider, before lid tabs.
@@ -53,6 +53,8 @@ esp32_support_inset = [4, 15]; // From the divider and rear inner wall to the fi
 esp32_support_pitch = [23.5, 50.5];
 esp32_support_d = 5;
 esp32_support_h = 9;
+esp32_pilot_d = 2.4; // For M2.6 plastic self-tapping screws.
+esp32_pilot_depth = 4.5;
 antenna_hole_d = 7.1;     // Trial clearance for an SMA bulkhead.
 antenna_from_blank_end = 10;
 antenna_from_io_end = 14;
@@ -122,6 +124,8 @@ assert(esp32_min.x >= bay_x && esp32_min.x+esp32_size.x <= cavity_max.x);
 assert(esp32_min.y >= cavity_min.y+corner_r && esp32_min.y+esp32_size.y <= cavity_max.y-0.7);
 assert(rim_z - floor_t >= esp32_size.z + 1.5);
 assert(floor_t+esp32_support_h < rim_z);
+assert(esp32_pilot_d > 0 && esp32_pilot_d < esp32_support_d);
+assert(esp32_pilot_depth > 0 && esp32_pilot_depth < esp32_support_h);
 assert(cavity_min.y < wire_gap[0] && wire_gap[0] < wire_gap[1] &&
        wire_gap[1] < cavity_max.y);
 assert(part == "assembled" || part == "slide" || part == "exploded" || part == "layout" ||
@@ -146,7 +150,11 @@ module bay_divider() {
 module esp32_supports() {
     for (dx = [0,esp32_support_pitch.x], dy = [0,esp32_support_pitch.y])
         translate([esp32_support_origin.x+dx,esp32_support_origin.y+dy,floor_t-eps])
-            cylinder(d = esp32_support_d, h = esp32_support_h+eps);
+            difference() {
+                cylinder(d = esp32_support_d, h = esp32_support_h+eps);
+                translate([0,0,esp32_support_h+eps-esp32_pilot_depth])
+                    cylinder(d = esp32_pilot_d, h = esp32_pilot_depth+eps);
+            }
 }
 
 module enclosure_mark(piece, z) {

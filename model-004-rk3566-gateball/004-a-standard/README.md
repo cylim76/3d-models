@@ -1,6 +1,6 @@
 # 004-A · rk3566-gateball 标准设计
 
-**V0.6 · 接口沉位、ESP32 托柱及弹性滑盖**
+**V0.7 · ESP32 托柱自攻盲孔**
 
 依据 DC-A566B-V02 规格说明书第 9、10 页。裸 PCB 为 120 × 90 × 1.6 mm，四个 Ø3.8 mm 安装孔的中心距为 100 × 61 mm。四个底壳固定柱外径 Ø7 mm，柱顶高出底板内表面 5 mm，采用 Ø2.7 mm 的 M3 塑料试装底孔。板上 8 mm 元件包络以上另留 3.5 mm。
 
@@ -22,11 +22,11 @@ V0.6 将底壳两侧的 45° 滑槽斜面分别向中心移 0.24 mm，竖直导�
 
 按规格图俯视，沿 PCB 的 +X 边加宽。隔筋与 PCB 边之间留 4 mm 间隙。侧仓净宽 35 mm、底到盖内面 18.1 mm。隔筋留有 22 mm 宽的落地走线口。
 
-ESP32 使用四根 Ø5 mm 平顶实心托柱，柱顶高出底板内表面 9 mm。从隔断朝仓内的一面到近排柱中心为 4 mm，从底板处的后壁内侧基准面到第一排柱中心为 15 mm。中心距为横向 23.5 mm、沿仓深 50.5 mm。按 25 × 59 mm 板面外廓在柱阵居中计算，靠主接口侧约留 21 mm 长的空区供 RXB6 试摆。柱顶对应的实物板底元件、模块的固定方式和线束净空待试装确认。
+ESP32 使用四根 Ø5 mm 平顶托柱，柱顶高出底板内表面 9 mm。各柱从顶面向下开 Ø2.4 mm、深 4.5 mm 的同轴盲孔，供 M2.6×5 塑料自攻螺丝试装。隔断仓侧到近排柱中心为 4 mm，底板处的后壁内侧基准面到第一排柱中心为 15 mm。中心距为横向 23.5 mm、沿仓深 50.5 mm。按 25 × 59 mm 板面外廓在柱阵居中计算，靠主接口侧约留 21 mm 长的空区供 RXB6 试摆。ESP32 板上孔位、螺丝松紧、板底元件和线束净空待实物试装。
 
 模块仓设三个 Ø7.1 mm 天线试装孔。正对主接口时，左侧靠电源的孔中心距主接口端外边 14 mm，另一孔中心距后端外边 10 mm。后壁孔沿模块仓净宽居中。三个孔中心距外壳底面均为 11.45 mm。接头与固定螺母净空待试装复核。
 
-模块仓靠主接口端的底板和滑盖外侧使用仓库已有的 LUCAS DESIGN 字标，加上 M004-A V0.6 和 RK3566 BASE 或 RK3566 LID。底板凸字高 0.4 mm，滑盖凹刻深 0.4 mm。两个位置均从主接口一侧阅读。
+模块仓靠主接口端的底板和滑盖外侧使用仓库已有的 LUCAS DESIGN 字标，加上 M004-A V0.7 和 RK3566 BASE 或 RK3566 LID。底板凸字高 0.4 mm，滑盖凹刻深 0.4 mm。两个位置均从主接口一侧阅读。
 
 ## 接口开孔实测
 
@@ -64,7 +64,7 @@ PCB 元件朝上且接口正对观察者时，从双 USB 一侧的裸板边向�
 ## 工程尺寸图
 
 - [装配尺寸图](drawings/assembled-dimensions.png)标外廓、扩展仓净宽和滑盖长度。
-- [底壳尺寸图](drawings/base-dimensions.png)标主板固定柱和 ESP32 托柱间距、背面接口窗口及底板通风孔。
+- [底壳尺寸图](drawings/base-dimensions.png)标主板固定柱和 ESP32 托柱间距、ESP32 自攻盲孔、背面接口窗口及底板通风孔。
 - [上盖尺寸图](drawings/lid-dimensions.png)标盖板、通风孔、鼓包中心距及滑榫局部端面。
 
 ## CAD 预览
@@ -92,13 +92,13 @@ Linux 下用 Bambu Studio 02.09.02.65 切片。每次只放一件底壳，两版
 
 底板中层的 STL 截面检查到 24 条 40 × 2 mm 长圆孔。最近的固定柱净距约 4.0 mm，距扩展仓隔筋 19 mm。开孔面积约 1,899 mm²，V0.4 约为 1,879 mm²。实物打印与散热效果待验证。
 
-### V0.6 全套打印文件
+### V0.7 全套打印文件
 
-底壳与上盖同盘打印。 [V0.5 打印文件归档](https://github.com/cylim76/3d-models/tree/95807b24dd2454ca9c98944f320309daf699cce3/model-004-rk3566-gateball/004-a-standard/print)
+底壳与上盖同盘打印。使用 P2S、0.4 mm 喷嘴和 0.20 mm 层高。 [V0.6 打印文件归档](https://github.com/cylim76/3d-models/tree/945e3e00a967fcf5b2534151c1a12b53b4fe6ea2/model-004-rk3566-gateball/004-a-standard/print) · [V0.5 打印文件归档](https://github.com/cylim76/3d-models/tree/95807b24dd2454ca9c98944f320309daf699cce3/model-004-rk3566-gateball/004-a-standard/print)
 
-| 耗材 | V0.6 已切片文件 | Bambu Studio 工程 | 预计打印时间 |
+| 耗材 | 已切片文件 | Bambu Studio 工程 | 预计打印时间 |
 | --- | --- | --- | ---: |
-| Generic PLA | [PLA 切片](print/M004-A-V0.6-PLA.gcode.3mf) | [PLA 工程](print/M004-A-V0.6-PLA.project.3mf) | 2 小时 49 分 21 秒 |
-| Generic PETG | [PETG 切片](print/M004-A-V0.6-PETG.gcode.3mf) | [PETG 工程](print/M004-A-V0.6-PETG.project.3mf) | 2 小时 49 分 57 秒 |
+| Generic PLA | [PLA 切片](print/M004-A-V0.7-PLA.gcode.3mf) | [PLA 工程](print/M004-A-V0.7-PLA.project.3mf) | 2 小时 48 分 28 秒 |
+| Generic PETG | [PETG 切片](print/M004-A-V0.7-PETG.gcode.3mf) | [PETG 工程](print/M004-A-V0.7-PETG.project.3mf) | 2 小时 49 分 06 秒 |
 
-[底壳 STL](print/M004-A-V0.6-base.stl) · [上盖 STL](print/M004-A-V0.6-lid.stl) · [设计登记](design.json) · [变更记录](CHANGELOG.md)
+[底壳 STL](print/M004-A-V0.7-base.stl) · [上盖 STL](print/M004-A-V0.7-lid.stl) · [设计登记](design.json) · [变更记录](CHANGELOG.md)

@@ -23,6 +23,7 @@ if ($preview_dimensions && part=="base") {
     echo(["preview-mm","ESP32 托柱中心距",esp32_support_pitch]);
     echo(["preview-mm","ESP32 托柱内壁偏距",esp32_support_inset]);
     echo(["preview-mm","ESP32 托柱高度",esp32_support_h]);
+    echo(["preview-mm","ESP32 自攻盲孔直径 × 深度",[esp32_pilot_d,esp32_pilot_depth]]);
     echo(["preview-mm","三个天线孔直径",antenna_hole_d]);
     echo(["preview-mm","前壁托块宽 × 深 × 高",front_support_size]);
     rear_x_min=pcb_size.x-rear_row_inset-rear_row_width-rear_window_clearance;
@@ -37,12 +38,13 @@ if ($preview_dimensions && part=="base") {
     boss_top=floor_t+standoff_h;
     left=(boss_d-pilot_d)/2;
     right=(boss_d+pilot_d)/2;
-    echo(["preview-profile","固定柱中心剖面",[[0,0],[boss_d,0],[boss_d,boss_top],[right,boss_top],
+    echo(["preview-profile","RK3566 固定柱中心剖面",[[0,0],[boss_d,0],[boss_d,boss_top],[right,boss_top],
           [right,floor_t],[left,floor_t],[left,boss_top],[0,boss_top]]]);
     echo(["preview-line","profile",str(pilot_d," 底孔"),[left,boss_top],[right,boss_top],"below",0]);
     echo(["preview-line","profile",str(standoff_h," 柱高"),[boss_d,floor_t],[boss_d,boss_top],"right",0]);
     echo(["preview-note",str("ESP32 柱距 ",esp32_support_pitch.x," × ",esp32_support_pitch.y,
-          " mm，背面窗口 ",rear_width," × ",rear_height," mm，沉位余厚 ",io_skin_t," mm。")]);
+          "，4×Ø",esp32_pilot_d," 深 ",esp32_pilot_depth,
+          "，背面窗口 ",rear_width," × ",rear_height,"，沉位余厚 ",io_skin_t,"。")]);
 }
 
 if ($preview_dimensions && part=="lid") {
