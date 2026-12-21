@@ -3,16 +3,16 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.16",
+  "version": "0.17",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-16",
+  "updated_on": "2026-12-21",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "机箱背板三个接口缩孔、托台各收短 4 mm，左侧双 USB-C 增加圆角沉口，余厚 1.0 mm。",
+  "description": "背面增加 4 针 PH2.0，三个 PH2.0 插座共用托台，USB-C 托台与其内端齐平。",
   "views": [
     {
       "id": "assembled",

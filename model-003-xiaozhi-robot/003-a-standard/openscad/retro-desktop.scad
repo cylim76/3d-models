@@ -1,7 +1,7 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.16, hardware-layout trial dimensions in mm. Front is -Y.
+// 003-A V0.17, hardware-layout trial dimensions in mm. Front is -Y.
 part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
@@ -101,7 +101,11 @@ rear_panel_size = [43,9];
 rear_wire_ports = [[39,10,4.5],[61,5,4.5]]; // X, width, height; bare wire bundles.
 // PH-style receptacle envelopes: confirm the actual housings before printing.
 rear_socket_z = 12.3;
-rear_sockets = [[34,15.2,6.2,14,5],[57,7.2,6.2,6,5]]; // X, seat width/height, aperture width/height.
+rear_sockets = [ // X, seat width/height, aperture width/height. From +X: 2, 4, 6 pins.
+    [34,15.2,6.2,14,5],
+    [47.5,11.2,6.2,10,5],
+    [57,7.2,6.2,6,5]
+];
 socket_seat_depth = 6;
 socket_rail_t = 1.6;
 socket_tie_slot = [3,1.8];
@@ -114,7 +118,7 @@ usb_power_x = 83;
 usb_power_z = 10;
 usb_power_opening = [10,4];
 usb_power_pcb = [15,14,1.6];
-usb_power_tray_depth = 10;
+usb_power_tray_depth = socket_seat_depth;
 usb_power_board_z = 6.5;
 usb_power_side_gap = 0.35;
 eps = 0.02;
@@ -140,7 +144,7 @@ module rear_opening(x,y,z,w,h,d,r) {
     translate([x-w/2,y,z+h/2]) rotate([-90,0,0]) rounded_prism(w,h,d,r);
 }
 
-module socket_seat(port) {
+module socket_seat(port, left_rail, right_rail) {
     x = port[0];
     w = port[1];
     bottom = rear_socket_z-port[2]/2;
@@ -150,9 +154,10 @@ module socket_seat(port) {
         union() {
             translate([start_x,inner_y,wall-eps])
                 cube([w+2*socket_rail_t,socket_seat_depth+eps,bottom-wall+eps]);
-            // Leave a slight relief at the wall cut so the guide and the
-            // aperture do not share a collinear STL seam.
-            for (rail_x=[start_x,x+w/2+eps])
+            // Only the two ends of the row have full-depth rails. A rail
+            // between adjacent sockets would intrude into their housings.
+            rails = concat(left_rail ? [start_x] : [], right_rail ? [x+w/2+eps] : []);
+            for (rail_x=rails)
                 translate([rail_x,inner_y,bottom-eps])
                     cube([socket_rail_t-eps,socket_seat_depth+eps,port[2]+2*eps]);
             // Rear-wall top stop with a flat underside aligned to the opening.
@@ -184,8 +189,9 @@ module usb_power_tray() {
                 translate([x,inner_y,usb_power_board_z-eps])
                     cube([rail_t,usb_power_tray_depth+eps,usb_power_pcb.z+0.7+eps]);
         }
-        translate([tray_left-eps,inner_y+3,usb_power_board_z-2.6])
-            cube([tray_w+2*eps,3,1.8]);
+        translate([tray_left-eps,inner_y+(usb_power_tray_depth-socket_tie_slot.x)/2,
+                   usb_power_board_z-socket_tie_slot.y-0.8])
+            cube([tray_w+2*eps,socket_tie_slot.x,socket_tie_slot.y]);
     }
 }
 
@@ -394,7 +400,8 @@ module chassis() {
     difference() {
         union() {
             rounded_shell(base_size.x,base_size.y,base_size.z,wall,wall,5,1);
-            for (port=rear_sockets) socket_seat(port);
+            for (i=[0:len(rear_sockets)-1])
+                socket_seat(rear_sockets[i],i==0,i==len(rear_sockets)-1);
             usb_power_tray();
             speaker_supports();
             s3_mounts();

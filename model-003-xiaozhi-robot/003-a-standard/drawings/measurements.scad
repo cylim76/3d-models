@@ -14,9 +14,10 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-mm","麦克风内沉位直径",mic_relief_d]);
     echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
-    echo(["preview-mm","两组 PH2.0 托台深度",socket_seat_depth]);
+    echo(["preview-mm","PH2.0 共用托台深度",socket_seat_depth]);
     echo(["preview-mm","PH2.0 6 针背板开孔",[rear_sockets[0][3],rear_sockets[0][4]]]);
-    echo(["preview-mm","PH2.0 2 针背板开孔",[rear_sockets[1][3],rear_sockets[1][4]]]);
+    echo(["preview-mm","PH2.0 4 针背板开孔",[rear_sockets[1][3],rear_sockets[1][4]]]);
+    echo(["preview-mm","PH2.0 2 针背板开孔",[rear_sockets[2][3],rear_sockets[2][4]]]);
     echo(["preview-mm","USB-C 电源背板开孔",usb_power_opening]);
     echo(["preview-mm","S3 USB-C 外侧沉口余厚",s3_usb_recess_wall]);
     echo(["preview-mm","S3 USB-C 沉口外缘圆角",s3_usb_recess_rim_r]);
@@ -45,7 +46,8 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-capsule","front",mic_xz[0],mic_xz[1],mic_port_d,mic_port_d]);
     echo(["preview-line","front",str(mic_xz[1]," 麦孔中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
-    echo(["preview-note","底壳平放，支撑绘制在燕尾槽内的上侧斜面。"]);
+    echo(["preview-note",str("背板 PH2.0 4 针开孔 ",rear_sockets[1][3]," × ",rear_sockets[1][4],
+          " mm；底壳平放，支撑绘制在燕尾槽内的上侧斜面。")]);
 }
 
 if ($preview_dimensions && part=="s3-fit") {
