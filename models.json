@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "next_model_id": "005",
+  "next_model_id": "006",
   "models": [
     {
       "id": "001",
@@ -28,6 +28,13 @@
       "name": "rk3566-gateball",
       "title": "rk3566-gateball",
       "directory": "model-004-rk3566-gateball",
+      "status": "prototype"
+    },
+    {
+      "id": "005",
+      "name": "blender-gear",
+      "title": "料理机齿轮",
+      "directory": "model-005-blender-gear",
       "status": "prototype"
     }
   ],

@@ -1,0 +1,14 @@
+{
+  "id": "005",
+  "name": "blender-gear",
+  "title": "料理机齿轮",
+  "next_design_id": "005-B",
+  "designs": [
+    {
+      "id": "005-A",
+      "directory": "005-a-helical",
+      "title": "料理机斜齿轮"
+    }
+  ],
+  "retired_design_ids": []
+}
