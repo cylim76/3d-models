@@ -1,10 +1,10 @@
 # 003-A · 小智机器人外壳
 
-**V0.18 · 右侧竖装功放固定**
+**V0.19 · 球面圆章与可拆麦克风孔罩**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
-机箱主体合盖尺寸为 100 × 72 × 30 mm，含 2.4 mm 厚顶盖。前壁 LG 圆章与麦克风凸缘均凸出 0.4 mm，机箱最大深度为 72.4 mm。LG 圆章直径约 16 mm，L、G 的阴刻线宽为 1.2 mm，圆点直径为 1.65 mm。三处均阴刻 0.4 mm 深，刻底与前壁齐平。屏壳主体为 90 × 14 × 60 mm（宽 × 深 × 高）。横放屏幕模组宽 78 mm、高 49 mm、厚 5 mm，可视区宽 49 mm、高 37 mm。原顶部排针位于右侧，插线、亮屏区与前后壳贴合仍待实测。
+机箱主体合盖尺寸为 100 × 72 × 30 mm，含 2.4 mm 厚顶盖。前面的两块圆件采用浅球面，LG 圆章和麦克风孔罩的球面中心基准分别高出前壁 0.65 mm 和 0.40 mm。屏壳主体为 90 × 14 × 60 mm（宽 × 深 × 高）。横放屏幕模组宽 78 mm、高 49 mm、厚 5 mm，可视区宽 49 mm、高 37 mm。原顶部排针位于右侧，插线、亮屏区与前后壳贴合仍待实测。
 
 ## 固定仰角支架
 
@@ -42,9 +42,13 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 盖子从后向前插入。底壳两侧内壁有凹槽，盖底两侧有对应的凸轨，槽的配合面暂留 0.25 mm 打印间隙。轨头有导入面，到前端限位时外沿齐平，后部随盖封住两处导轨入口。导轨挡住向上的拉力，盖子从后方沿轨抽出。机箱保留出声孔、拾音孔和各接口开孔。
 
-## 前置麦克风
+## 可拆 LG 圆章与麦克风孔罩
 
-正视机箱，拾音孔中心距外壳右边 13.5 mm、距外底面 15.3 mm。麦克风和 LG 圆章沿用 V0.13 的安装高度。中心为 Ø2 mm 通孔，外围分三圈排布 34 个通孔。内圈 6 个 Ø1.2 mm，中圈和外圈分别为 12 个和 16 个 Ø1.5 mm，孔间最窄余料约 0.62 mm。前壁内侧 Ø6 mm 的圆形沉位只覆盖中心孔与内圈，局部保留 0.6 mm 壁厚。外侧加一圈外径 Ø17 mm、高出前壁 0.4 mm 的圆角凸缘。Ø14 mm 麦克风板从上方插入两侧导向座，由底托定位。板厚暂按 1.6 mm，夹槽宽 1.9 mm。P2S 0.4 mm 喷嘴、PETG、0.16 mm 层高及 Arachne 试切保留了各孔中心的通路和内圈六处连筋的挤出线。小孔成型及拾音效果待实物检查。
+打印时两个圆件都球面朝上，LG 圆章平底贴板，麦克风孔罩以背面的平整外圈贴板。从机箱正面压入圆形沉槽，LG 圆章沉槽深 0.8 mm，孔罩沉槽深 0.38 mm。每个圆件由三个带导入斜面的微凸筋摩擦固定。圆周的标称单边间隙为 0.12 mm，微凸筋伸出 0.15 mm，可从圆槽左边的小缺口用塑料拨片取下。松紧需试打验证。 [装配预览](preview/detail-mic-front.png) · [爆炸图](preview/exploded.png)
+
+左边为 Ø16.2 mm LG 圆章，L、G 的刻线宽从 1.2 mm 收细到 1.05 mm，圆点仍为 Ø1.65 mm。刻底跟随球面，沿打印轴方向的阴刻深度为 0.4 mm。 [LG 圆章尺寸图](drawings/detail-lg-badge-dimensions.png)
+
+右边为 Ø17 mm 麦克风孔罩。中心距外壳右边 13.5 mm、距外底面 15.3 mm，中心孔 Ø2 mm，三圈孔沿用原来的 6 个 Ø1.2 mm 和 28 个 Ø1.5 mm，共 35 个垂直通孔。整个透孔面沿打印轴等厚 0.68 mm，背面跟随正面 0.10 mm 弓高的浅球面，原有 Ø6 mm 局部沉位取消。底壳在孔罩后开一个对边 14.3 mm 的通口。Ø14 mm 麦克风板继续由原导向座固定，板厚暂按 1.6 mm，夹槽宽 1.9 mm。 [麦克风孔罩尺寸图](drawings/detail-mic-grille-dimensions.png)
 
 ## 横屏前框与固定柱
 
@@ -58,22 +62,18 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 ## 整套打印
 
-全套包含 8 种零件、共 9 件，其中支架定位键两枚。两种材料都使用 P2S、0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。Generic PLA 首层喷嘴和热床分别为 220 ℃、55 ℃，Generic PETG 为 255 ℃、70 ℃。
+全套包含 10 种零件、共 11 件，其中支架定位键两枚。P2S 使用 0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。圆章和孔罩可用单盘文件试打。
 
-V0.18 底壳新增右侧功放螺丝柱、45° 加强斜坡和底部高度限位块。 [V0.18 底壳 STL](print/M003-A-V0.18-body.stl) · [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json)
+[底壳 STL](print/M003-A-V0.19-body.stl) · [LG 圆章 STL](print/M003-A-V0.19-lg-badge.stl) · [麦克风孔罩 STL](print/M003-A-V0.19-mic-grille.stl) · [全套任务](print/print-job.json)
 
 | 内容 | PLA | PETG |
 | --- | --- | --- |
-| 全套 9 件，两盘 | [切片](print/M003-A-V0.18-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-all-parts-PLA.project.3mf) · 5 小时 46 分 | [切片](print/M003-A-V0.18-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-all-parts-PETG.project.3mf) · 6 小时 04 分 |
-| 机箱底壳，1 件，自动支撑 | [切片](print/M003-A-V0.18-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-body-PLA.project.3mf) · 1 小时 46 分 | [切片](print/M003-A-V0.18-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-body-PETG.project.3mf) · 1 小时 46 分 |
-| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.18-stand-upright-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-stand-upright-PLA.project.3mf) · 31 分钟 | [切片](print/M003-A-V0.18-stand-upright-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-stand-upright-PETG.project.3mf) · 40 分钟 |
-| 其余 7 件，含键盘和两枚定位键 | [切片](print/M003-A-V0.18-remaining-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-remaining-PLA.project.3mf) · 3 小时 46 分 | [切片](print/M003-A-V0.18-remaining-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-remaining-PETG.project.3mf) · 4 小时 02 分 |
+| 全套 11 件 | [切片](print/M003-A-V0.19-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.19-all-parts-PLA.project.3mf) · 2 盘，5 小时 44 分 | [切片](print/M003-A-V0.19-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.19-all-parts-PETG.project.3mf) · 2 盘，6 小时 00 分 |
+| 两块圆件试打 | [切片](print/M003-A-V0.19-front-inserts-PLA.gcode.3mf) · [工程](print/M003-A-V0.19-front-inserts-PLA.project.3mf) · 1 盘，10 分钟 | [切片](print/M003-A-V0.19-front-inserts-PETG.gcode.3mf) · [工程](print/M003-A-V0.19-front-inserts-PETG.project.3mf) · 1 盘，11 分钟 |
 
-Bambu Studio 估算全套两盘用量及时间为 PLA 约 5 小时 46 分、136 g，PETG 约 6 小时 04 分、135 g。分三盘打印时，PLA 约 6 小时 02 分，PETG 约 6 小时 29 分。 [V0.17 和 V0.16 打印文件归档](https://github.com/cylim76/3d-models/tree/566727de35177b163586d881bbd67ec9ce6d0efb/model-003-xiaozhi-robot/003-a-standard/print)
+PLA 和 PETG 的 0.4 mm 喷嘴切片均核对了孔罩的 35 个孔。两块圆件在模型挤出层中无需支撑。外圈的实际松紧、打印后的孔径和拾音待实物验证。
 
-手机可下载标为「切片」的 `.gcode.3mf`，通过手机转接 U 盘复制，再插入 P2S，从机身屏幕选 USB 文件和对应耗材。分成底座、底壳、其余零件三个单盘文件时，可以逐盘启动。Bambu Handy 的「重打」使用自己的打印历史，GitHub 文件需通过 U 盘或 Studio 导入。 [P2S 的 USB 文件入口](https://github.com/bambulab/BambuStudio/issues/8803)
-
-机箱底壳底面贴板。若要增加燕尾槽上侧斜面的支撑，打开对应材料的底壳工程，用 Bambu Studio 的「支撑绘制」补画后重新切片。键盘平放，燕尾榫下方有可拆支撑。底座无支撑版的桥接面、定位键槽和机箱拆支撑后的键盘滑入待实物核对。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png)
+机箱底壳底面贴板。若需给燕尾槽上侧斜面补支撑，在对应材料的 Studio 工程中使用「支撑绘制」并重切。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png) · [V0.18 打印文件归档](https://github.com/cylim76/3d-models/tree/27c952ae25448419dbab9eeaa1f12526e99c66c5/model-003-xiaozhi-robot/003-a-standard/print)
 
 ## 背面接线
 

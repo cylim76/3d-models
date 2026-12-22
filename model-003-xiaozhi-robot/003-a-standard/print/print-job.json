@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M003-A-V0.18-all-parts",
+  "project": "M003-A-V0.19-all-parts",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.16,
@@ -89,6 +89,22 @@
     {
       "file": "models/stand-neck.stl",
       "name": "stand-neck",
+      "filament": "pla",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 1
+    },
+    {
+      "file": "models/lg-badge.stl",
+      "name": "lg-badge",
+      "filament": "pla",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 1
+    },
+    {
+      "file": "models/mic-grille.stl",
+      "name": "mic-grille",
       "filament": "pla",
       "orientation": "keep",
       "repair": false,

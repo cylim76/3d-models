@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.18, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,amp-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
+// 003-A V0.19, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,front-fitted,lg-badge,mic-grille,s3-fit,amp-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
@@ -93,16 +93,23 @@ mic_d = 14;
 mic_port_d = 2;
 front_badge_z = base_size.z/2+1.5; // Clear the taller front edge of the sloping track.
 mic_xz = [86.5,front_badge_z];
-mic_relief_d = 6;
-mic_face_t = 0.6;
+front_insert_depth = 0.8;
+front_insert_clearance = 0.12; // Radial seat clearance away from the friction ribs.
+front_insert_rib = 0.15; // Radial projection at each of the three local friction ribs.
+lg_crown = 0.65; // Center height above the chassis face.
+mic_socket_depth = 0.38;
+mic_face_t = 0.68;
+mic_dome_rise = 0.10;
+mic_grille_r = 8.5;
+mic_flat_rim_w = 0.55; // Flatten only the back of the unperforated outer rim.
+mic_opening_r = 7.15; // Apothem of the acoustic opening behind the perforated insert.
 mic_hole_rings = [[2.3,1.2,6,30],[4.1,1.5,12,15],[6.2,1.5,16,11.25]]; // Radius, hole diameter, count, phase.
-mic_rim_radii = [7.35,8.5];
-mic_rim_raise = 0.4;
-mic_rim_round = 0.2;
 lg_xz = [13.5,front_badge_z];
-lg_badge_raise = mic_rim_raise;
+lg_badge_d = 16.2;
+lg_badge_face_d = 15.6;
+lg_edge_raise = 0.18;
 lg_engrave_depth = 0.4;
-lg_stroke = 1.2;
+lg_stroke = 1.05;
 mic_pcb_t = 1.6;
 mic_pcb_fit = 0.3;
 mic_depth = 5;
@@ -345,43 +352,103 @@ module lg_mark() {
     translate([-2.25,2.04]) circle(d=1.65);
 }
 
+module front_insert_ribs(radius,depth) {
+    // The chamfered lead-ins are on the flat print-bed side of the inserts.
+    for (angle=[30,150,270])
+        rotate([0,0,angle])
+            hull() {
+                translate([radius-0.55,-0.8,0])
+                    cube([0.48,1.6,eps]);
+                translate([radius-0.55,-0.8,depth-0.16])
+                    cube([0.55+front_insert_rib,1.6,0.12]);
+            }
+}
+
+function spherical_rise(r,radius,rise) =
+    let(sphere_r=(radius*radius+rise*rise)/(2*rise))
+        rise-r*r/(sphere_r+sqrt(sphere_r*sphere_r-r*r));
+
+module domed_disk(radius,edge_height,rise) {
+    rotate_extrude($fn=96)
+        polygon(concat([[0,0],[radius,0]],
+            [for (i=[32:-1:0])
+                let(r=radius*i/32)
+                    [r,edge_height+spherical_rise(r,radius,rise)]]));
+}
+
 module lg_badge() {
-    translate([lg_xz.x,0,lg_xz.y]) rotate([90,0,0])
-        difference() {
-            translate([0,0,-eps]) cylinder(d1=16.2,d2=15.6,h=lg_badge_raise+eps,$fn=72);
-            translate([0,0,lg_badge_raise-lg_engrave_depth])
-                linear_extrude(height=lg_engrave_depth+eps) lg_mark();
+    face_r = lg_badge_face_d/2;
+    edge_h = front_insert_depth+lg_edge_raise;
+    face_rise = lg_crown-lg_edge_raise;
+    difference() {
+        union() {
+            cylinder(d=lg_badge_d,h=front_insert_depth+eps,$fn=96);
+            translate([0,0,front_insert_depth])
+                cylinder(d1=lg_badge_d,d2=lg_badge_face_d,h=lg_edge_raise,$fn=96);
+            domed_disk(face_r,edge_h,face_rise);
+            front_insert_ribs(lg_badge_d/2,front_insert_depth);
         }
+        // Lower the same dome inside the mask for constant axial engraving depth.
+        difference() {
+            linear_extrude(height=front_insert_depth+lg_crown+eps) lg_mark();
+            translate([0,0,-lg_engrave_depth]) domed_disk(face_r,edge_h,face_rise);
+        }
+    }
 }
 
-module mic_front_rim() {
-    inner_round = [
-        for (angle=[0:15:90])
-            [mic_rim_radii.x+mic_rim_round*(1-cos(angle)),
-             -mic_rim_raise+mic_rim_round*(1-sin(angle))]
-    ];
-    outer_round = [
-        for (angle=[90:-15:0])
-            [mic_rim_radii.y-mic_rim_round*(1-cos(angle)),
-             -mic_rim_raise+mic_rim_round*(1-sin(angle))]
-    ];
-    mic_axis() rotate_extrude($fn=96)
-        polygon(concat([[mic_rim_radii.x,eps]],inner_round,outer_round,[[mic_rim_radii.y,eps]]));
+module mic_grille_shell() {
+    // Both surfaces have the same curved profile across the perforated area.
+    steps = 32;
+    radii = [for (i=[0:steps]) mic_grille_r*i/steps];
+    rotate_extrude($fn=96)
+        polygon(concat(
+            [for (r=radii)
+                [r,r>=mic_grille_r-mic_flat_rim_w ? 0 : spherical_rise(r,mic_grille_r,mic_dome_rise)]],
+            [for (i=[steps:-1:0])
+                let(r=radii[i]) [r,mic_face_t+spherical_rise(r,mic_grille_r,mic_dome_rise)]]));
 }
 
-module mic_front_openings() {
-    mic_axis() {
+module mic_grille() {
+    drill_h = mic_face_t+mic_dome_rise+2*eps;
+    difference() {
+        union() {
+            mic_grille_shell();
+            front_insert_ribs(mic_grille_r,mic_socket_depth);
+        }
         translate([0,0,-eps])
-            cylinder(d=mic_port_d,h=wall+2*eps);
-        translate([0,0,mic_face_t])
-            cylinder(d=mic_relief_d,h=wall-mic_face_t+eps);
+            cylinder(d=mic_port_d,h=drill_h);
         for (ring=mic_hole_rings)
             let(radius=ring[0],diameter=ring[1],count=ring[2],phase=ring[3])
                 for (i=[0:count-1])
                     rotate([0,0,phase+i*360/count])
                         translate([radius,0,-eps])
-                            cylinder(d=diameter,h=wall+2*eps);
+                            cylinder(d=diameter,h=drill_h);
     }
+}
+
+module front_insert_socket(center,radius,depth) {
+    // A shallow ledge locates the insert. The left notch admits a small plastic pick.
+    translate([center.x,0,center.y]) rotate([-90,0,0]) {
+        translate([0,0,-eps])
+            cylinder(r=radius+front_insert_clearance,h=depth+eps,$fn=96);
+        translate([-radius-0.45,-1.25,-eps])
+            cube([1.25,2.5,depth+0.40]);
+    }
+}
+
+module front_insert_openings() {
+    front_insert_socket(lg_xz,lg_badge_d/2,front_insert_depth);
+    front_insert_socket(mic_xz,mic_grille_r,mic_socket_depth);
+    // The grille covers the short top bridge of the octagonal opening.
+    mic_axis() translate([0,0,mic_socket_depth-eps]) rotate([0,0,22.5])
+        cylinder(r=mic_opening_r/cos(22.5),h=wall-mic_socket_depth+2*eps,$fn=8);
+}
+
+module front_inserts(pull=0) {
+    color("#A85A58") translate([lg_xz.x,front_insert_depth-pull,lg_xz.y])
+        rotate([90,0,0]) lg_badge();
+    color("#9C8E7D") translate([mic_xz.x,mic_socket_depth-pull,mic_xz.y])
+        rotate([90,0,0]) mic_grille();
 }
 
 module mic_mount() {
@@ -452,8 +519,6 @@ module chassis() {
             s3_mounts();
             amplifier_mount();
             mic_mount();
-            mic_front_rim();
-            lg_badge();
             both_sides() chassis_slide_rib();
             keyboard_track_backing();
         }
@@ -462,7 +527,7 @@ module chassis() {
                          port[3],port[4],wall+2*eps,0.7);
         speaker_screw_pilots();
         s3_usb_ports();
-        mic_front_openings();
+        front_insert_openings();
         both_sides() chassis_slide_groove();
         keyboard_track(base_size.x);
         rear_opening(usb_power_x,base_size.y-wall-eps,usb_power_z,
@@ -700,12 +765,14 @@ include <keyboard.scad>
 
 if (part=="assembled") {
     color(color_body) chassis();
+    front_inserts();
     color(color_body) translate([0,0,base_size.z]) deck();
     translate([0,0,base_size.z+deck_t]) display_mount(true);
     keyboard_in_track();
 }
 if (part=="exploded") {
     color(color_body) chassis();
+    front_inserts(13);
     hardware_envelopes();
     color(color_body) translate([0,0,base_size.z+15]) deck();
     translate([0,0,base_size.z+deck_t+27]) display_mount(true,1);
@@ -717,6 +784,8 @@ if (part=="layout") {
     display_print_layout();
     translate([118,157,0]) keyboard();
     color(stand_color) translate([157,242,0]) stand_neck_print_pose();
+    color("#A85A58") translate([15,-24,0]) lg_badge();
+    color("#9C8E7D") translate([40,-24,0]) mic_grille();
 }
 if (part=="head") screen_head(true);
 if (part=="screen-shell") monitor_shell();
@@ -731,6 +800,12 @@ if (part=="keyboard-fit") {
     keyboard_in_track(53);
 }
 if (part=="body") color(color_body) chassis();
+if (part=="front-fitted") {
+    color(color_body) chassis();
+    front_inserts();
+}
+if (part=="lg-badge") color("#A85A58") lg_badge();
+if (part=="mic-grille") color("#9C8E7D") mic_grille();
 if (part=="s3-fit") {
     color(color_body) chassis();
     s3_board_preview();

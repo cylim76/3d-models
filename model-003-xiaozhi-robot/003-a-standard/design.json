@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.18",
+  "version": "0.19",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-22",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "右侧功放板的 M3 自攻柱对准 PCB 前侧上孔，柱下斜坡托至端面，板下有一个高度限位块。",
+  "description": "机箱前壁的 LG 圆章和麦克风孔罩改为可拆平放件，LG 阴刻线宽收至 1.05 mm。",
   "views": [
     {
       "id": "assembled",
@@ -164,13 +164,33 @@
     },
     {
       "id": "mic-front",
-      "title": "机箱前侧麦克风孔",
+      "title": "LG 圆章与麦克风孔罩装配",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-mic-front.png",
       "defines": {
-        "part": "body"
+        "part": "front-fitted"
       },
-      "camera": "0,0,0,68,0,10,260"
+      "camera": "0,0,0,80,0,8,200"
+    },
+    {
+      "id": "lg-badge",
+      "title": "可拆 LG 圆章",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-lg-badge.png",
+      "defines": {
+        "part": "lg-badge"
+      },
+      "camera": "0,0,0,24,0,18,54"
+    },
+    {
+      "id": "mic-grille",
+      "title": "可拆麦克风孔罩",
+      "source": "openscad/retro-desktop.scad",
+      "image": "preview/detail-mic-grille.png",
+      "defines": {
+        "part": "mic-grille"
+      },
+      "camera": "0,0,0,24,0,18,54"
     },
     {
       "id": "bezel",
@@ -233,6 +253,8 @@
     "body",
     "lid",
     "bezel",
-    "stand-neck"
+    "stand-neck",
+    "lg-badge",
+    "mic-grille"
   ]
 }

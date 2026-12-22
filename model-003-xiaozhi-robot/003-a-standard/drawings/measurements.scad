@@ -10,9 +10,10 @@ if ($preview_dimensions && part=="assembled") {
 
 if ($preview_dimensions && part=="body") {
     echo(["preview-mm","机箱主体壁厚",wall]);
-    echo(["preview-mm","麦克风中心孔径",mic_port_d]);
-    echo(["preview-mm","麦克风内沉位直径",mic_relief_d]);
-    echo(["preview-mm","沉位最薄壁厚",mic_face_t]);
+    echo(["preview-mm","LG 与麦克风沉槽深度",[front_insert_depth,mic_socket_depth]]);
+    echo(["preview-mm","LG 与麦克风沉槽直径",
+          [lg_badge_d+2*front_insert_clearance,2*(mic_grille_r+front_insert_clearance)]]);
+    echo(["preview-mm","麦克风罩后方八角通口对边",2*mic_opening_r]);
     echo(["preview-mm","喇叭托块试装底孔径",speaker_pilot_d]);
     echo(["preview-mm","PH2.0 共用托台深度",socket_seat_depth]);
     echo(["preview-mm","PH2.0 6 针背板开孔",[rear_sockets[0][3],rear_sockets[0][4]]]);
@@ -43,11 +44,37 @@ if ($preview_dimensions && part=="body") {
     echo(["preview-line","profile",str(keyboard_track_height.x," 槽口"),
           [0,center-mouth],[0,center+mouth],"left",0]);
     echo(["preview-line","profile",str(reach," 槽深"),[0,center-root],[reach,center-root],"below",0]);
-    echo(["preview-capsule","front",mic_xz[0],mic_xz[1],mic_port_d,mic_port_d]);
-    echo(["preview-line","front",str(mic_xz[1]," 麦孔中心高"),
+    echo(["preview-line","front",str(mic_xz[1]," 孔罩中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
     echo(["preview-note",str("背板 PH2.0 4 针开孔 ",rear_sockets[1][3]," × ",rear_sockets[1][4],
           " mm；底壳平放，支撑绘制在燕尾槽内的上侧斜面。")]);
+}
+
+if ($preview_dimensions && part=="lg-badge") {
+    echo(["preview-mm","圆章底部标称直径",lg_badge_d]);
+    echo(["preview-mm","阴刻线宽",lg_stroke]);
+    echo(["preview-mm","阴刻深度",lg_engrave_depth]);
+    echo(["preview-mm","球面中心相对机箱正面凸出",lg_crown]);
+    echo(["preview-line","top",str("Ø",lg_badge_d," 圆章"),
+          [-lg_badge_d/2,0],[lg_badge_d/2,0],"above",0]);
+    echo(["preview-note",str("平底贴板。中心凸出 ",lg_crown," mm，沿弧面阴刻深 ",lg_engrave_depth," mm。")]);
+}
+
+if ($preview_dimensions && part=="mic-grille") {
+    diameter=2*mic_grille_r;
+    installed_height=mic_face_t+mic_dome_rise-mic_socket_depth;
+    echo(["preview-mm","孔罩标称直径",diameter]);
+    echo(["preview-mm","透孔面等厚",mic_face_t]);
+    echo(["preview-mm","球面弓高",mic_dome_rise]);
+    echo(["preview-mm","球面中心相对机箱正面凸出",installed_height]);
+    echo(["preview-mm","中心孔径",mic_port_d]);
+    echo(["preview-mm","环形孔的孔径",[mic_hole_rings[0][1],mic_hole_rings[1][1]]]);
+    echo(["preview-line","top",str("Ø",diameter," 孔罩"),
+          [-diameter/2,0],[diameter/2,0],"above",0]);
+    echo(["preview-capsule","top",0,0,mic_port_d,mic_port_d]);
+    echo(["preview-line","top",str("Ø",mic_port_d," 中心孔"),
+          [0,-mic_port_d/2],[0,mic_port_d/2],"right",0]);
+    echo(["preview-note",str("外圈平放。共 35 孔，透孔区等厚 ",mic_face_t," mm，球面弓高 ",mic_dome_rise," mm。")]);
 }
 
 if ($preview_dimensions && part=="s3-fit") {
