@@ -64,6 +64,27 @@ if ($preview_dimensions && part=="s3-fit") {
           s3_corner_rise," mm。柱中心距左内壁 ",s3_post_x,"，两柱间距 ",s3_post_pitch," mm。")]);
 }
 
+if ($preview_dimensions && part=="amp-fit") {
+    front=amp_pcb.x;
+    top=amp_pcb.y;
+    hole=[front-amp_hole_from_front_top.x,top-amp_hole_from_front_top.y];
+    tray_gap=amp_usb_board_gap+usb_power_pcb.y-usb_power_tray_depth;
+    echo(["preview-mm","功放板占位",amp_pcb]);
+    echo(["preview-mm","上孔距前边 × 上边（暂定）",amp_hole_from_front_top]);
+    echo(["preview-mm","至 USB-C 转接板",amp_usb_board_gap]);
+    echo(["preview-mm","至 USB-C 塑料托台",tray_gap]);
+    echo(["preview-mm","右壁螺丝柱外径 × 长度",[amp_boss_d,amp_boss_reach]]);
+    echo(["preview-mm","自攻盲孔直径 × 深度",[amp_pilot_d,amp_pilot_depth]]);
+    echo(["preview-profile","功放板上孔",[[0,0],[front,0],[front,top],[0,top]]]);
+    echo(["preview-capsule","profile",hole.x,hole.y,3.2,3.2]);
+    echo(["preview-line","profile",str(amp_hole_from_front_top.x," 到前边"),
+          hole,[front,hole.y],"above",0]);
+    echo(["preview-line","profile",str(amp_hole_from_front_top.y," 到上边"),
+          hole,[hole.x,top],"right",0]);
+    echo(["preview-note",str("功放上孔两项偏距为暂定值。PCB 至 USB-C 托台 ",tray_gap,
+          " mm，至转接板 ",amp_usb_board_gap," mm。")]);
+}
+
 if ($preview_dimensions && part=="lid") {
     pin_pitch=pin_x()[1]-pin_x()[0];
     echo(["preview-mm","盖板厚度",deck_t]);

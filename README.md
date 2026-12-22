@@ -8,7 +8,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 |---|---|---|
 | [001 · ESP32-C6 路由器外壳](model-001-esp32-c6-router/README.md) | [001-A](model-001-esp32-c6-router/001-a-standard/README.md) | V0.7 移除天线端两侧方形挡块 |
 | [002 · 智能网关外壳](model-002-esp32-gateway/README.md) | [002-A](model-002-esp32-gateway/002-a-standard/README.md) | V0.1 开口底盒示例，硬件尺寸待测 |
-| [003 · 小智机器人外壳](model-003-xiaozhi-robot/README.md) | [003-A](model-003-xiaozhi-robot/003-a-standard/README.md) | V0.17 机箱背面新增 4 针 PH2.0 |
+| [003 · 小智机器人外壳](model-003-xiaozhi-robot/README.md) | [003-A](model-003-xiaozhi-robot/003-a-standard/README.md) | V0.18 右侧竖装功放固定 |
 | [004 · rk3566-gateball](model-004-rk3566-gateball/README.md) | [004-A](model-004-rk3566-gateball/004-a-standard/README.md) | V0.7 ESP32 托柱自攻盲孔 |
 | [005 · 料理机齿轮](model-005-blender-gear/README.md) | [005-A](model-005-blender-gear/005-a-helical/README.md) | V0.1 · 28 齿斜齿轮，轴孔和齿形待实测 |
 

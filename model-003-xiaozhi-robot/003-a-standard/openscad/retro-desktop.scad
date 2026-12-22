@@ -1,8 +1,8 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.17, hardware-layout trial dimensions in mm. Front is -Y.
-part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
+// 003-A V0.18, hardware-layout trial dimensions in mm. Front is -Y.
+part = "assembled"; // [assembled,exploded,layout,head,body,s3-fit,amp-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
 wall = 2.4;
@@ -65,6 +65,21 @@ s3_usb_opening = [10.2,4.4];
 s3_usb_recess_wall = 1;
 s3_usb_plug_pocket = [13.2,7.4]; // 001-A plug clearance around each center.
 s3_usb_recess_rim_r = 0.5;
+
+// Upright amplifier PCB against the right wall, with components facing inward.
+amp_pcb = [18,18,1.6]; // Front-to-back width, height, provisional PCB thickness.
+amp_usb_board_gap = 2.5;
+amp_floor_gap = 3;
+amp_floor_stop_size = [4,4]; // X and Y footprint of the PCB height stop.
+amp_floor_stop_from_front = 1.5;
+amp_hole_from_front_top = [3,3]; // Distances from the front and top PCB edges; trial.
+amp_lower_hole_from_bottom = 3; // Only used by the preview.
+amp_boss_reach = 6;
+amp_boss_d = 7;
+amp_pilot_d = 2.7;
+amp_pilot_depth = 4.5;
+amp_seat_x = base_size.x-wall-amp_boss_reach;
+
 speaker_size = [69,30,16];
 speaker_pin_pattern = [63.5,24]; // Hole centres, X and Y, with the speaker facing up.
 speaker_hole_d = 4;
@@ -121,6 +136,9 @@ usb_power_pcb = [15,14,1.6];
 usb_power_tray_depth = socket_seat_depth;
 usb_power_board_z = 6.5;
 usb_power_side_gap = 0.35;
+usb_power_pcb_front = base_size.y-wall-usb_power_pcb.y;
+amp_board_yz = [usb_power_pcb_front-amp_usb_board_gap-amp_pcb.x,wall+amp_floor_gap];
+amp_hole_yz = amp_board_yz+[amp_hole_from_front_top.x,amp_pcb.y-amp_hole_from_front_top.y];
 eps = 0.02;
 $fn = 36;
 
@@ -396,6 +414,33 @@ module mic_mount() {
         }
 }
 
+module amplifier_mount() {
+    inner_x = base_size.x-wall;
+    ramp_y = amp_hole_yz.x-amp_boss_d/2;
+    ramp_tip_z = amp_hole_yz.y-amp_boss_d/2;
+    ramp_root_x = inner_x-eps;
+    ramp_root_z = max(wall-eps,ramp_tip_z-(ramp_root_x-amp_seat_x));
+    ramp_top_z = amp_hole_yz.y+eps;
+    difference() {
+        union() {
+            translate([amp_seat_x,amp_hole_yz.x,amp_hole_yz.y]) rotate([0,90,0])
+                cylinder(d=amp_boss_d,h=amp_boss_reach+eps);
+            // The 45-degree ramp supports the full lower half to the seating face.
+            hull() {
+                translate([ramp_root_x,ramp_y,ramp_root_z])
+                    cube([2*eps,amp_boss_d,ramp_top_z-ramp_root_z]);
+                translate([amp_seat_x,ramp_y,ramp_tip_z])
+                    cube([2*eps,amp_boss_d,ramp_top_z-ramp_tip_z]);
+            }
+        }
+        translate([amp_seat_x-eps,amp_hole_yz.x,amp_hole_yz.y]) rotate([0,90,0])
+            cylinder(d=amp_pilot_d,h=amp_pilot_depth+eps);
+    }
+    translate([amp_seat_x-(amp_pcb.z+amp_floor_stop_size.x)/2,
+               amp_board_yz.x+amp_floor_stop_from_front,wall-eps])
+        cube([amp_floor_stop_size.x,amp_floor_stop_size.y,amp_floor_gap+eps]);
+}
+
 module chassis() {
     difference() {
         union() {
@@ -405,6 +450,7 @@ module chassis() {
             usb_power_tray();
             speaker_supports();
             s3_mounts();
+            amplifier_mount();
             mic_mount();
             mic_front_rim();
             lg_badge();
@@ -600,12 +646,28 @@ module s3_board_preview() {
 
 module hardware_envelopes() {
     s3_board_preview();
-    color("#396D9C")
-        translate([usb_power_x-usb_power_pcb.x/2,
-                   base_size.y-wall-usb_power_pcb.y,usb_power_board_z])
-            cube(usb_power_pcb);
+    amp_board_preview();
+    usb_power_board_preview();
     color("#6F7175") speaker_envelope();
     color("#9B73B5") mic_envelope();
+}
+
+module usb_power_board_preview() {
+    color("#396D9C")
+        translate([usb_power_x-usb_power_pcb.x/2,usb_power_pcb_front,usb_power_board_z])
+            cube(usb_power_pcb);
+}
+
+module amp_board_preview() {
+    lower_hole_yz = amp_board_yz+[amp_hole_from_front_top.x,amp_lower_hole_from_bottom];
+    // The two front holes are shown on the PCB. Only the upper hole has a boss behind it.
+    color("#269481") difference() {
+        translate([amp_seat_x-amp_pcb.z-eps,amp_board_yz.x,amp_board_yz.y+eps])
+            cube([amp_pcb.z,amp_pcb.x,amp_pcb.y]);
+        for (hole=[amp_hole_yz,lower_hole_yz])
+            translate([amp_seat_x-amp_pcb.z-2*eps,hole.x,hole.y])
+                rotate([0,90,0]) cylinder(d=3.2,h=amp_pcb.z+2*eps);
+    }
 }
 
 module mic_envelope() {
@@ -672,6 +734,11 @@ if (part=="body") color(color_body) chassis();
 if (part=="s3-fit") {
     color(color_body) chassis();
     s3_board_preview();
+}
+if (part=="amp-fit") {
+    color(color_body) chassis();
+    amp_board_preview();
+    usb_power_board_preview();
 }
 if (part=="lid") color(color_body) deck_print_pose();
 if (part=="base-slide") {

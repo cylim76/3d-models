@@ -1,6 +1,6 @@
 # 003-A · 小智机器人外壳
 
-**V0.17 · 背面新增 4 针 PH2.0，USB-C 托台收短**
+**V0.18 · 右侧竖装功放固定**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
@@ -30,6 +30,14 @@ S3 PCB 按用户卡尺尺寸建模，长 57.2 mm、宽 28.1 mm、板厚 1.7 mm�
 
 PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm，包角最大伸到距托台前缘 11.7 mm 处。胶点与线束贴后壁布置。左后喇叭托块的下端给 USB-C 与拆板路径让位。先拔线并取下喇叭。CAD 包络核查采用抬板 2.25 mm、向机箱内平移 11 mm、再抬出，主板可越过端挡并避开左侧喇叭托座。喇叭在位时与 S3 的提起路径有重叠。实物装配时要检查胶堆、接头、走线和开口配合。[S3 装机预览](preview/detail-s3-fit.png) · [S3 安装尺寸](drawings/detail-s3-fit-dimensions.png)
 
+## 右侧功放固定
+
+功放 PCB 竖装在机箱右侧偏后，下缘高出内底 3 mm。板尺寸 18 × 18 mm，厚度暂按 1.6 mm，元件面朝机箱内部。后边与 USB-C 托台前缘相距 10.5 mm，按 14 mm 深的 USB-C 转接板占位计算，安装两块板后相距 2.5 mm。右内壁的螺丝柱外径 Ø7 mm、伸出 6 mm，中心为 Ø2.7 mm、深 4.5 mm 的 M3 自攻盲孔。柱底 45° 斜坡覆盖下半宽，纵向从右内壁延伸到柱头端面。PCB 前下方的 4 × 4 × 3 mm 限位块确定装板高度。
+
+在 OpenSCAD 中选 `part="amp-fit"` 检查两块 PCB 占位。功放板只用前侧上孔固定，`amp_hole_from_front_top` 的两个数分别是孔心距 PCB 前边和上边的尺寸，暂取 `[3,3]` mm。扣合前需要核对实物孔位、接头外形和出线方向。 [功放装机预览](preview/detail-amplifier.png) · [右侧内壁测量图](drawings/right-wall-amplifier.png)
+
+用 P2S、0.4 mm 喷嘴、0.16 mm 层高和通用 PETG 对右壁局部切片。45° 坡面逐层自撑，自动支撑的接触面集中在横向盲孔上部。实际成形待试打。
+
 ## 后插滑盖
 
 盖子从后向前插入。底壳两侧内壁有凹槽，盖底两侧有对应的凸轨，槽的配合面暂留 0.25 mm 打印间隙。轨头有导入面，到前端限位时外沿齐平，后部随盖封住两处导轨入口。导轨挡住向上的拉力，盖子从后方沿轨抽出。机箱保留出声孔、拾音孔和各接口开孔。
@@ -52,27 +60,16 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 全套包含 8 种零件、共 9 件，其中支架定位键两枚。两种材料都使用 P2S、0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。Generic PLA 首层喷嘴和热床分别为 220 ℃、55 ℃，Generic PETG 为 255 ℃、70 ℃。
 
-V0.17 的底壳带新增 4 针开孔，USB-C 托台和 PH2.0 共用托台的内端齐平。 [V0.17 底壳 STL](print/M003-A-V0.17-body.stl) · [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json)
-
-### V0.17 底壳单件
-
-| 耗材 | 已切片文件 | Bambu Studio 工程 | 预计时间 |
-| --- | --- | --- | ---: |
-| Generic PLA | [PLA 切片](print/M003-A-V0.17-body-PLA.gcode.3mf) | [PLA 工程](print/M003-A-V0.17-body-PLA.project.3mf) | 1 小时 42 分 34 秒 |
-| Generic PETG | [PETG 切片](print/M003-A-V0.17-body-PETG.gcode.3mf) | [PETG 工程](print/M003-A-V0.17-body-PETG.project.3mf) | 1 小时 43 分 07 秒 |
-
-### V0.16 打印文件归档
-
-P2S 0.4 mm 喷嘴、0.16 mm 层高、纹理 PEI 板。旧版切片可从 [V0.15 的 Git 归档](https://github.com/cylim76/3d-models/tree/8bb5ad97a059d67b956ee6bf08792b10e6f895ef/model-003-xiaozhi-robot/003-a-standard/print) 下载。
+V0.18 底壳新增右侧功放螺丝柱、45° 加强斜坡和底部高度限位块。 [V0.18 底壳 STL](print/M003-A-V0.18-body.stl) · [全套任务](print/print-job.json) · [立放底座任务](print/print-job-stand-upright.json)
 
 | 内容 | PLA | PETG |
 | --- | --- | --- |
-| 全套 9 件，两盘自动支撑 | [切片](print/M003-A-V0.16-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.16-all-parts-PLA.project.3mf) | [切片](print/M003-A-V0.16-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.16-all-parts-PETG.project.3mf) |
-| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.16-stand-upright-PLA.gcode.3mf) | [切片](print/M003-A-V0.16-stand-upright-PETG.gcode.3mf) |
-| 机箱底壳，1 件，基准自动支撑 | [切片](print/M003-A-V0.16-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.16-body-PLA.project.3mf) | [切片](print/M003-A-V0.16-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.16-body-PETG.project.3mf) |
-| 其余 7 件，含键盘与两枚定位键 | [切片](print/M003-A-V0.16-remaining-PLA.gcode.3mf) | [切片](print/M003-A-V0.16-remaining-PETG.gcode.3mf) |
+| 全套 9 件，两盘 | [切片](print/M003-A-V0.18-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-all-parts-PLA.project.3mf) · 5 小时 46 分 | [切片](print/M003-A-V0.18-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-all-parts-PETG.project.3mf) · 6 小时 04 分 |
+| 机箱底壳，1 件，自动支撑 | [切片](print/M003-A-V0.18-body-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-body-PLA.project.3mf) · 1 小时 46 分 | [切片](print/M003-A-V0.18-body-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-body-PETG.project.3mf) · 1 小时 46 分 |
+| 支架底座，1 件立放，无支撑，5 mm 外侧裙边 | [切片](print/M003-A-V0.18-stand-upright-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-stand-upright-PLA.project.3mf) · 31 分钟 | [切片](print/M003-A-V0.18-stand-upright-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-stand-upright-PETG.project.3mf) · 40 分钟 |
+| 其余 7 件，含键盘和两枚定位键 | [切片](print/M003-A-V0.18-remaining-PLA.gcode.3mf) · [工程](print/M003-A-V0.18-remaining-PLA.project.3mf) · 3 小时 46 分 | [切片](print/M003-A-V0.18-remaining-PETG.gcode.3mf) · [工程](print/M003-A-V0.18-remaining-PETG.project.3mf) · 4 小时 02 分 |
 
-Bambu Studio 估算全套两盘用时约 5 小时 45 分、136 g（PLA），或 6 小时 2 分、135 g（PETG）。分三盘时，PLA 约 6 小时 1 分，PETG 约 6 小时 28 分。
+Bambu Studio 估算全套两盘用量及时间为 PLA 约 5 小时 46 分、136 g，PETG 约 6 小时 04 分、135 g。分三盘打印时，PLA 约 6 小时 02 分，PETG 约 6 小时 29 分。 [V0.17 和 V0.16 打印文件归档](https://github.com/cylim76/3d-models/tree/566727de35177b163586d881bbd67ec9ce6d0efb/model-003-xiaozhi-robot/003-a-standard/print)
 
 手机可下载标为「切片」的 `.gcode.3mf`，通过手机转接 U 盘复制，再插入 P2S，从机身屏幕选 USB 文件和对应耗材。分成底座、底壳、其余零件三个单盘文件时，可以逐盘启动。Bambu Handy 的「重打」使用自己的打印历史，GitHub 文件需通过 U 盘或 Studio 导入。 [P2S 的 USB 文件入口](https://github.com/bambulab/BambuStudio/issues/8803)
 
@@ -101,6 +98,7 @@ Bambu Studio 估算全套两盘用时约 5 小时 45 分、136 g（PLA），或 
 
 - [整机装配图](drawings/assembled-dimensions.png)
 - [机箱底壳](drawings/detail-body-dimensions.png) · [机箱上盖](drawings/detail-lid-dimensions.png) · [S3 装机](drawings/detail-s3-fit-dimensions.png)
+- [功放装机尺寸图](drawings/detail-amplifier-dimensions.png) · [右侧内壁测量图](drawings/right-wall-amplifier.png)
 - [显示器后壳](drawings/detail-screen-shell-dimensions.png) · [屏幕前框](drawings/detail-bezel-dimensions.png)
 - [支架底座](drawings/detail-stand-dimensions.png) · [独立支柱](drawings/detail-stand-neck-dimensions.png) · [支架定位键](drawings/detail-stand-key-dimensions.png)（同款两件）
 - [微缩键盘](drawings/detail-keyboard-dimensions.png)

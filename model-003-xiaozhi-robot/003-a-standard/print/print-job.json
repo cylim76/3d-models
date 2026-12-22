@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M003-A-V0.17-all-parts",
+  "project": "M003-A-V0.18-all-parts",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.16,
