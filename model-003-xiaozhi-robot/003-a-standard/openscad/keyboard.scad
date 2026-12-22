@@ -6,10 +6,19 @@ keyboard_legends = true;
 keyboard_case_h = [3,5];
 keyboard_case_gap = 0.45;
 keyboard_track_z = 3.2;
-keyboard_track_depth = 1.2;
-keyboard_track_height = [1.45,2.4]; // Mouth, bottom of the dovetail.
-keyboard_track_back = 4.4;
-keyboard_track_back_height = keyboard_track_z+keyboard_track_height.y/2+0.4;
+keyboard_head_d = 2.6;
+keyboard_neck_h = 1.1;
+keyboard_head_land = 0.85; // Width of the shallow flat along the underside.
+keyboard_track_d = 2.4; // Intentional interference for the fit trial.
+keyboard_track_neck_h = 1.4;
+keyboard_track_neck_length = 0.8; // Front face to the end of the straight throat.
+keyboard_track_center = keyboard_track_neck_length
+                        +sqrt(pow(keyboard_track_d/2,2)-pow(keyboard_track_neck_h/2,2));
+keyboard_track_depth = keyboard_track_center+keyboard_track_d/2;
+keyboard_neck_length_at_face = keyboard_track_center
+                               -sqrt(pow(keyboard_head_d/2,2)-pow(keyboard_neck_h/2,2));
+keyboard_track_back = 4.8;
+keyboard_track_back_height = keyboard_track_z+keyboard_track_d/2+0.95;
 keyboard_tongue_length = 90;
 keyboard_tongue_lead = 1.5;
 keyboard_tongue_root_depth = 2.2;
@@ -33,15 +42,23 @@ function key_offset(row,i) = i==0 ? 0 : key_offset(row,i-1)+row[i-1].x;
 function keyboard_deck_z(y) =
     keyboard_case_h.x+(keyboard_case_h.y-keyboard_case_h.x)*y/keyboard_size.y;
 
-// A trapezoidal section extruded across the front of the chassis.
-module keyboard_track_section(x,span,y0,y1,h0,h1) {
-    translate([x,0,keyboard_track_z]) rotate([90,0,90]) linear_extrude(height=span)
-        polygon([[y0,-h0/2],[y1,-h1/2],[y1,h1/2],[y0,h0/2]]);
+function keyboard_round_profile(diameter,neck_height,neck_start,center,land=0) =
+    let(r=diameter/2, h=neck_height/2, a=asin(h/r), bottom=-sqrt(r*r-land*land/4))
+        concat([[neck_start,-h]],
+               [for (i=[0:96]) let(t=180+a+(360-2*a)*i/96)
+                    [center+r*cos(t),max(bottom,r*sin(t))]],
+               [[neck_start,h]]);
+
+function keyboard_track_section() = keyboard_round_profile(
+    keyboard_track_d,keyboard_track_neck_h,-eps,keyboard_track_center);
+
+module keyboard_rail_extrude(x,span) {
+    translate([x,0,keyboard_track_z]) rotate([90,0,90])
+        linear_extrude(height=span) children();
 }
 
 module keyboard_track(width=base_size.x) {
-    keyboard_track_section(-eps,width+2*eps,-eps,keyboard_track_depth,
-                           keyboard_track_height.x,keyboard_track_height.y);
+    keyboard_rail_extrude(-eps,width+2*eps) polygon(keyboard_track_section());
 }
 
 module keyboard_track_backing() {
@@ -54,6 +71,8 @@ module keyboard_track_backing() {
 }
 
 function keyboard_tongue_x() = (keyboard_size.x-keyboard_tongue_length)/2;
+function keyboard_tongue_tip() = keyboard_size.y+keyboard_case_gap
+                               +keyboard_track_center+keyboard_head_d/2;
 
 module keyboard_tail_trim() {
     edge_y = keyboard_size.y;
@@ -66,24 +85,36 @@ module keyboard_tail_trim() {
     }
 }
 
+module keyboard_head(x,span,center,diameter) {
+    r = diameter/2;
+    chord = min(keyboard_head_land,diameter/2);
+    bottom = -sqrt(r*r-chord*chord/4);
+    keyboard_rail_extrude(x,span)
+        translate([center,0])
+            intersection() {
+                circle(d=diameter,$fn=96);
+                translate([-r-eps,bottom]) square([diameter+2*eps,diameter]);
+            }
+}
+
 module keyboard_tongue() {
-    face = keyboard_size.y+keyboard_case_gap;
-    tip = face+keyboard_track_depth-0.2;
+    center = keyboard_size.y+keyboard_case_gap+keyboard_track_center;
     x0 = keyboard_tongue_x();
     x1 = x0+keyboard_tongue_length;
     back = keyboard_size.y-keyboard_tongue_root_depth;
     translate([x0,back,keyboard_tongue_root_z.x])
         cube([keyboard_tongue_length,keyboard_size.y+0.27-back,
               keyboard_tongue_root_z.y-keyboard_tongue_root_z.x]);
-    keyboard_track_section(x0,keyboard_tongue_length,keyboard_size.y-eps,face+eps,1.02,1.02);
-    keyboard_track_section(x0+keyboard_tongue_lead,
-                           keyboard_tongue_length-2*keyboard_tongue_lead,
-                           face,tip,1.02,1.86);
+    keyboard_rail_extrude(x0,keyboard_tongue_length)
+        translate([keyboard_size.y-eps,-keyboard_neck_h/2])
+            square([center-keyboard_size.y+eps,keyboard_neck_h]);
+    keyboard_head(x0+keyboard_tongue_lead-eps,
+                  keyboard_tongue_length-2*keyboard_tongue_lead+2*eps,
+                  center,keyboard_head_d);
     for (right=[false,true]) hull() {
-        keyboard_track_section(right ? x1-eps : x0,eps,face,
-                               tip-0.25,1.02,1.25);
-        keyboard_track_section(right ? x1-keyboard_tongue_lead-eps : x0+keyboard_tongue_lead,
-                               eps,face,tip,1.02,1.86);
+        keyboard_head(right ? x1-eps : x0,eps,center,keyboard_head_d-0.4);
+        keyboard_head(right ? x1-keyboard_tongue_lead-eps : x0+keyboard_tongue_lead,
+                      eps,center,keyboard_head_d);
     }
 }
 

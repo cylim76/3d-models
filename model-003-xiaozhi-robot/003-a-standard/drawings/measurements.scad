@@ -1,5 +1,23 @@
 include <../openscad/retro-desktop.scad>
 
+module keyboard_slot_dimensions(upper,back,title) {
+    h=keyboard_track_neck_h/2;
+    section=keyboard_track_section();
+    echo(["preview-mm","圆槽直径",keyboard_track_d]);
+    echo(["preview-mm","槽颈长度 × 槽口高度",[keyboard_track_neck_length,keyboard_track_neck_h]]);
+    echo(["preview-mm","圆槽总深度",keyboard_track_depth]);
+    echo(["preview-profile",title,
+          concat([[0,0],[back,0],[back,upper],[0,upper]],
+                 [for (i=[len(section)-1:-1:0]) [max(0,section[i].x),keyboard_track_z+section[i].y]])]);
+    echo(["preview-line","profile",str(keyboard_track_neck_h," 槽口"),
+          [0,keyboard_track_z-h],[0,keyboard_track_z+h],"left",0]);
+    echo(["preview-line","profile",str("Ø",keyboard_track_d),
+          [keyboard_track_center,keyboard_track_z-keyboard_track_d/2],
+          [keyboard_track_center,keyboard_track_z+keyboard_track_d/2],"right",0]);
+    echo(["preview-line","profile",str(keyboard_track_neck_length," 槽颈"),
+          [0,keyboard_track_z-h],[keyboard_track_neck_length,keyboard_track_z-h],"below",0]);
+}
+
 if ($preview_dimensions && part=="assembled") {
     echo(["preview-mm","机箱主体宽 × 深 × 高",[base_size.x,base_size.y,base_size.z+deck_t]]);
     echo(["preview-mm","显示器可视开窗",screen_window]);
@@ -29,25 +47,12 @@ if ($preview_dimensions && part=="body") {
           [rear_sockets[0][0],rear_inner_y],"left",1]);
     echo(["preview-line","top",str(usb_power_tray_depth," USB-C 托台"),
           [usb_power_x,rear_inner_y-usb_power_tray_depth],[usb_power_x,rear_inner_y],"right",0]);
-    mouth=keyboard_track_height.x/2;
-    root=keyboard_track_height.y/2;
-    center=keyboard_track_z;
-    reach=keyboard_track_depth;
-    echo(["preview-mm","一体燕尾槽深度",reach]);
-    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
-    echo(["preview-mm","燕尾槽中心距外底面",center]);
-    echo(["preview-profile","机箱前壁局部截面",
-          [[0,1.45],[keyboard_track_back,1.45],
-           [keyboard_track_back,keyboard_track_back_height],[wall,keyboard_track_back_height],
-           [wall,5.6],[0,5.6],
-           [0,center+mouth],[reach,center+root],[reach,center-root],[0,center-mouth]]]);
-    echo(["preview-line","profile",str(keyboard_track_height.x," 槽口"),
-          [0,center-mouth],[0,center+mouth],"left",0]);
-    echo(["preview-line","profile",str(reach," 槽深"),[0,center-root],[reach,center-root],"below",0]);
+    echo(["preview-mm","圆槽中心距外底面",keyboard_track_z]);
+    keyboard_slot_dimensions(keyboard_track_back_height,keyboard_track_back,"机箱前壁圆槽截面");
     echo(["preview-line","front",str(mic_xz[1]," 孔罩中心高"),
           [mic_xz[0],0],mic_xz,"left",0]);
     echo(["preview-note",str("背板 PH2.0 4 针开孔 ",rear_sockets[1][3]," × ",rear_sockets[1][4],
-          " mm；底壳平放，支撑绘制在燕尾槽内的上侧斜面。")]);
+          " mm。前壁内侧加厚托住圆槽。")]);
 }
 
 if ($preview_dimensions && part=="lg-badge") {
@@ -151,16 +156,7 @@ if ($preview_dimensions && (part=="stand" || part=="stand-print")) {
     echo(["preview-mm","支架底座宽 × 深",[stand_foot.x,stand_foot.y]]);
     echo(["preview-mm","底座前沿高度",stand_front_height]);
     echo(["preview-mm","支柱插座位置距底面",stand_joint_floor]);
-    echo(["preview-mm","一体燕尾槽深度",keyboard_track_depth]);
-    echo(["preview-mm","燕尾槽口 × 槽底宽",keyboard_track_height]);
-    if (part=="stand-print") {
-        h=stand_foot.y;
-        echo(["preview-line","top",str(keyboard_track_height.x," 槽口"),
-              [0,keyboard_track_z-keyboard_track_height.x/2],
-              [0,keyboard_track_z+keyboard_track_height.x/2],"right",0]);
-        echo(["preview-line","front",str(keyboard_track_depth," 槽深"),
-              [0,h-keyboard_track_depth],[0,h],"right",0]);
-    }
+    keyboard_slot_dimensions(stand_front_height,keyboard_track_depth+1.1,"底座前沿圆槽截面");
     echo(["preview-note","底座后沿贴板、槽口朝上，中央斜插座用于粘接独立支柱。"]);
 }
 
@@ -188,11 +184,24 @@ if ($preview_dimensions && part=="stand-key") {
 
 if ($preview_dimensions && part=="keyboard") {
     tongue_x=keyboard_tongue_x();
-    tip=keyboard_size.y+keyboard_case_gap+keyboard_track_depth-0.2;
+    tip=keyboard_tongue_tip();
+    center=keyboard_case_gap+keyboard_track_center;
+    r=keyboard_head_d/2;
     echo(["preview-mm","键盘主体宽 × 深",keyboard_size]);
-    echo(["preview-mm","一体燕尾榫长度",keyboard_tongue_length]);
-    echo(["preview-mm","燕尾头截面高度",1.86]);
+    echo(["preview-mm","圆头滑榫长度",keyboard_tongue_length]);
+    echo(["preview-mm","圆头直径",keyboard_head_d]);
+    echo(["preview-mm","榫颈高度",keyboard_neck_h]);
+    echo(["preview-mm","槽内直颈长",keyboard_neck_length_at_face]);
+    echo(["preview-mm","圆头底部平面宽",keyboard_head_land]);
+    echo(["preview-profile","圆头滑榫截面",
+          keyboard_round_profile(keyboard_head_d,keyboard_neck_h,0,center,keyboard_head_land)]);
+    echo(["preview-line","profile",str("Ø",keyboard_head_d),
+          [center,-r],[center,r],"right",0]);
+    echo(["preview-line","profile",str(keyboard_neck_h," 榫颈"),
+          [0,-keyboard_neck_h/2],[0,keyboard_neck_h/2],"left",0]);
+    echo(["preview-line","profile",str(round(keyboard_neck_length_at_face*100)/100," 槽内直颈"),
+          [keyboard_case_gap,keyboard_neck_h/2],[keyboard_case_gap+keyboard_neck_length_at_face,keyboard_neck_h/2],"above",0]);
     echo(["preview-line","top",str(keyboard_tongue_length," 一体榫长"),
           [tongue_x,tip],[tongue_x+keyboard_tongue_length,tip],"above",0]);
-    echo(["preview-note","键盘平放打印，在后沿一体燕尾榫下方生成可拆支撑。"]);
+    echo(["preview-note","圆头底部保留 0.85 mm 宽平面，左右两端带导入段。"]);
 }

@@ -3,16 +3,16 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.19",
+  "version": "0.20",
   "status": "prototype",
   "cad": [
     "openscad"
   ],
   "registered_on": "2026-12-10",
-  "updated_on": "2026-12-22",
+  "updated_on": "2026-12-23",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "机箱前壁的 LG 圆章和麦克风孔罩改为可拆平放件，LG 阴刻线宽收至 1.05 mm。",
+  "description": "键盘、机箱和底座采用同一圆头滑轨。Ø2.6 mm 榫头与 Ø2.4 mm 圆槽为过盈试配尺寸。",
   "views": [
     {
       "id": "assembled",
@@ -26,7 +26,7 @@
     },
     {
       "id": "keyboard",
-      "title": "微缩键盘 · 一体燕尾榫",
+      "title": "微缩键盘 · 一体圆头滑榫",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-keyboard.png",
       "defines": {
@@ -66,7 +66,7 @@
     },
     {
       "id": "stand",
-      "title": "一体燕尾槽底座 · 立放打印",
+      "title": "一体圆槽底座 · 立放打印",
       "source": "openscad/retro-desktop.scad",
       "image": "preview/detail-stand.png",
       "defines": {

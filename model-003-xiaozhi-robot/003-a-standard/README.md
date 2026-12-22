@@ -1,6 +1,6 @@
 # 003-A · 小智机器人外壳
 
-**V0.19 · 球面圆章与可拆麦克风孔罩**
+**V0.20 · 键盘圆头滑榫与圆槽**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
@@ -12,9 +12,9 @@
 
 两枚独立打印的小定位键从支架平底插入，卡在机箱顶盖的定位孔里。屏幕及挂扣整体抬高 10 mm，弯颈中段开 16 × 26 mm（宽 × 高）的前后贯通长圆孔，孔下缘距支架底面 11.5 mm。屏幕线束从后壳下方台阶引出，穿过弯颈后接到机箱背面。两端接头的最大外轮廓、出线转弯和拆屏时的余线待实测。
 
-支架底座前沿局部加厚到 6.4 mm，直接做出与机箱同截面的 1.2 mm 深燕尾槽。独立摆放时，将两枚定位键留在机箱上，再将同一把键盘从支架侧面滑入。底座与键盘共用桌面支撑，从支架后缘到键盘前缘约 68 mm。用 `part="standalone"` 查看装配，配合松紧和实物抗倾倒效果待验证。[独立显示器与键盘](preview/detail-standalone.png)
+支架底座前沿局部加厚到 6.4 mm，与机箱前壁共用同一圆槽截面。独立摆放时，将两枚定位键留在机箱上，再将同一把键盘从支架侧面滑入。底座与键盘共用桌面支撑，从支架后缘到键盘前缘约 68 mm。用 `part="standalone"` 查看名义装配，配合松紧和实物抗倾倒效果待验证。 [独立显示器与键盘](preview/detail-standalone.png)
 
-薄后壳背面朝下，底座后沿贴板并让燕尾槽朝上，支柱宽插脚朝下，前框外观面朝上。用 `part="stand-print"` 导出立放底座，`part="stand"` 查看组装姿态。切片时检查支柱穿线孔顶部、挂柱下方以及前框背面贴屏沉台所需的局部支撑。用 `part="bezel-print"` 导出朝向已摆好的前框。
+薄后壳背面朝下，底座后沿贴板并让圆槽朝上，支柱宽插脚朝下，前框外观面朝上。用 `part="stand-print"` 导出立放底座，`part="stand"` 查看组装姿态。切片时检查支柱穿线孔顶部、挂柱下方以及前框背面贴屏沉台所需的局部支撑。用 `part="bezel-print"` 导出朝向已摆好的前框。
 
 ## 喇叭承托
 
@@ -56,24 +56,35 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 ## 微缩键盘
 
-键盘主体宽 136 mm、深 43 mm，含后侧凸榫最深约 44.5 mm。采用传统 104 键布局，数字区带双宽 0 键、双高加号和双高回车键。键帽和底座作为一件打印，图中的配色用于预览。默认带浮雕字标，用 0.4 mm 喷嘴打印前可在切片预览检查小字，也可将 `keyboard_legends` 设为 `false` 导出纯键帽。独立 OpenSCAD 输出选择 `part="keyboard"`。
+键盘主体宽 136 mm、深 43 mm，含后侧凸榫最深约 46.52 mm。采用传统 104 键布局，数字区带双宽 0 键、双高加号和双高回车键。键帽和底座作为一件打印，图中的配色用于预览。默认带浮雕字标，用 0.4 mm 喷嘴打印前可在切片预览检查小字，也可将 `keyboard_legends` 设为 `false` 导出纯键帽。独立 OpenSCAD 输出选择 `part="keyboard"`。
 
-后缘两端保留收窄横边，中间的 90 mm 燕尾榫与键盘底壳一体打印，位置及咬合截面沿用 V0.13。键盘平放，切片在后沿榫头下方生成可拆支撑。机箱燕尾槽切在底壳前壁上，与底壳一体打印，槽背连接内侧加强台。同一个键盘可侧滑进机箱或显示器支架底座。两处槽深均为 1.2 mm，槽口 1.45 mm、槽底宽 2.4 mm，槽中心距桌面 3.2 mm，实物松紧待验证。
+后缘中间的 90 mm 滑榫改为火柴头截面。圆头 Ø2.6 mm，榫颈高 1.1 mm，按槽口平面到圆头的直段量约 0.60 mm。圆头底部保留约 0.85 mm 宽的浅平面，两端各有约 1.5 mm 长的导入段，端头由 Ø2.2 mm 逐渐过渡到 Ø2.6 mm。
+
+机箱与独立支架共用 Ø2.4 mm 圆槽，槽口高度 1.4 mm，槽颈长 0.8 mm，槽总深约 2.97 mm，轴心距桌面仍为 3.2 mm。圆槽和榫头的 0.20 mm 直径过盈依据用户实物打印经验选用。CAD 以两圆心对齐检查，接合区存在预期的名义交叠，实物松紧待试打。机箱前壁内侧加厚，键盘保留一体打印。 [键盘截面](drawings/detail-keyboard-dimensions.png) · [机箱圆槽](drawings/detail-body-dimensions.png) · [底座圆槽](drawings/detail-stand-dimensions.png)
+
+## 24 mm 试配件
+
+每份切片包含一件圆头榫和一件圆槽，均截取自 V0.20 实际结构。试件沿用 Ø2.6 mm 圆头和 Ø2.4 mm 圆槽，榫件保留一端导入段。P2S 使用 0.4 mm 喷嘴、0.16 mm 层高。取下支撑后，从带导入段的一端沿槽长滑入。短件用于判断松紧，90 mm 全长的滑入阻力还要实物确认。
+
+| 耗材 | 单盘切片 | Bambu Studio 工程 | 预计时间 |
+| --- | --- | --- | ---: |
+| PLA | [PLA 切片](print/round-rail-fit/M003-A-V0.20-round-rail-fit-PLA.gcode.3mf) | [PLA 工程](print/round-rail-fit/M003-A-V0.20-round-rail-fit-PLA.project.3mf) | 15 分钟 |
+| PETG | [PETG 切片](print/round-rail-fit/M003-A-V0.20-round-rail-fit-PETG.gcode.3mf) | [PETG 工程](print/round-rail-fit/M003-A-V0.20-round-rail-fit-PETG.project.3mf) | 17 分钟 |
+
+[圆头榫 STL](print/round-rail-fit/M003-A-V0.20-round-rail-fit-tongue.stl) · [圆槽 STL](print/round-rail-fit/M003-A-V0.20-round-rail-fit-slot.stl) · [OpenSCAD 试件源码](tests/round-rail-fit.scad)
 
 ## 整套打印
 
-全套包含 10 种零件、共 11 件，其中支架定位键两枚。P2S 使用 0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。圆章和孔罩可用单盘文件试打。
+全套包含 10 种零件、共 11 件，其中支架定位键两枚。P2S 使用 0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。
 
-[底壳 STL](print/M003-A-V0.19-body.stl) · [LG 圆章 STL](print/M003-A-V0.19-lg-badge.stl) · [麦克风孔罩 STL](print/M003-A-V0.19-mic-grille.stl) · [全套任务](print/print-job.json)
+[键盘 STL](print/M003-A-V0.20-keyboard.stl) · [机箱 STL](print/M003-A-V0.20-body.stl) · [底座 STL](print/M003-A-V0.20-stand.stl) · [全套任务](print/print-job.json)
 
 | 内容 | PLA | PETG |
 | --- | --- | --- |
-| 全套 11 件 | [切片](print/M003-A-V0.19-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.19-all-parts-PLA.project.3mf) · 2 盘，5 小时 44 分 | [切片](print/M003-A-V0.19-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.19-all-parts-PETG.project.3mf) · 2 盘，6 小时 00 分 |
-| 两块圆件试打 | [切片](print/M003-A-V0.19-front-inserts-PLA.gcode.3mf) · [工程](print/M003-A-V0.19-front-inserts-PLA.project.3mf) · 1 盘，10 分钟 | [切片](print/M003-A-V0.19-front-inserts-PETG.gcode.3mf) · [工程](print/M003-A-V0.19-front-inserts-PETG.project.3mf) · 1 盘，11 分钟 |
+| 全套 11 件，两盘 | [切片](print/M003-A-V0.20-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.20-all-parts-PLA.project.3mf) · 5 小时 46 分 | [切片](print/M003-A-V0.20-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.20-all-parts-PETG.project.3mf) · 6 小时 03 分 |
+| 底座立放，单盘自动支撑 | [切片](print/M003-A-V0.20-stand-upright-PLA.gcode.3mf) · [工程](print/M003-A-V0.20-stand-upright-PLA.project.3mf) · 32 分钟 | [切片](print/M003-A-V0.20-stand-upright-PETG.gcode.3mf) · [工程](print/M003-A-V0.20-stand-upright-PETG.project.3mf) · 41 分钟 |
 
-PLA 和 PETG 的 0.4 mm 喷嘴切片均核对了孔罩的 35 个孔。两块圆件在模型挤出层中无需支撑。外圈的实际松紧、打印后的孔径和拾音待实物验证。
-
-机箱底壳底面贴板。若需给燕尾槽上侧斜面补支撑，在对应材料的 Studio 工程中使用「支撑绘制」并重切。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png) · [V0.18 打印文件归档](https://github.com/cylim76/3d-models/tree/27c952ae25448419dbab9eeaa1f12526e99c66c5/model-003-xiaozhi-robot/003-a-standard/print)
+机箱底壳底面贴板，键盘圆头下方使用可拆支撑。底座后沿贴板、槽口朝上，立放版使用 5 mm 外侧裙边和普通自动支撑。24 mm 短件的 PLA、PETG 切片均有托住圆头的支撑，圆头起始挤出层在试件中段有 3 条挤出路径。先核对短件松紧，再试装 90 mm 全长滑榫。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png) · [V0.19 打印文件归档](https://github.com/cylim76/3d-models/tree/921d86cccee0ff2fb0af719dc379bc55bb1d59e9/model-003-xiaozhi-robot/003-a-standard/print)
 
 ## 背面接线
 

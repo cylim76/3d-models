@@ -1,7 +1,7 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.19, hardware-layout trial dimensions in mm. Front is -Y.
+// 003-A V0.20, hardware-layout trial dimensions in mm. Front is -Y.
 part = "assembled"; // [assembled,exploded,layout,head,body,front-fitted,lg-badge,mic-grille,s3-fit,amp-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
