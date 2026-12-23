@@ -3,7 +3,7 @@
   "model_id": "007",
   "name": "telescopic",
   "title": "集装箱正面吊 · 伸缩臂",
-  "version": "0.1",
+  "version": "0.2",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -11,7 +11,7 @@
   "registered_on": "2026-12-23",
   "updated_on": "2026-12-23",
   "derived_from": [],
-  "description": "三一 SRSC45 系列风格的分色微缩正面吊，带侧置驾驶室、前双胎、可俯仰伸缩臂和可锁定的深蓝色 PANTOS 集装箱。 箱体可分件组装，两扇门用销轴开合。",
+  "description": "三一 SRSC45 系列风格的分色微缩正面吊，带侧置驾驶室、前双胎、可俯仰伸缩臂和可锁定的深蓝色 PANTOS 集装箱。 箱体可分件组装，两扇门用销轴开合。 驾驶室加高，默认收臂姿势下车顶高于箱顶。",
   "views": [
     {
       "id": "assembled",

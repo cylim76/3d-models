@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project": "M006-A-V0.2",
+  "project": "M006-A-V0.3",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
   "layer_height": 0.2,
@@ -27,10 +27,6 @@
     "gray": {
       "preset": "Generic PLA",
       "color": "#BBC3CB"
-    },
-    "red": {
-      "preset": "Generic PLA",
-      "color": "#DA2727"
     }
   },
   "objects": [
@@ -137,18 +133,20 @@
       "repair": false
     },
     {
-      "file": "models/speed-display.stl",
-      "name": "speed-display",
+      "file": "models/control-console.stl",
+      "name": "control-console",
       "filament": "black",
       "orientation": "keep",
-      "repair": false
+      "repair": false,
+      "quantity": 1
     },
     {
-      "file": "models/speed-insert.stl",
-      "name": "speed-insert",
-      "filament": "red",
+      "file": "models/control-lever.stl",
+      "name": "control-lever",
+      "filament": "gray",
       "orientation": "keep",
-      "repair": false
+      "repair": false,
+      "quantity": 4
     }
   ],
   "process_overrides": {

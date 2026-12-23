@@ -53,7 +53,8 @@ door_bearing_depth = 4.02;
 axles = [[31,11.5,23,5.1],[-33,9.5,19,7.6]];
 boom_pivot = [-39,0,32];
 body_floor = 5;
-cab_position = [0,16.2,20.8];
+cab_position = [0,16.2,28.8];
+cab_height = 25;
 sleeve_tip = 100;
 beam_start = 21;
 beam_length = 96;
@@ -104,6 +105,11 @@ module chassis() {
             }
             rounded_box([-20,-10,19.8],[42,20,2.4],2);
             rounded_box([-11,9.2,19.3],[23,14,1.5],1.45);
+            hull() {
+                rounded_box([-11.1,9.45,19.9],[22.2,13.65,1.2],1.6);
+                rounded_box([-9.45,10.05,27.7],[18.9,12.3,1.1],1.5);
+            }
+            rounded_box([-11.3,21.9,23.9],[9,3.05,1.2],0.55);
             rounded_box([27,-16.8,19.7],[19,33.6,1.75],1.6);
             for (s=[-1,1]) {
                 scale([1,s,1]) {
@@ -135,18 +141,18 @@ module cab() {
     difference() {
         hull() {
             cab_outline(0,0.85,0);
-            cab_outline(18.3,0.7,0.9);
+            cab_outline(cab_height-0.7,0.7,0.9);
         }
-        box([-9.05,-5.32,-eps],[18.1,10.64,16.85]);
-        box([-15,-4.18,3.15],[30,8.36,12.65]);
-        box([-8.25,-10,3.15],[16.5,20,12.65]);
+        box([-9.05,-5.32,-eps],[18.1,10.64,cab_height-2.15]);
+        box([-15,-4.18,3.15],[30,8.36,cab_height-6.35]);
+        box([-8.25,-10,3.15],[16.5,20,cab_height-6.35]);
     }
 }
 
 module cab_glazing() {
     hull() {
         rounded_box([-8.95,-5.21,0],[17.9,10.42,0.8],0.55);
-        rounded_box([-8.65,-5.05,15.75],[17.3,10.1,0.75],0.55);
+        rounded_box([-8.65,-5.05,cab_height-3.25],[17.3,10.1,0.75],0.55);
     }
 }
 
@@ -441,7 +447,7 @@ module reach_stacker(exploded=false) {
 
 module print_piece(name) {
     if (name=="chassis") translate([0,0,-body_floor]) chassis();
-    if (name=="cab") translate([0,0,19]) rotate([180,0,0]) cab();
+    if (name=="cab") translate([0,0,cab_height]) rotate([180,0,0]) cab();
     if (name=="cab_glazing") cab_glazing();
     if (name=="boom") translate([0,0,5.9]) telescopic_boom();
     if (name=="extension") translate([0,0,beam_height/2]) sliding_extension();

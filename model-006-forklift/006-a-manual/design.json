@@ -3,7 +3,7 @@
   "model_id": "006",
   "name": "manual",
   "title": "手动叉车 · 可升降与倾斜",
-  "version": "0.2",
+  "version": "0.3",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -11,7 +11,7 @@
   "registered_on": "2026-12-23",
   "updated_on": "2026-12-23",
   "derived_from": [],
-  "description": "林德 H 系列风格的分色叉车。货叉 8 档升降、门架前后各约 7°，四轮可转动。 护顶架后上方带独立黑底红字速度表，单位 km/h 靠下对齐。",
+  "description": "林德 H 系列风格的分色叉车。货叉 8 档升降、门架前后各约 7°，四轮可转动。 护顶架后上方带独立黑底红字一体速度表，单位 km/h 靠下对齐。 方向盘朝驾驶座，座椅垫高 2.5 mm。 方向盘右侧装四根独立档把。",
   "views": [
     {
       "id": "assembled",
@@ -229,7 +229,7 @@
     },
     {
       "id": "speed-display",
-      "title": "黑色速度表外壳",
+      "title": "双色一体速度表",
       "source": "openscad/forklift.scad",
       "image": "preview/speed-display.png",
       "defines": {
@@ -238,14 +238,34 @@
       "camera": "0,0,0,56,0,128,160"
     },
     {
-      "id": "speed-insert",
-      "title": "红色速度表字模",
+      "id": "controls",
+      "title": "四根可拆档把",
       "source": "openscad/forklift.scad",
-      "image": "preview/speed-insert.png",
+      "image": "preview/controls.png",
       "defines": {
-        "part": "speed_insert"
+        "part": "controls"
       },
-      "camera": "0,0,0,22,0,4,145"
+      "camera": "0,0,0,63,0,20,155"
+    },
+    {
+      "id": "control-console",
+      "title": "档把底座",
+      "source": "openscad/forklift.scad",
+      "image": "preview/control-console.png",
+      "defines": {
+        "part": "control_console"
+      },
+      "camera": "0,0,0,63,0,20,155"
+    },
+    {
+      "id": "control-lever",
+      "title": "档把杆",
+      "source": "openscad/forklift.scad",
+      "image": "preview/control-lever.png",
+      "defines": {
+        "part": "control_lever"
+      },
+      "camera": "0,0,0,63,0,20,155"
     }
   ],
   "dimension_source": "drawings/measurements.scad",
@@ -265,6 +285,7 @@
     "mast-cap",
     "lift-pin",
     "speed-display",
-    "speed-insert"
+    "control-console",
+    "control-lever"
   ]
 }

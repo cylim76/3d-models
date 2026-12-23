@@ -2,7 +2,7 @@
 // Change "part" to export each component. X points towards the forks.
 
 /* [View and pose] */
-part = "assembled"; // [assembled, exploded, layout, chassis, seat, steering, side_fender_left, side_fender_right, overhead_guard, front_wheel, rear_wheel, front_hub, rear_hub, mast, fork_carriage, mast_cap, lift_pin, speed_display, speed_insert, speed_module]
+part = "assembled"; // [assembled, exploded, layout, chassis, seat, steering, side_fender_left, side_fender_right, overhead_guard, front_wheel, rear_wheel, front_hub, rear_hub, mast, fork_carriage, mast_cap, lift_pin, speed_display, speed_module, control_console, control_lever, controls]
 fork_level = 3; // [0:7]
 mast_tilt = 0; // [-7:1:7]
 wheel_rotation = 0; // [-360:360]
@@ -30,6 +30,9 @@ eps = 0.02;
 body_width = 36;
 body_floor = 4;
 deck_z = 17;
+seat_lift = 2.5;
+seat_shift = 1.65;
+steering_lift = 1.8;
 axles = [[21.5, 13, 26], [-23, 10, 20]]; // X, Z, tyre diameter.
 wheel_width = 7.8;
 wheel_gap = 0.5;
@@ -44,7 +47,13 @@ display_depth = 3.8;
 display_mount_y = 14.35;
 display_socket_d = 2.65;
 display_back = -19.15;
-display_insert_z = 1.02;
+display_text_height = 0.8;
+control_at = [5.6,-9.4,deck_z];
+control_height = 4.2;
+control_pitch = 3.6;
+control_bore = 1.95;
+control_mount_bore = 2.6;
+lever_height = 5.65;
 guard_height = 38;
 display_mount_z = guard_height-3.05;
 roof_posts = [-16, 9];
@@ -131,7 +140,7 @@ module press_stem(socket,h,square_profile=false) {
 }
 
 module steering_wheel() {
-    translate([17,0,25.3]) rotate([0,31,0]) {
+    translate([17,0,25.3+steering_lift]) rotate([0,-31,0]) {
         rotate_extrude() translate([2.95,0]) circle(d=1.25,$fn=16);
         translate([-2.95,-0.65,-0.55]) cube([5.9,1.3,1.1]);
         translate([0,0,-1.9]) cylinder(d=2.8,h=2.5);
@@ -139,16 +148,18 @@ module steering_wheel() {
 }
 
 module seat() {
-    rounded_box([-11.5,-5.2,19.15],[10,10.4,2.6],1.7);
-    hull() {
-        rounded_box([-12.3,-5.1,21.05],[2.8,10.2,0.8],0.75);
-        rounded_box([-13.7,-4.75,29.2],[2.5,9.5,0.9],0.75);
+    translate([seat_shift,0,seat_lift]) {
+        rounded_box([-11.5,-5.2,19.15],[10,10.4,2.6],1.7);
+        hull() {
+            rounded_box([-12.3,-5.1,21.05],[2.8,10.2,0.8],0.75);
+            rounded_box([-13.7,-4.75,29.2],[2.5,9.5,0.9],0.75);
+        }
     }
 }
 
 module steering() {
     rounded_box([16.06,-1.53,22.9],[3.1,3.06,0.75],0.5);
-    translate([17.6,0,23.38]) rotate([0,-12,0]) cylinder(d=2.9,h=1.9);
+    translate([17.6,0,23.38]) rotate([0,-12,0]) cylinder(d=2.9,h=1.9+steering_lift);
     steering_wheel();
 }
 
@@ -169,7 +180,7 @@ module chassis() {
                 rounded_box([17.5,-17.85,15.7],[16.4,35.7,1.4],2.8);
                 rounded_box([19.8,-16.7,20],[13.7,33.4,1.3],2.7);
             }
-            rounded_box([-13,-5,16.8],[12,10,2.35],1.5);
+            rounded_box([-13+seat_shift,-5,16.8],[12,10,2.35+seat_lift],1.5);
             hull() {
                 rounded_box([13,-10,16.8],[13.5,20,1.2],1.5);
                 rounded_box([15.3,-7,21.4],[9,14,1.5],1.5);
@@ -181,6 +192,9 @@ module chassis() {
         for (a=axles)
             translate([a.x,-body_width/2-0.7,a.y]) rotate([-90,0,0])
                 cylinder(d=wheel_bore,h=body_width+1.4);
+        for (dx=[-4.25,4.25])
+            translate([control_at.x+dx,control_at.y,deck_z-2.65])
+                cylinder(d=control_mount_bore,h=2.65+eps);
         for (x=guard_mounts,side=[-1,1]) {
             socket=guard_peg+2*guard_clearance;
             box([x-socket/2,side*guard_side-socket/2,deck_z-guard_peg_depth-0.25],
@@ -228,11 +242,10 @@ module tilt_yoke() {
 }
 
 module overhead_guard() {
-    difference() {
-        guard_frame();
-        for (s=[-1,1])
-            along_x(display_back-eps,s*display_mount_y,display_mount_z,display_socket_d,3.1);
-    }
+    guard_frame();
+    for (s=[-1,1])
+        translate([display_back+0.24,s*display_mount_y,display_mount_z])
+            rotate([0,-90,0]) press_stem(display_socket_d,2.72);
 }
 
 module guard_frame() {
@@ -455,28 +468,44 @@ module speed_unit() {
 }
 
 module speed_display() {
-    difference() {
+    color("#171B20") difference() {
         rounded_box([-display_width/2,-display_height/2,0],
                     [display_width,display_height,display_depth],1.2);
-        rounded_box([-13.65,-5.7,-eps],[27.3,11.4,2.29],0.65);
-        translate([0,0,2.24]) linear_extrude(height=1.61)
-            offset(delta=0.115) speed_legend();
+        for (s=[-1,1])
+            translate([s*display_mount_y,0,-eps]) cylinder(d=display_socket_d,h=2.65+eps);
     }
-    for (s=[-1,1])
-        translate([s*display_mount_y,0,0.22]) rotate([180,0,0])
-            press_stem(display_socket_d,2.95);
+    color(led_colour) translate([0,0,display_depth-eps])
+        linear_extrude(height=display_text_height+eps) speed_legend();
 }
 
-module speed_insert() {
-    rounded_box([-13.4,-5.42,0],[26.8,10.84,1.2],0.49);
-    translate([0,0,1.17]) linear_extrude(height=1.68) speed_legend();
+module control_console() {
+    difference() {
+        rounded_box([-7.18,-2.58,0],[14.36,5.16,control_height],1.02);
+        for (i=[0:3])
+            translate([(i-1.5)*control_pitch,0,control_height-2.16])
+                cylinder(d=control_bore,h=2.16+eps);
+    }
+    for (dx=[-4.25,4.25])
+        translate([dx,0,0.18]) rotate([180,0,0])
+            press_stem(control_mount_bore,2.45);
 }
 
-module speedometer(exploded=0) {
-    color("#171B20") speed_display();
-    color(led_colour) translate([0,0,display_insert_z-exploded]) speed_insert();
+module control_lever() {
+    translate([0,0,0.17]) rotate([180,0,0]) press_stem(control_bore,2.05);
+    cylinder(d=2.48,h=0.62);
+    translate([0,0,0.55]) cylinder(d1=1.82,d2=1.57,h=4.13);
+    hull() {
+        translate([0,0,4.52]) cylinder(d=2.6,h=0.36);
+        translate([0,0,lever_height-0.45]) cylinder(d=2.28,h=0.45);
+    }
 }
 
+module hand_controls(spread=0) {
+    color(dark_colour) control_console();
+    for (i=[0:3])
+        color(steel_colour)
+            translate([(i-1.5)*control_pitch,0,control_height+spread]) control_lever();
+}
 
 module running_gear(spread=0) {
     for (a=axles,side=[-1,1])
@@ -498,12 +527,13 @@ module forklift(exploded=false) {
     color(body_colour) chassis();
     color(dark_colour) translate([0,0,spread*0.43]) seat();
     color(dark_colour) translate([0,0,spread*0.71]) steering();
+    translate(control_at+[0,0,spread*0.43]) hand_controls(spread*0.4);
     running_gear(spread);
     for (side=[-1,1])
         color(dark_colour) translate([0,side*spread*0.95,0]) side_fender(side);
     color(dark_colour) translate([0,0,deck_z+spread]) overhead_guard();
     translate([display_back-spread*0.5,0,deck_z+display_mount_z+spread])
-        rotate([90,0,-90]) speedometer(spread*0.27);
+        rotate([90,0,-90]) speed_display();
     translate([mast_x+spread,0,mast_z])
         translate(pivot) rotate([0,mast_tilt,0]) translate(-pivot) {
         color(dark_colour) mast();
@@ -530,7 +560,7 @@ if (part=="assembled") forklift();
 if (part=="exploded") forklift(true);
 module print_piece(name) {
     if (name=="chassis") translate([0,0,-body_floor]) chassis();
-    if (name=="seat") translate([0,0,-19.15]) seat();
+    if (name=="seat") translate([0,0,-19.15-seat_lift]) seat();
     if (name=="steering") translate([0,0,-22.9]) steering();
     if (name=="side_fender_left")
         translate([0,0,27.5]) rotate([90,0,0]) side_fender(-1);
@@ -547,8 +577,9 @@ module print_piece(name) {
     if (name=="fork_carriage") translate([0,0,-3.2]) rotate([0,-90,0]) fork_carriage();
     if (name=="mast_cap") translate([0,0,5.6]) rotate([180,0,0]) mast_cap();
     if (name=="lift_pin") lift_pin();
-    if (name=="speed_display") translate([0,0,display_depth]) rotate([180,0,0]) speed_display();
-    if (name=="speed_insert") speed_insert();
+    if (name=="speed_display") speed_display();
+    if (name=="control_console") translate([0,0,control_height]) rotate([180,0,0]) control_console();
+    if (name=="control_lever") translate([0,0,lever_height]) rotate([180,0,0]) control_lever();
 }
 
 module print_layout() {
@@ -562,7 +593,7 @@ module print_layout() {
         translate([33,142,0]) print_piece("mast_cap");
         translate([30,45,0]) print_piece("seat");
         translate([48,45,0]) print_piece("steering");
-        translate([101,135,0]) print_piece("speed_display");
+        translate([101,149,0]) print_piece("control_console");
     }
     for (i=[0:1]) {
         color(rubber_colour) {
@@ -575,9 +606,11 @@ module print_layout() {
         }
     }
     color(steel_colour) translate([81,97,0]) print_piece("fork_carriage");
-    color(led_colour) translate([101,158,0]) print_piece("speed_insert");
+    translate([101,166,0]) print_piece("speed_display");
+    for (i=[0:3]) color(steel_colour) translate([85+i*7,133,0]) print_piece("control_lever");
 }
 
 if (part=="layout") print_layout();
-if (part=="speed_module") speedometer();
+if (part=="speed_module") speed_display();
+if (part=="controls") hand_controls();
 print_piece(part);

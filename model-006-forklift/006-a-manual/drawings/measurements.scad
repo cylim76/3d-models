@@ -34,6 +34,13 @@ if ($preview_dimensions) {
     if (part=="mast_cap" || part=="overhead_guard" ||
         part=="side_fender_left" || part=="side_fender_right")
         echo(["preview-note",str("压紧筋总过盈 ",press_interference," mm，试装前以打印实测为准。")]);
-    if (part=="speed_display" || part=="speed_insert")
-        echo(["preview-note","黑壳分别安装红色字模和护顶架。屏面读数 5 km/h。"]);
+    if (part=="speed_display")
+        echo(["preview-note","黑色底板厚 3.8 mm，红色字高 0.8 mm。第 20 层开始换红料。"]);
+    if (part=="control_console") {
+        echo(["preview-mm","档把孔距",control_pitch]);
+        echo(["preview-line","top",str(3*control_pitch," 首末档把中心距"),
+            [-1.5*control_pitch,0],[1.5*control_pitch,0],"above",0]);
+    }
+    if (part=="control_lever")
+        echo(["preview-mm","露出底座的档把高度",lever_height]);
 }

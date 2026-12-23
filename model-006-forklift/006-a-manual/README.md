@@ -1,8 +1,8 @@
-# 006-A · 手动叉车 V0.2
+# 006-A · 手动叉车 V0.3
 
 这是一台受林德 H 系列轮廓启发的微缩叉车，采用橙色配重车身、黑色护顶架和轮拱、灰色货叉。尺寸单位为 mm。
 
-[装配预览](preview/assembled.png) · [爆炸图](preview/exploded.png) · [后视速度表](preview/rear.png) · [速度表特写](preview/speed-module.png) · [装配尺寸](drawings/assembled-dimensions.png) · [打印文件](print/README.md) · [切片配置](print/print-job.json)
+[装配预览](preview/assembled.png) · [爆炸图](preview/exploded.png) · [后视速度表](preview/rear.png) · [速度表特写](preview/speed-module.png) · [四根档把](preview/controls.png) · [装配尺寸](drawings/assembled-dimensions.png) · [打印文件](print/README.md) · [切片配置](print/print-job.json)
 
 ## 分件打印
 
@@ -11,11 +11,12 @@
 | 橙色 | 车身 `chassis`、升降销 `lift_pin` | 各 1 |
 | 黑色 | 护顶架 `overhead_guard`、左右轮拱 `side_fender_left` 和 `side_fender_right`、门架 `mast`、门架顶盖 `mast_cap`、座椅 `seat`、方向盘 `steering` | 各 1 |
 | 黑色 | 前、后轮胎 `front_wheel` 和 `rear_wheel` | 各 2 |
-| 黑色、红色 | 速度表外壳 `speed-display`、红字插片 `speed-insert` | 各 1 |
+| 黑色、红色 | 一体换色速度表 `speed-display` | 1 |
 | 灰色 | 货叉与滑架 `fork_carriage` | 1 |
+| 黑色、灰色 | 档把底座 `control-console`、插拔式档把 `control-lever` | 底座 1，档把 4 |
 | 灰色 | 前、后轮毂 `front_hub` 和 `rear_hub` | 各 2 |
 
-包含 16 种 STL，共打印 20 件。四种颜色分盘。STL 放上打印板后，可在 Bambu Studio 按零件分配耗材，或按颜色分盘。货叉采用叉尖朝上的导出方向，叉尖前 10 mm 逐渐收薄至 1.6 mm。实际支撑位置以切片预览为准。
+包含 17 种 STL，共打印 24 件。主体和档把共 23 件，双色速度表另用一个单盘文件。STL 放上打印板后，可在 Bambu Studio 按零件分配耗材，或按颜色分盘。货叉采用叉尖朝上的导出方向，叉尖前 10 mm 逐渐收薄至 1.6 mm。实际支撑位置以切片预览为准。
 
 ## 五金
 
@@ -25,10 +26,10 @@
 
 ## 组装与操作
 
-1. 将轮毂对准轮胎浅槽粘牢，保持轮轴孔通畅。将四个轮子套在两根轴上，再装到车身。护顶架、左右轮拱压入定位孔。座椅和方向盘可以用少量热熔胶固定。
+1. 将轮毂对准轮胎浅槽粘牢，保持轮轴孔通畅。将四个轮子套在两根轴上，再装到车身。护顶架、左右轮拱压入定位孔。座椅和方向盘可以用少量热熔胶固定。座椅比 V0.2 高 2.5 mm，并前移 1.65 mm 让开后配重罩。方向盘朝向座椅，中心抬高 1.8 mm。将档把底座压入驾驶者右侧的孔，再逐根插入四根档把。
 2. 将货叉滑架从门架顶部套入双导轨，压入门架顶盖。托住货叉，拔出升降定位销，对准所需档位，插回即可固定。共 8 档，相邻档位沿门架相距 6 mm，总行程 42 mm。
 3. 将门架装到车身前部转轴。松开侧面手拧螺钉，前倾或后仰约 7°，调好后拧紧。升降销和倾角锁紧各自操作。
-4. 从速度表黑壳背面放入红字插片，让七段数字和单位穿出面板。可用少量胶固定插片，再把黑壳的两个插脚压进护顶架后横梁。屏幕约 32 × 15 mm，固定显示 5 km/h，单位靠下，与数字底边对齐。
+4. 速度表打印为一件。约 32 × 15 mm 的黑底厚 3.8 mm，红色凸字高 0.8 mm，第 20 层从黑料换到红料。完成后将背面两孔压到后横梁的插脚上。屏面固定显示 5 km/h，单位靠下，与数字底边对齐。
 5. 护顶架、轮拱、顶盖和速度表插脚的压紧筋使用两侧各 0.2 mm、总计 0.4 mm 的名义过盈。插入端带导入斜面。`press_interference` 可用于调节压紧程度。轮轴与导轨的活动配合可单独调整。
 
 OpenSCAD 中可切换 `part` 查看装配、爆炸图和各个零件，`fork_level` 改变高度，`mast_tilt` 改变倾角，`wheel_rotation` 改变轮子转角。样件的实际插入力取决于打印机、材料和切片设置，已做数字几何检查，尚待实物试装。
