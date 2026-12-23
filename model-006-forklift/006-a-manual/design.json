@@ -3,7 +3,7 @@
   "model_id": "006",
   "name": "manual",
   "title": "手动叉车 · 可升降与倾斜",
-  "version": "0.1",
+  "version": "0.2",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -11,7 +11,7 @@
   "registered_on": "2026-12-23",
   "updated_on": "2026-12-23",
   "derived_from": [],
-  "description": "林德 H 系列风格的分色叉车。货叉 8 档升降、门架前后各约 7°，四轮可转动。 护顶架后上方带独立黑底红字速度表。",
+  "description": "林德 H 系列风格的分色叉车。货叉 8 档升降、门架前后各约 7°，四轮可转动。 护顶架后上方带独立黑底红字速度表，单位 km/h 靠下对齐。",
   "views": [
     {
       "id": "assembled",

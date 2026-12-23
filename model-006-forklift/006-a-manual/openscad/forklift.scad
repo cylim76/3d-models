@@ -436,6 +436,10 @@ module speed_legend() {
         led_segment([-10.05,v],[-5.38,v]);
     led_segment([-10.87,1.02],[-10.87,y-1.02]);
     led_segment([-4.56,-y+1.02],[-4.56,-1.02]);
+    translate([0,-2.5]) speed_unit();
+}
+
+module speed_unit() {
     // Stroke font avoids thin serifs and broken toolpaths on a 0.4 mm nozzle.
     unit_stroke=0.8;
     led_segment([-1.6,-1.55],[-1.6,1.92],unit_stroke);         // k
