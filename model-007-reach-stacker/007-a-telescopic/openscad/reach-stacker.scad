@@ -1,7 +1,7 @@
 // Miniature reach stacker inspired by the proportions of the SANY SRSC45 family.
 // X points towards the container. All dimensions are in mm.
 part = "assembled"; // [assembled, exploded, layout, chassis, cab, cab_glazing, boom, extension, spreader, front_wheel, rear_wheel, front_hub, rear_hub, extension_pin, container_shell, container_floor, container_panel, door_left, door_right, wordmark, cargo_lock]
-boom_angle = 15; // [3:1:45]
+boom_angle = 13; // [0:1:45]
 show_container = true;
 door_open = 0; // [0:1:105]
 extension_level = 0; // [0:2]
@@ -51,10 +51,12 @@ door_low = hinge_boss+door_end_gap;
 door_high = cargo_size.z-hinge_boss-door_end_gap;
 door_bearing_depth = 4.02;
 axles = [[31,11.5,23,5.1],[-33,9.5,19,7.6]];
-boom_pivot = [-39,0,32];
-body_floor = 5;
-cab_position = [0,16.2,28.8];
-cab_height = 25;
+boom_pivot = [-39,0,37];
+body_floor = 7.3;
+rear_axle_floor = 6;
+body_deck = 24.7;
+cab_position = [0,16.2,34.8];
+cab_height = 19;
 sleeve_tip = 100;
 beam_start = 21;
 beam_length = 96;
@@ -97,26 +99,28 @@ module wheel_arch(a,thick) {
 module chassis() {
     difference() {
         union() {
-            rounded_box([-54.5,-19,body_floor],[104.5,38,15.1],3.6);
+            rounded_box([-54.5,-19,body_floor],[104.5,38,body_deck-body_floor],3.6);
+            rounded_box([-39.6,-18.55,rear_axle_floor],[13.2,37.1,4.65],2.3);
             hull() {
-                rounded_box([-55,-18.7,12.2],[26,37.4,1.5],6);
-                rounded_box([-54.7,-18.5,20.2],[23.7,37,1.8],5.2);
-                rounded_box([-51.4,-16.9,24.35],[18.5,33.8,1.1],4.6);
+                rounded_box([-55,-18.7,15.7],[26,37.4,1.5],6);
+                rounded_box([-54.7,-18.5,24.2],[23.7,37,1.8],5.2);
+                rounded_box([-51.4,-16.9,28.25],[18.5,33.8,1.1],4.6);
             }
-            rounded_box([-20,-10,19.8],[42,20,2.4],2);
-            rounded_box([-11,9.2,19.3],[23,14,1.5],1.45);
+            rounded_box([-20,-10,body_deck-0.3],[42,20,2.4],2);
+            rounded_box([-11,9.2,23.85],[23,14,1.68],1.45);
             hull() {
-                rounded_box([-11.1,9.45,19.9],[22.2,13.65,1.2],1.6);
-                rounded_box([-9.45,10.05,27.7],[18.9,12.3,1.1],1.5);
+                rounded_box([-11.1,9.45,body_deck-0.2],[22.2,13.65,1.3],1.6);
+                rounded_box([-9.45,10.05,cab_position.z-1.1],[18.9,12.3,1.1],1.5);
             }
-            rounded_box([-11.3,21.9,23.9],[9,3.05,1.2],0.55);
-            rounded_box([27,-16.8,19.7],[19,33.6,1.75],1.6);
+            rounded_box([-11.3,21.9,27.8],[9,3.05,1.2],0.55);
+            rounded_box([-11.3,21.1,30.85],[9,3.05,1.2],0.55);
+            rounded_box([27,-16.8,body_deck-0.4],[19,33.6,1.75],1.6);
             for (s=[-1,1]) {
                 scale([1,s,1]) {
                     wheel_arch(axles[0],11.45);
                     wheel_arch(axles[1],8.05);
                     hull() {
-                        box([boom_pivot.x-7,pivot_tab,17.9],[14,3.3,2]);
+                        box([boom_pivot.x-7,pivot_tab,body_deck-2.2],[14,3.3,2.4]);
                         along_y(boom_pivot.x,pivot_tab,boom_pivot.z,9.7,3.3);
                     }
                     rounded_box([-13,18.4,8],[12.5,6.25,1.7],0.8);
@@ -126,9 +130,9 @@ module chassis() {
         }
         for (a=axles) along_y(a.x,-42,a.y,axle_bore,84);
         along_y(boom_pivot.x,-13,boom_pivot.z,hinge_bore,26);
-        for (s=[-1,1],z=[18,20.15,22.3])
+        for (s=[-1,1],z=[22.4,24.55,26.7])
             box([-49,s*17.7-1.3,z],[13,2.6,0.75]);
-        for (z=[16.5,19.2,21.9])
+        for (z=[20.5,23.05,25.55])
             box([-56,-8.7,z],[4.2,17.4,0.85]);
     }
 }
@@ -414,7 +418,7 @@ module arm_pose(angle,spread=0) {
 
 module reach_stacker(exploded=false) {
     spread=exploded ? 13 : 0;
-    angle=min(45,max(3,boom_angle));
+    angle=min(45,max(0,boom_angle));
     stage=min(index_count-1,max(0,round(extension_level)));
     reach=beam_start+stage*index_pitch+spread*1.4;
     color(body_red) chassis();
@@ -446,7 +450,7 @@ module reach_stacker(exploded=false) {
 }
 
 module print_piece(name) {
-    if (name=="chassis") translate([0,0,-body_floor]) chassis();
+    if (name=="chassis") translate([0,0,-rear_axle_floor]) chassis();
     if (name=="cab") translate([0,0,cab_height]) rotate([180,0,0]) cab();
     if (name=="cab_glazing") cab_glazing();
     if (name=="boom") translate([0,0,5.9]) telescopic_boom();

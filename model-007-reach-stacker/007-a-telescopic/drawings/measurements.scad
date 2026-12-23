@@ -6,7 +6,7 @@ if ($preview_dimensions) {
         echo(["preview-mm","伸缩行程",index_pitch*(index_count-1)]);
         echo(["preview-line","front",str(axles[0].x-axles[1].x," 轴距"),
              [axles[1].x,axles[1].y],[axles[0].x,axles[0].y],"below",0]);
-        echo(["preview-note","默认收臂，吊臂仰角 15°，吊具扣住集装箱。"]);
+        echo(["preview-note","默认收臂，吊臂仰角 13°，吊具扣住集装箱。"]);
     }
     if (part=="front_wheel" || part=="rear_wheel" || part=="front_hub" || part=="rear_hub") {
         echo(["preview-mm","轴孔直径",axle_bore]);
