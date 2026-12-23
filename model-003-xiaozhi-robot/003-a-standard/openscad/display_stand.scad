@@ -18,6 +18,8 @@ stand_neck_controls = [[4.4,1.5,31,17],[12.8,1.5,30,16],
 stand_neck_steps = 18;
 key_head = [11.4,8,2.2];
 key_fit = 0.2;
+stand_key_pocket_size = [key_head.x,key_head.y]
+                      + [2*key_fit-dock_hole_reduction,2*key_fit-dock_hole_reduction];
 stand_color = "#C5BBAA";
 key_color = "#777166";
 
@@ -135,7 +137,7 @@ module fixed_stand(assembled=false,neck_offset=0) {
         translate([-stand_foot.x/2,-stand_foot.y/2,0]) keyboard_track(stand_foot.x);
         for (x=[-dock_x,dock_x])
             centered_slot(x,neck_y-stand_center_y,-eps,
-                          key_head.x+2*key_fit,key_head.y+2*key_fit,
+                          stand_key_pocket_size.x,stand_key_pocket_size.y,
                           key_head.z+key_fit+eps,1.2);
     }
     if (assembled) color(stand_color) translate([0,0,neck_offset]) stand_neck();

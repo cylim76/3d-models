@@ -1,7 +1,7 @@
 use <../../../libraries/openscad/rounded_shell.scad>
 use <../../../libraries/openscad/ventilation_grid.scad>
 
-// 003-A V0.20, hardware-layout trial dimensions in mm. Front is -Y.
+// 003-A V0.21, hardware-layout trial dimensions in mm. Front is -Y.
 part = "assembled"; // [assembled,exploded,layout,head,body,front-fitted,lg-badge,mic-grille,s3-fit,amp-fit,bezel,bezel-print,lid,base-slide,stand,stand-print,stand-neck,stand-key,screen-shell,keyboard,keyboard-fit,standalone]
 standalone_keyboard_offset = 0;
 base_size = [100,72,27.6];
@@ -70,8 +70,9 @@ s3_usb_recess_rim_r = 0.5;
 amp_pcb = [18,18,1.6]; // Front-to-back width, height, provisional PCB thickness.
 amp_usb_board_gap = 2.5;
 amp_floor_gap = 3;
-amp_floor_stop_size = [4,4]; // X and Y footprint of the PCB height stop.
-amp_floor_stop_from_front = 1.5;
+amp_edge_stop = [4,1.6,5.5]; // X, Y and height above the inner floor.
+amp_edge_gap = 0.2; // Trial clearance to each vertical PCB edge.
+amp_edge_lead = 0.4;
 amp_hole_from_front_top = [3,3]; // Distances from the front and top PCB edges; trial.
 amp_lower_hole_from_bottom = 3; // Only used by the preview.
 amp_boss_reach = 6;
@@ -116,6 +117,9 @@ mic_depth = 5;
 dock_x = 19;
 dock_pin = [9,6,1.6];
 dock_gap = 0.3;
+dock_hole_reduction = 0.6; // Total width and depth reduction of each locating pocket.
+lid_key_hole_size = [dock_pin.x,dock_pin.y]
+                 + [2*dock_gap-dock_hole_reduction,2*dock_gap-dock_hole_reduction];
 // Rear views are mirrored relative to the front. These X positions are model coordinates.
 rear_panel_y = 12.6;
 rear_panel_z = 12.5;
@@ -481,6 +485,19 @@ module mic_mount() {
         }
 }
 
+module amplifier_edge_stops() {
+    for (rear=[false,true]) {
+        stop_y = rear ? amp_board_yz.x+amp_pcb.x+amp_edge_gap
+                      : amp_board_yz.x-amp_edge_gap-amp_edge_stop.y;
+        translate([amp_seat_x-(amp_pcb.z+amp_edge_stop.x)/2,stop_y,wall-eps])
+            hull() {
+                cube([amp_edge_stop.x,amp_edge_stop.y,amp_edge_stop.z-amp_edge_lead+eps]);
+                translate([0,rear ? amp_edge_lead : 0,amp_edge_stop.z])
+                    cube([amp_edge_stop.x,amp_edge_stop.y-amp_edge_lead,eps]);
+            }
+    }
+}
+
 module amplifier_mount() {
     inner_x = base_size.x-wall;
     ramp_y = amp_hole_yz.x-amp_boss_d/2;
@@ -503,9 +520,7 @@ module amplifier_mount() {
         translate([amp_seat_x-eps,amp_hole_yz.x,amp_hole_yz.y]) rotate([0,90,0])
             cylinder(d=amp_pilot_d,h=amp_pilot_depth+eps);
     }
-    translate([amp_seat_x-(amp_pcb.z+amp_floor_stop_size.x)/2,
-               amp_board_yz.x+amp_floor_stop_from_front,wall-eps])
-        cube([amp_floor_stop_size.x,amp_floor_stop_size.y,amp_floor_gap+eps]);
+    amplifier_edge_stops();
 }
 
 module chassis() {
@@ -575,8 +590,8 @@ module deck() {
             both_sides() deck_slide_rail();
         }
         for (x=pin_x())
-            centered_slot(x,neck_y,-eps,dock_pin.x+2*dock_gap,
-                          dock_pin.y+2*dock_gap,deck_t+2*eps,1);
+            centered_slot(x,neck_y,-eps,lid_key_hole_size.x,lid_key_hole_size.y,
+                          deck_t+2*eps,1);
         speaker_grille();
     }
 }

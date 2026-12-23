@@ -1,6 +1,6 @@
 # 003-A · 小智机器人外壳
 
-**V0.20 · 键盘圆头滑榫与圆槽**
+**V0.21 · 显示器定位孔与功放止转**
 
 显示器采用独立薄后壳与圆角前框，从固定仰角的弯颈支架上可拆下。正视机箱，左侧为凸起的 LG 圆章，右侧为麦克风孔。喇叭朝向顶盖前部格栅，与 S3 错层叠放。
 
@@ -10,7 +10,9 @@
 
 支柱和圆角底座分件打印，从上方把支柱的宽斜插脚插入底座后粘接。插脚下端为 22 × 11 mm，上端为 30 × 16.1 mm，插座底部留约 1.25 mm 实体。侧面和底部留约 0.18 mm 粘接间隙，由支柱肩部确定坐高。屏幕固定后仰 8°。屏幕后壳用两个钥匙孔挂在支架短柱上，向下滑入后由顶部小舌定位。拆卸时轻抬小舌再沿键槽向上滑。
 
-两枚独立打印的小定位键从支架平底插入，卡在机箱顶盖的定位孔里。屏幕及挂扣整体抬高 10 mm，弯颈中段开 16 × 26 mm（宽 × 高）的前后贯通长圆孔，孔下缘距支架底面 11.5 mm。屏幕线束从后壳下方台阶引出，穿过弯颈后接到机箱背面。两端接头的最大外轮廓、出线转弯和拆屏时的余线待实测。
+两枚独立打印的小定位键从支架平底插入，再与机箱顶盖的定位孔配合。V0.21 将两处每个孔的长宽各缩小 0.6 mm。底座两个键头槽为 11.2 × 7.8 mm，深 2.4 mm。机箱盖两个定位通孔为 9.0 × 6.0 mm。孔中心、深度和两枚定位键均沿用原尺寸，左右中心距为 38 mm。底座与 11.4 × 8.0 mm 键头有 0.2 mm 标称过盈，盖孔与 9.0 × 6.0 mm 插舌外廓等大，实际松紧待试装。 [底座尺寸图](drawings/detail-stand-dimensions.png) · [机箱盖尺寸图](drawings/detail-lid-dimensions.png)
+
+屏幕及挂扣整体抬高 10 mm，弯颈中段开 16 × 26 mm（宽 × 高）的前后贯通长圆孔，孔下缘距支架底面 11.5 mm。屏幕线束从后壳下方台阶引出，穿过弯颈后接到机箱背面。两端接头的最大外轮廓、出线转弯和拆屏时的余线待实测。
 
 支架底座前沿局部加厚到 6.4 mm，与机箱前壁共用同一圆槽截面。独立摆放时，将两枚定位键留在机箱上，再将同一把键盘从支架侧面滑入。底座与键盘共用桌面支撑，从支架后缘到键盘前缘约 68 mm。用 `part="standalone"` 查看名义装配，配合松紧和实物抗倾倒效果待验证。 [独立显示器与键盘](preview/detail-standalone.png)
 
@@ -32,11 +34,13 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 ## 右侧功放固定
 
-功放 PCB 竖装在机箱右侧偏后，下缘高出内底 3 mm。板尺寸 18 × 18 mm，厚度暂按 1.6 mm，元件面朝机箱内部。后边与 USB-C 托台前缘相距 10.5 mm，按 14 mm 深的 USB-C 转接板占位计算，安装两块板后相距 2.5 mm。右内壁的螺丝柱外径 Ø7 mm、伸出 6 mm，中心为 Ø2.7 mm、深 4.5 mm 的 M3 自攻盲孔。柱底 45° 斜坡覆盖下半宽，纵向从右内壁延伸到柱头端面。PCB 前下方的 4 × 4 × 3 mm 限位块确定装板高度。
+功放 PCB 竖装在机箱右侧偏后，板尺寸 18 × 18 mm，厚度暂按 1.6 mm，元件面朝机箱内部。后边与 USB-C 托台前缘相距 10.5 mm，按 14 mm 深的 USB-C 转接板占位计算，安装两块板后相距 2.5 mm。右内壁的螺丝柱外径 Ø7 mm、伸出 6 mm，中心为 Ø2.7 mm、深 4.5 mm 的 M3 自攻盲孔。柱底 45° 斜坡覆盖下半宽，纵向从右内壁延伸到柱头端面。
+
+两块挡块顶住 PCB 前后两条竖边靠下的位置，分别限制绕螺丝的两个旋转方向。挡块各为 4 × 1.6 × 5.5 mm，距板边各留 0.2 mm 试装间隙，顶部带 0.4 mm 导入斜面。PCB 在标称位置下方留 3 mm 净空，安装高度由螺丝孔确定。后挡块到 USB-C 转接板前边的名义前后净距为 0.7 mm。试装时核对功放板元件、接头和线束外廓。
 
 在 OpenSCAD 中选 `part="amp-fit"` 检查两块 PCB 占位。功放板只用前侧上孔固定，`amp_hole_from_front_top` 的两个数分别是孔心距 PCB 前边和上边的尺寸，暂取 `[3,3]` mm。扣合前需要核对实物孔位、接头外形和出线方向。 [功放装机预览](preview/detail-amplifier.png) · [右侧内壁测量图](drawings/right-wall-amplifier.png)
 
-用 P2S、0.4 mm 喷嘴、0.16 mm 层高和通用 PETG 对右壁局部切片。45° 坡面逐层自撑，自动支撑的接触面集中在横向盲孔上部。实际成形待试打。
+V0.18 的螺丝柱曾用 P2S、0.4 mm 喷嘴、0.16 mm 层高和通用 PETG 局部切片。45° 坡面逐层自撑，自动支撑的接触面集中在横向盲孔上部。实际成形待试打。
 
 ## 后插滑盖
 
@@ -77,14 +81,17 @@ PCB 后侧长边到 PH 插座共用托台前缘的名义平面间隙为 13.5 mm�
 
 全套包含 10 种零件、共 11 件，其中支架定位键两枚。P2S 使用 0.4 mm 喷嘴、0.16 mm 层高和纹理 PEI 板。
 
-[键盘 STL](print/M003-A-V0.20-keyboard.stl) · [机箱 STL](print/M003-A-V0.20-body.stl) · [底座 STL](print/M003-A-V0.20-stand.stl) · [全套任务](print/print-job.json)
+[机箱盖 STL](print/M003-A-V0.21-lid.stl) · [底座 STL](print/M003-A-V0.21-stand.stl) · [全套任务](print/print-job.json)
 
 | 内容 | PLA | PETG |
 | --- | --- | --- |
-| 全套 11 件，两盘 | [切片](print/M003-A-V0.20-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.20-all-parts-PLA.project.3mf) · 5 小时 46 分 | [切片](print/M003-A-V0.20-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.20-all-parts-PETG.project.3mf) · 6 小时 03 分 |
-| 底座立放，单盘自动支撑 | [切片](print/M003-A-V0.20-stand-upright-PLA.gcode.3mf) · [工程](print/M003-A-V0.20-stand-upright-PLA.project.3mf) · 32 分钟 | [切片](print/M003-A-V0.20-stand-upright-PETG.gcode.3mf) · [工程](print/M003-A-V0.20-stand-upright-PETG.project.3mf) · 41 分钟 |
+| 全套 11 件，两盘 | [切片](print/M003-A-V0.21-all-parts-PLA.gcode.3mf) · [工程](print/M003-A-V0.21-all-parts-PLA.project.3mf) · 5 小时 47 分 | [切片](print/M003-A-V0.21-all-parts-PETG.gcode.3mf) · [工程](print/M003-A-V0.21-all-parts-PETG.project.3mf) · 6 小时 03 分 |
+| 机箱四件单盘 | [切片](print/M003-A-V0.21-chassis-PLA.gcode.3mf) · [工程](print/M003-A-V0.21-chassis-PLA.project.3mf) · 2 小时 37 分 | [切片](print/M003-A-V0.21-chassis-PETG.gcode.3mf) · [工程](print/M003-A-V0.21-chassis-PETG.project.3mf) · 2 小时 38 分 |
+| 底座立放，单盘自动支撑 | [切片](print/M003-A-V0.21-stand-upright-PLA.gcode.3mf) · [工程](print/M003-A-V0.21-stand-upright-PLA.project.3mf) · 32 分钟 | [切片](print/M003-A-V0.21-stand-upright-PETG.gcode.3mf) · [工程](print/M003-A-V0.21-stand-upright-PETG.project.3mf) · 41 分钟 |
 
-机箱底壳底面贴板，键盘圆头下方使用可拆支撑。底座后沿贴板、槽口朝上，立放版使用 5 mm 外侧裙边和普通自动支撑。24 mm 短件的 PLA、PETG 切片均有托住圆头的支撑，圆头起始挤出层在试件中段有 3 条挤出路径。先核对短件松紧，再试装 90 mm 全长滑榫。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png) · [V0.19 打印文件归档](https://github.com/cylim76/3d-models/tree/921d86cccee0ff2fb0af719dc379bc55bb1d59e9/model-003-xiaozhi-robot/003-a-standard/print)
+机箱四件单盘包含底壳、上盖、麦克风网罩和 LG 圆章。 [机箱四件任务](print/print-job-chassis.json)
+
+机箱底壳底面贴板，键盘圆头下方使用可拆支撑。底座后沿贴板、前沿圆槽朝上，立放版使用 5 mm 外侧裙边和普通自动支撑。 [两盘排布](preview/print-plates.png) · [CAD 零件平铺图](preview/layout.png) · [V0.20 打印文件归档](https://github.com/cylim76/3d-models/tree/3abb84e7d878d782aec3964540ad4b795d997c4e/model-003-xiaozhi-robot/003-a-standard/print)
 
 ## 背面接线
 

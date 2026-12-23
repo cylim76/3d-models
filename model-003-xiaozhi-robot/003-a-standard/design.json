@@ -3,7 +3,7 @@
   "model_id": "003",
   "name": "standard",
   "title": "小智机器人外壳 · 标准设计",
-  "version": "0.20",
+  "version": "0.21",
   "status": "prototype",
   "cad": [
     "openscad"
@@ -12,7 +12,7 @@
   "updated_on": "2026-12-23",
   "derived_from": [],
   "imported_from_commit": "3a60cbf0aea462e9d617f424cccabcc339d8e467",
-  "description": "键盘、机箱和底座采用同一圆头滑轨。Ø2.6 mm 榫头与 Ø2.4 mm 圆槽为过盈试配尺寸。",
+  "description": "缩小底座和机箱盖定位孔，功放板用前后挡块限制绕固定螺丝旋转。",
   "views": [
     {
       "id": "assembled",

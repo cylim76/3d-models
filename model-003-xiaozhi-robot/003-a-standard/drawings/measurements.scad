@@ -105,6 +105,9 @@ if ($preview_dimensions && part=="amp-fit") {
     echo(["preview-mm","上孔距前边 × 上边（暂定）",amp_hole_from_front_top]);
     echo(["preview-mm","至 USB-C 转接板",amp_usb_board_gap]);
     echo(["preview-mm","至 USB-C 塑料托台",tray_gap]);
+    echo(["preview-mm","止转挡块与板边标称间隙",amp_edge_gap]);
+    echo(["preview-mm","挡块高度（距内底）",amp_edge_stop.z]);
+    echo(["preview-mm","功放板下缘距内底",amp_floor_gap]);
     echo(["preview-mm","右壁螺丝柱外径 × 长度",[amp_boss_d,amp_boss_reach]]);
     echo(["preview-mm","自攻盲孔直径 × 深度",[amp_pilot_d,amp_pilot_depth]]);
     echo(["preview-profile","功放板上孔",[[0,0],[front,0],[front,top],[0,top]]]);
@@ -113,19 +116,20 @@ if ($preview_dimensions && part=="amp-fit") {
           hole,[front,hole.y],"above",0]);
     echo(["preview-line","profile",str(amp_hole_from_front_top.y," 到上边"),
           hole,[hole.x,top],"right",0]);
-    echo(["preview-note",str("功放上孔两项偏距为暂定值。PCB 至 USB-C 托台 ",tray_gap,
-          " mm，至转接板 ",amp_usb_board_gap," mm。")]);
+    echo(["preview-note",str("前后挡块各留 ",amp_edge_gap," mm 止转间隙，板下净空 ",
+          amp_floor_gap," mm。功放上孔尺寸待实测。")]);
 }
 
 if ($preview_dimensions && part=="lid") {
     pin_pitch=pin_x()[1]-pin_x()[0];
     echo(["preview-mm","盖板厚度",deck_t]);
     echo(["preview-mm","两定位孔中心距",pin_pitch]);
+    echo(["preview-mm","盖板定位孔 长 × 宽",lid_key_hole_size]);
     echo(["preview-mm","滑轨单侧预留间隙",rail_gap]);
     echo(["preview-line","top",str(pin_pitch," 定位孔中心距"),
           [pin_x()[0],base_size.y-neck_y],[pin_x()[1],base_size.y-neck_y],"above",0]);
     echo(["preview-line","front",str(deck_t," 盖板"),[0,0],[0,deck_t],"left",0]);
-    echo(["preview-note",str("上盖按打印姿态展示，外表面朝下；单侧滑轨标称配合间隙 ",rail_gap," mm。")]);
+    echo(["preview-note",str("上盖外表面朝下。两定位孔均为 ",lid_key_hole_size.x," × ",lid_key_hole_size.y," mm。")]);
 }
 
 if ($preview_dimensions && part=="screen-shell") {
@@ -156,8 +160,10 @@ if ($preview_dimensions && (part=="stand" || part=="stand-print")) {
     echo(["preview-mm","支架底座宽 × 深",[stand_foot.x,stand_foot.y]]);
     echo(["preview-mm","底座前沿高度",stand_front_height]);
     echo(["preview-mm","支柱插座位置距底面",stand_joint_floor]);
+    echo(["preview-mm","底座底面键头槽 长 × 宽",stand_key_pocket_size]);
     keyboard_slot_dimensions(stand_front_height,keyboard_track_depth+1.1,"底座前沿圆槽截面");
-    echo(["preview-note","底座后沿贴板、槽口朝上，中央斜插座用于粘接独立支柱。"]);
+    echo(["preview-note",str("底面键头槽 ",stand_key_pocket_size.x," × ",stand_key_pocket_size.y,
+          " mm。底座后沿贴板，前沿圆槽朝上。")]);
 }
 
 if ($preview_dimensions && part=="stand-neck") {

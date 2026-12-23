@@ -27,9 +27,16 @@ case "/$source_file" in
     */model-004-rk3566-gateball/*|*.csg)
         exec "$directory/squashfs-root/AppRun" --backend Manifold "$@"
         ;;
-    *)
-        exec /usr/bin/openscad "$@"
+    */model-003-xiaozhi-robot/003-a-standard/openscad/retro-desktop.scad)
+        # CGAL 2021.01 emits degenerate facets on the lid grille after the
+        # locating holes shrink. The lid's Manifold STL passes strict validation.
+        for arg in "$@"; do
+            if [[ "$arg" == 'part="lid"' ]]; then
+                exec "$directory/squashfs-root/AppRun" --backend Manifold "$@"
+            fi
+        done
         ;;
 esac
+exec /usr/bin/openscad "$@"
 SH
 chmod +x bin/openscad
