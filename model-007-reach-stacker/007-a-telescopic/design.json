@@ -1,0 +1,283 @@
+{
+  "id": "007-A",
+  "model_id": "007",
+  "name": "telescopic",
+  "title": "集装箱正面吊 · 伸缩臂",
+  "version": "0.1",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-23",
+  "updated_on": "2026-12-23",
+  "derived_from": [],
+  "description": "三一 SRSC45 系列风格的分色微缩正面吊，带侧置驾驶室、前双胎、可俯仰伸缩臂和可锁定的深蓝色 PANTOS 集装箱。 箱体可分件组装，两扇门用销轴开合。",
+  "views": [
+    {
+      "id": "assembled",
+      "title": "装配外观",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "assembled"
+      },
+      "camera": "0,0,0,63,0,127,290"
+    },
+    {
+      "id": "exploded",
+      "title": "爆炸图",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/exploded.png",
+      "defines": {
+        "part": "exploded"
+      },
+      "camera": "0,0,0,63,0,127,290"
+    },
+    {
+      "id": "layout",
+      "title": "打印平铺",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/layout.png",
+      "defines": {
+        "part": "layout"
+      },
+      "camera": "0,0,0,63,0,127,290"
+    },
+    {
+      "id": "low",
+      "title": "收臂低位",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/low.png",
+      "defines": {
+        "part": "assembled",
+        "boom_angle": 3,
+        "extension_level": 0
+      },
+      "camera": "0,0,0,90,0,0,230"
+    },
+    {
+      "id": "reach",
+      "title": "举升伸臂",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/reach.png",
+      "defines": {
+        "part": "assembled",
+        "boom_angle": 45,
+        "extension_level": 2
+      },
+      "camera": "0,0,0,90,0,0,230"
+    },
+    {
+      "id": "chassis",
+      "title": "底盘",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/chassis.png",
+      "defines": {
+        "part": "chassis"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "cab",
+      "title": "驾驶室外框",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/cab.png",
+      "defines": {
+        "part": "cab"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "cab-glazing",
+      "title": "驾驶室窗体",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/cab-glazing.png",
+      "defines": {
+        "part": "cab_glazing"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "boom",
+      "title": "主吊臂",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/boom.png",
+      "defines": {
+        "part": "boom"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "extension",
+      "title": "伸缩臂",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/extension.png",
+      "defines": {
+        "part": "extension"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "spreader",
+      "title": "集装箱吊具",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/spreader.png",
+      "defines": {
+        "part": "spreader"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "front-wheel",
+      "title": "前轮胎",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/front-wheel.png",
+      "defines": {
+        "part": "front_wheel"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "rear-wheel",
+      "title": "后轮胎",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/rear-wheel.png",
+      "defines": {
+        "part": "rear_wheel"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "front-hub",
+      "title": "前轮毂",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/front-hub.png",
+      "defines": {
+        "part": "front_hub"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "rear-hub",
+      "title": "后轮毂",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/rear-hub.png",
+      "defines": {
+        "part": "rear_hub"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "extension-pin",
+      "title": "伸缩定位销",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/extension-pin.png",
+      "defines": {
+        "part": "extension_pin"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "container-shell",
+      "title": "集装箱箱体",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/container-shell.png",
+      "defines": {
+        "part": "container_shell"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "container-floor",
+      "title": "集装箱底板",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/container-floor.png",
+      "defines": {
+        "part": "container_floor"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "wordmark",
+      "title": "PANTOS 白色字标",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/wordmark.png",
+      "defines": {
+        "part": "wordmark"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "cargo-lock",
+      "title": "吊具止退销",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/cargo-lock.png",
+      "defines": {
+        "part": "cargo_lock"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "cargo-open",
+      "title": "集装箱 · 双门打开",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/cargo-open.png",
+      "defines": {
+        "part": "cargo_open",
+        "door_open": 95
+      },
+      "camera": "0,0,0,66,0,222,220"
+    },
+    {
+      "id": "container-panel",
+      "title": "集装箱侧板",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/container-panel.png",
+      "defines": {
+        "part": "container_panel"
+      },
+      "camera": "0,0,0,53,0,23,220"
+    },
+    {
+      "id": "door-left",
+      "title": "集装箱左门",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/door-left.png",
+      "defines": {
+        "part": "door_left"
+      },
+      "camera": "0,0,0,57,0,24,140"
+    },
+    {
+      "id": "door-right",
+      "title": "集装箱右门",
+      "source": "openscad/reach-stacker.scad",
+      "image": "preview/door-right.png",
+      "defines": {
+        "part": "door_right"
+      },
+      "camera": "0,0,0,57,0,24,140"
+    }
+  ],
+  "dimension_source": "drawings/measurements.scad",
+  "print_views": [
+    "chassis",
+    "cab",
+    "cab-glazing",
+    "boom",
+    "extension",
+    "spreader",
+    "front-wheel",
+    "rear-wheel",
+    "front-hub",
+    "rear-hub",
+    "extension-pin",
+    "container-shell",
+    "container-floor",
+    "wordmark",
+    "cargo-lock",
+    "container-panel",
+    "door-left",
+    "door-right"
+  ]
+}

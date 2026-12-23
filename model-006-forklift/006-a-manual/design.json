@@ -1,0 +1,270 @@
+{
+  "id": "006-A",
+  "model_id": "006",
+  "name": "manual",
+  "title": "手动叉车 · 可升降与倾斜",
+  "version": "0.1",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-23",
+  "updated_on": "2026-12-23",
+  "derived_from": [],
+  "description": "林德 H 系列风格的分色叉车。货叉 8 档升降、门架前后各约 7°，四轮可转动。 护顶架后上方带独立黑底红字速度表。",
+  "views": [
+    {
+      "id": "assembled",
+      "title": "装配外观",
+      "source": "openscad/forklift.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "assembled"
+      },
+      "camera": "0,0,0,64,0,126,230"
+    },
+    {
+      "id": "exploded",
+      "title": "爆炸图",
+      "source": "openscad/forklift.scad",
+      "image": "preview/exploded.png",
+      "defines": {
+        "part": "exploded"
+      },
+      "camera": "0,0,0,64,0,126,230"
+    },
+    {
+      "id": "layout",
+      "title": "打印平铺",
+      "source": "openscad/forklift.scad",
+      "image": "preview/layout.png",
+      "defines": {
+        "part": "layout"
+      },
+      "camera": "0,0,0,64,0,126,230"
+    },
+    {
+      "id": "tilt-back",
+      "title": "门架后仰",
+      "source": "openscad/forklift.scad",
+      "image": "preview/tilt-back.png",
+      "defines": {
+        "part": "assembled",
+        "mast_tilt": -7,
+        "fork_level": 1
+      },
+      "camera": "0,0,0,90,0,0,230"
+    },
+    {
+      "id": "tilt-front",
+      "title": "门架前倾",
+      "source": "openscad/forklift.scad",
+      "image": "preview/tilt-front.png",
+      "defines": {
+        "part": "assembled",
+        "mast_tilt": 7,
+        "fork_level": 1
+      },
+      "camera": "0,0,0,90,0,0,230"
+    },
+    {
+      "id": "chassis",
+      "title": "车身",
+      "source": "openscad/forklift.scad",
+      "image": "preview/chassis.png",
+      "defines": {
+        "part": "chassis"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "seat",
+      "title": "座椅",
+      "source": "openscad/forklift.scad",
+      "image": "preview/seat.png",
+      "defines": {
+        "part": "seat"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "steering",
+      "title": "方向盘",
+      "source": "openscad/forklift.scad",
+      "image": "preview/steering.png",
+      "defines": {
+        "part": "steering"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "side-fender-left",
+      "title": "左轮拱",
+      "source": "openscad/forklift.scad",
+      "image": "preview/side-fender-left.png",
+      "defines": {
+        "part": "side_fender_left"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "side-fender-right",
+      "title": "右轮拱",
+      "source": "openscad/forklift.scad",
+      "image": "preview/side-fender-right.png",
+      "defines": {
+        "part": "side_fender_right"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "overhead-guard",
+      "title": "护顶架",
+      "source": "openscad/forklift.scad",
+      "image": "preview/overhead-guard.png",
+      "defines": {
+        "part": "overhead_guard"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "front-wheel",
+      "title": "前轮胎",
+      "source": "openscad/forklift.scad",
+      "image": "preview/front-wheel.png",
+      "defines": {
+        "part": "front_wheel"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "rear-wheel",
+      "title": "后轮胎",
+      "source": "openscad/forklift.scad",
+      "image": "preview/rear-wheel.png",
+      "defines": {
+        "part": "rear_wheel"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "front-hub",
+      "title": "前轮毂",
+      "source": "openscad/forklift.scad",
+      "image": "preview/front-hub.png",
+      "defines": {
+        "part": "front_hub"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "rear-hub",
+      "title": "后轮毂",
+      "source": "openscad/forklift.scad",
+      "image": "preview/rear-hub.png",
+      "defines": {
+        "part": "rear_hub"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "mast",
+      "title": "门架",
+      "source": "openscad/forklift.scad",
+      "image": "preview/mast.png",
+      "defines": {
+        "part": "mast"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "fork-carriage",
+      "title": "货叉滑架",
+      "source": "openscad/forklift.scad",
+      "image": "preview/fork-carriage.png",
+      "defines": {
+        "part": "fork_carriage"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "mast-cap",
+      "title": "门架顶盖",
+      "source": "openscad/forklift.scad",
+      "image": "preview/mast-cap.png",
+      "defines": {
+        "part": "mast_cap"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "lift-pin",
+      "title": "升降插销",
+      "source": "openscad/forklift.scad",
+      "image": "preview/lift-pin.png",
+      "defines": {
+        "part": "lift_pin"
+      },
+      "camera": "0,0,0,58,0,128,210"
+    },
+    {
+      "id": "rear",
+      "title": "后视 · 速度表",
+      "source": "openscad/forklift.scad",
+      "image": "preview/rear.png",
+      "defines": {
+        "part": "assembled"
+      },
+      "camera": "0,0,0,68,0,305,230"
+    },
+    {
+      "id": "speed-module",
+      "title": "速度表 · 5 km/h",
+      "source": "openscad/forklift.scad",
+      "image": "preview/speed-module.png",
+      "defines": {
+        "part": "speed_module"
+      },
+      "camera": "0,0,0,28,0,4,155"
+    },
+    {
+      "id": "speed-display",
+      "title": "黑色速度表外壳",
+      "source": "openscad/forklift.scad",
+      "image": "preview/speed-display.png",
+      "defines": {
+        "part": "speed_display"
+      },
+      "camera": "0,0,0,56,0,128,160"
+    },
+    {
+      "id": "speed-insert",
+      "title": "红色速度表字模",
+      "source": "openscad/forklift.scad",
+      "image": "preview/speed-insert.png",
+      "defines": {
+        "part": "speed_insert"
+      },
+      "camera": "0,0,0,22,0,4,145"
+    }
+  ],
+  "dimension_source": "drawings/measurements.scad",
+  "print_views": [
+    "chassis",
+    "seat",
+    "steering",
+    "side-fender-left",
+    "side-fender-right",
+    "overhead-guard",
+    "front-wheel",
+    "rear-wheel",
+    "front-hub",
+    "rear-hub",
+    "mast",
+    "fork-carriage",
+    "mast-cap",
+    "lift-pin",
+    "speed-display",
+    "speed-insert"
+  ]
+}

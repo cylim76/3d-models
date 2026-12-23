@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "project": "M006-A-V0.1",
+  "printer": "Bambu Lab P2S",
+  "nozzle": 0.4,
+  "layer_height": 0.2,
+  "process": "standard",
+  "bed_type": "textured_pei",
+  "print_sequence": "by_plate",
+  "supply": "ams",
+  "ams_slots": 4,
+  "optimization": {
+    "minimize_color_changes": true,
+    "prefer_by_object": true,
+    "allow_multiple_plates": true,
+    "allow_layer_fallback": false
+  },
+  "filaments": {
+    "orange": {
+      "preset": "Generic PLA",
+      "color": "#F67A21"
+    },
+    "black": {
+      "preset": "Generic PLA",
+      "color": "#222831"
+    },
+    "gray": {
+      "preset": "Generic PLA",
+      "color": "#BBC3CB"
+    },
+    "red": {
+      "preset": "Generic PLA",
+      "color": "#DA2727"
+    }
+  },
+  "objects": [
+    {
+      "file": "models/chassis.stl",
+      "name": "chassis",
+      "filament": "orange",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/seat.stl",
+      "name": "seat",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/steering.stl",
+      "name": "steering",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/side-fender-left.stl",
+      "name": "side-fender-left",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/side-fender-right.stl",
+      "name": "side-fender-right",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/overhead-guard.stl",
+      "name": "overhead-guard",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/front-wheel.stl",
+      "name": "front-wheel",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/rear-wheel.stl",
+      "name": "rear-wheel",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/front-hub.stl",
+      "name": "front-hub",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/rear-hub.stl",
+      "name": "rear-hub",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/mast.stl",
+      "name": "mast",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/fork-carriage.stl",
+      "name": "fork-carriage",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/mast-cap.stl",
+      "name": "mast-cap",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/lift-pin.stl",
+      "name": "lift-pin",
+      "filament": "orange",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/speed-display.stl",
+      "name": "speed-display",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/speed-insert.stl",
+      "name": "speed-insert",
+      "filament": "red",
+      "orientation": "keep",
+      "repair": false
+    }
+  ],
+  "process_overrides": {
+    "enable_support": true,
+    "support_type": "normal(auto)",
+    "support_on_build_plate_only": true
+  }
+}

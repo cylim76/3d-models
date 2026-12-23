@@ -1,0 +1,14 @@
+{
+  "id": "006",
+  "name": "forklift",
+  "title": "手动叉车",
+  "next_design_id": "006-B",
+  "designs": [
+    {
+      "id": "006-A",
+      "directory": "006-a-manual",
+      "title": "手动叉车"
+    }
+  ],
+  "retired_design_ids": []
+}

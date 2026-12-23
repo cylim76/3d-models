@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "next_model_id": "006",
+  "next_model_id": "008",
   "models": [
     {
       "id": "001",
@@ -35,6 +35,20 @@
       "name": "blender-gear",
       "title": "料理机齿轮",
       "directory": "model-005-blender-gear",
+      "status": "prototype"
+    },
+    {
+      "id": "006",
+      "name": "forklift",
+      "title": "手动叉车",
+      "directory": "model-006-forklift",
+      "status": "prototype"
+    },
+    {
+      "id": "007",
+      "name": "reach-stacker",
+      "title": "集装箱正面吊",
+      "directory": "model-007-reach-stacker",
       "status": "prototype"
     }
   ],

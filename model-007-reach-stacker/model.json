@@ -1,0 +1,14 @@
+{
+  "id": "007",
+  "name": "reach-stacker",
+  "title": "集装箱正面吊",
+  "next_design_id": "007-B",
+  "designs": [
+    {
+      "id": "007-A",
+      "directory": "007-a-telescopic",
+      "title": "集装箱正面吊"
+    }
+  ],
+  "retired_design_ids": []
+}

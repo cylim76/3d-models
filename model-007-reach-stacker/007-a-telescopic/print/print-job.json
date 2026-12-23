@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "project": "M007-A-V0.1",
+  "printer": "Bambu Lab P2S",
+  "nozzle": 0.4,
+  "layer_height": 0.2,
+  "process": "standard",
+  "bed_type": "textured_pei",
+  "print_sequence": "by_plate",
+  "supply": "external",
+  "ams_slots": 4,
+  "optimization": {
+    "minimize_color_changes": true,
+    "prefer_by_object": true,
+    "allow_multiple_plates": true,
+    "allow_layer_fallback": false
+  },
+  "filaments": {
+    "red": {
+      "preset": "Generic PLA",
+      "color": "#D62D24"
+    },
+    "black": {
+      "preset": "Generic PLA",
+      "color": "#242A30"
+    },
+    "gray": {
+      "preset": "Generic PLA",
+      "color": "#9EABB9"
+    },
+    "yellow": {
+      "preset": "Generic PLA",
+      "color": "#F0BA26"
+    },
+    "blue": {
+      "preset": "Generic PLA",
+      "color": "#16366C"
+    },
+    "white": {
+      "preset": "Generic PLA",
+      "color": "#F7F8FA"
+    }
+  },
+  "objects": [
+    {
+      "file": "models/chassis.stl",
+      "name": "chassis",
+      "filament": "red",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/cab.stl",
+      "name": "cab",
+      "filament": "red",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/cab-glazing.stl",
+      "name": "cab-glazing",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/boom.stl",
+      "name": "boom",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/extension.stl",
+      "name": "extension",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/spreader.stl",
+      "name": "spreader",
+      "filament": "yellow",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/front-wheel.stl",
+      "name": "front-wheel",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 4
+    },
+    {
+      "file": "models/rear-wheel.stl",
+      "name": "rear-wheel",
+      "filament": "black",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/front-hub.stl",
+      "name": "front-hub",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/rear-hub.stl",
+      "name": "rear-hub",
+      "filament": "gray",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/extension-pin.stl",
+      "name": "extension-pin",
+      "filament": "yellow",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/container-shell.stl",
+      "name": "container-shell",
+      "filament": "blue",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/container-floor.stl",
+      "name": "container-floor",
+      "filament": "blue",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/wordmark.stl",
+      "name": "wordmark",
+      "filament": "white",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/cargo-lock.stl",
+      "name": "cargo-lock",
+      "filament": "yellow",
+      "orientation": "keep",
+      "repair": false
+    },
+    {
+      "file": "models/container-panel.stl",
+      "name": "container-panel",
+      "filament": "blue",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 2
+    },
+    {
+      "file": "models/door-left.stl",
+      "name": "door-left",
+      "filament": "blue",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 1
+    },
+    {
+      "file": "models/door-right.stl",
+      "name": "door-right",
+      "filament": "blue",
+      "orientation": "keep",
+      "repair": false,
+      "quantity": 1
+    }
+  ],
+  "process_overrides": {
+    "enable_support": true,
+    "support_type": "normal(auto)",
+    "support_on_build_plate_only": true
+  }
+}
