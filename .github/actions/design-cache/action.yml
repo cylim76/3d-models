@@ -1,0 +1,12 @@
+name: Design cache
+description: Restore or save checked snapshots per design and output type
+inputs:
+  operation:
+    description: restore or save
+    required: true
+  scope:
+    description: preview or print
+    required: true
+runs:
+  using: node24
+  main: index.js

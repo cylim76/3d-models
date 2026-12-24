@@ -122,7 +122,8 @@ def export_mesh(key, geometry, cache):
     return target
 
 
-def main():
+def main(failures=None):
+    failures = set() if failures is None else failures
     output = ROOT / "website" / "output"
     site = output / "pages"
     catalogue_path = site / "catalogue.json"
@@ -156,6 +157,7 @@ def main():
                         grouped[identity] = colored_groups(design, view, Path(directory))
                     groups = grouped[identity]
                 except (OSError, ValueError, RuntimeError) as error:
+                    failures.add(model["id"])
                     print(f"Color preview unavailable for {model['id']}/{view['id']}: {error}")
                     continue
                 geometry_by_view[model["id"], view["id"]] = groups
@@ -184,6 +186,7 @@ def main():
     for model in data["designs"]:
         for view in model["views"]:
             if any(part["stl"] in failed for part in view.get("parts", [])):
+                failures.add(model["id"])
                 view.pop("parts")
     for mesh in cache.glob("*.stl"):
         if mesh.stem not in jobs:

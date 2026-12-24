@@ -142,7 +142,8 @@ def combine_parts(site, parts, groups, mark_cuts):
     return payload, palette
 
 
-def main(geometry_by_view, parse_csg, run_openscad):
+def main(geometry_by_view, parse_csg, run_openscad, failures=None):
+    failures = set() if failures is None else failures
     output = ROOT / "website" / "output"
     site = output / "pages"
     manifest = site / "catalogue.json"
@@ -173,6 +174,7 @@ def main(geometry_by_view, parse_csg, run_openscad):
             try:
                 return structural_mesh(raw, geometry, cache, parse_csg, run_openscad)
             except (OSError, RuntimeError, ValueError) as error:
+                failures.add(design_id)
                 print(f"Structure colors unavailable for {design_id}/{view['id']}: {error}")
                 return None
 

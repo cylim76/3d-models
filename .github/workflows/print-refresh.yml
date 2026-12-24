@@ -13,6 +13,8 @@ on:
       - 'models.json'
       - 'libraries/**'
       - 'tools/print_*.py'
+      - 'tools/design_cache.py'
+      - '.github/actions/design-cache/**'
       - 'tools/cloud_setup.py'
       - 'tools/render.py'
       - 'tools/print-toolkit.lock.json'
@@ -43,6 +45,8 @@ concurrency:
 
 jobs:
   refresh:
+    outputs:
+      cache_saved: ${{ steps.save_designs.outcome }}
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:
@@ -76,19 +80,18 @@ jobs:
           ssh-key: ${{ secrets.PRINTTOOLKIT_DEPLOY_KEY }}
           persist-credentials: false
           path: .printtoolkit/toolkit-checkout
-      - name: Restore prior output and dependency records
-        uses: actions/cache/restore@v4
+      - uses: actions/setup-node@v4
         with:
-          path: |
-            model-*/**/output/print-toolkit/*/integration.json
-            model-*/**/output/print-toolkit/*/handoff.json
-            model-*/**/output/print-toolkit/*/input
-            model-*/**/output/print-toolkit/*/result/*.3mf
-            model-*/**/output/print-toolkit/*/result/*.json
-            model-*/**/output/print-toolkit/*/result/*.md
-            model-*/**/output/print-toolkit/*/result/models
-          key: print-files-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: print-files-v2-${{ runner.os }}-
+          node-version: 24
+      - name: Install locked cache client
+        run: npm ci --prefix .github/actions/design-cache --ignore-scripts --no-audit --no-fund
+      - name: Restore per-design print snapshots
+        uses: ./.github/actions/design-cache
+        with:
+          operation: restore
+          scope: print
+        env:
+          CACHE_DESIGN: ${{ inputs.design }}
       - name: Determine if any requested inputs need work
         id: preflight
         env:
@@ -156,19 +159,13 @@ jobs:
             if [[ "$PREPARE_ONLY" == true ]]; then options+=(--prepare); fi
           fi
           python3 tools/print_job.py "$command" "${options[@]}" --summary print-refresh.json
-      - name: Store output and dependency records for incremental runs
-        if: always()
-        uses: actions/cache/save@v4
+      - name: Save valid per-design print snapshots
+        id: save_designs
+        if: inputs.mode != 'check' && inputs.mode != 'pending' && !inputs.prepare_only
+        uses: ./.github/actions/design-cache
         with:
-          path: |
-            model-*/**/output/print-toolkit/*/integration.json
-            model-*/**/output/print-toolkit/*/handoff.json
-            model-*/**/output/print-toolkit/*/input
-            model-*/**/output/print-toolkit/*/result/*.3mf
-            model-*/**/output/print-toolkit/*/result/*.json
-            model-*/**/output/print-toolkit/*/result/*.md
-            model-*/**/output/print-toolkit/*/result/models
-          key: print-files-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          operation: save
+          scope: print
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -187,3 +184,21 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: warn
+
+  prune:
+    needs: refresh
+    if: >-
+      !cancelled() && needs.refresh.outputs.cache_saved == 'success' &&
+      github.ref == 'refs/heads/main' && github.repository == 'cylim76/3d-models'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Keep the three newest print snapshots per design and type
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/prune_design_cache.py print --apply

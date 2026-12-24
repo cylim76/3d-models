@@ -18,6 +18,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
+    outputs:
+      cache_saved: ${{ steps.save_designs.outcome }}
     runs-on: ubuntu-24.04
     env:
       BASE_REVISION: ${{ github.event.before }}
@@ -36,45 +38,17 @@ jobs:
           bash scripts/setup-cad-renderer.sh "$RUNNER_TEMP/cad"
           echo "$RUNNER_TEMP/cad/bin" >> "$GITHUB_PATH"
       - run: python3 tools/validate.py
-      - name: Restore CAD build cache
-        id: cad-cache
-        uses: actions/cache/restore@v4
+      - run: python3 tests/test_design_cache.py
+      - uses: actions/setup-node@v4
         with:
-          path: website/output/cache
-          key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            cad-views-v1-${{ runner.os }}-
-      - name: Reuse CAD cache for the drawings directory migration
-        if: env.FULL_REBUILD != 'true' && github.event.before == '95b35abe1af56b3db087be86e4b4901a73149f17'
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          import shutil
-          import subprocess
-          import sys
-
-          sys.path.insert(0, str(Path.cwd() / "tools"))
-          from registry import catalogue
-          from render import fingerprint, valid_artifact
-
-          # The old export command is identical. Only the cache scan excludes the new drawings folder.
-          previous = subprocess.check_output(["git", "show", f"{os.environ['BASE_REVISION']}:tools/render.py"])
-          tool = subprocess.run(["openscad", "--version"], capture_output=True, text=True, check=True)
-          version = tool.stdout + tool.stderr
-          cache = Path("website/output/cache")
-          for _, _, folder, design in catalogue():
-              for view in design["views"]:
-                  old = cache / fingerprint(folder, view, version, renderer_source=previous)
-                  new = cache / fingerprint(folder, view, version)
-                  files = ("preview.png", "mesh.stl")
-                  if all(valid_artifact(old / name) for name in files):
-                      new.mkdir(parents=True, exist_ok=True)
-                      for name in files:
-                          if not valid_artifact(new / name):
-                              shutil.copy2(old / name, new / name)
-                      print(f"Reused {design['id']}/{view['id']} CAD cache")
-          PY
+          node-version: 24
+      - name: Install locked cache client
+        run: npm ci --prefix .github/actions/design-cache --ignore-scripts --no-audit --no-fund
+      - name: Restore per-design preview snapshots
+        uses: ./.github/actions/design-cache
+        with:
+          operation: restore
+          scope: preview
       - name: Render changed views and build catalogue
         run: |
           if [ "$FULL_REBUILD" = "true" ]; then
@@ -83,7 +57,7 @@ jobs:
             xvfb-run -a python3 tools/render.py --site
           fi
       - name: Package independent print objects as 3MF
-        run: python3 tools/package_3mf.py --site
+        run: python3 tools/package_3mf.py --site --use-restored
       - name: Publish dimensioned preview companions
         run: |
           args=()
@@ -91,28 +65,14 @@ jobs:
             args+=(--changed-since "$BASE_REVISION")
           fi
           xvfb-run -a python3 tools/preview_dimensions.py --site "${args[@]}"
-      - name: Restore CAD color cache
-        id: color-cache
-        uses: actions/cache/restore@v4
+      - name: Reuse or generate colored gallery assets
+        run: python3 tools/design_cache.py colors
+      - name: Save valid per-design preview snapshots
+        id: save_designs
+        uses: ./.github/actions/design-cache
         with:
-          path: website/output/color-cache
-          key: cad-colors-v1-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            cad-colors-v1-${{ runner.os }}-
-      - name: Add OpenSCAD colors to the interactive preview
-        run: python3 tools/color_preview.py
-      - name: Save CAD build cache
-        if: steps.cad-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: website/output/cache
-          key: cad-views-v1-${{ runner.os }}-${{ github.sha }}
-      - name: Save CAD color cache
-        if: steps.color-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: website/output/color-cache
-          key: cad-colors-v1-${{ runner.os }}-${{ github.sha }}
+          operation: save
+          scope: preview
       - name: Commit previews, drawings and print files
         run: |
           paths=()
@@ -163,3 +123,21 @@ jobs:
           exit 1
       - uses: actions/deploy-pages@v4
         id: deploy
+
+  prune:
+    needs: publish
+    if: >-
+      !cancelled() && needs.publish.outputs.cache_saved == 'success' &&
+      github.ref == 'refs/heads/main' && github.repository == 'cylim76/3d-models'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Keep the three newest preview snapshots per design and type
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/prune_design_cache.py preview --apply

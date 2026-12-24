@@ -4,6 +4,7 @@ import json
 import math
 import re
 import struct
+import shutil
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from xml.etree import ElementTree as ET
@@ -101,6 +102,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--design")
     ap.add_argument("--site",action="store_true")
+    ap.add_argument("--use-restored", action="store_true", help="Use verified CI packages for this checkout")
     args=ap.parse_args()
     if args.design and args.site:
         ap.error("--site packages all designs")
@@ -112,9 +114,13 @@ def main():
         if args.design and info["id"] != args.design.upper():
             continue
         selected=True
-        path=package(folder/"print",info)
+        cached = site.parent / "packages" / (info["id"] + ".3mf")
+        if args.site and args.use_restored and cached.is_file() and info.get("print_3mf_parts"):
+            path = folder / "print" / f"M{info['id']}-V{info['version']}.3mf"
+            shutil.copy2(cached, path)
+        else:
+            path=package(folder/"print",info)
         if path and args.site:
-            import shutil
             out=site/"views"/info["id"]/path.name
             out.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(path,out)
