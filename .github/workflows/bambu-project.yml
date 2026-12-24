@@ -39,6 +39,7 @@ jobs:
         with:
           name: M001-A-P2S-PETG
           path: model-001-esp32-c6-router/001-a-standard/print/*-P2S-PETG.3mf
+          retention-days: 7
           if-no-files-found: error
       - name: Commit verified project to repository
         run: |

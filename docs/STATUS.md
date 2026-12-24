@@ -46,6 +46,8 @@
 
 ## 当前打印文件
 
+[批量刷新](../.github/workflows/print-refresh.yml)和 [P2S 打印配置](../.github/workflows/bambu-project.yml)的新增 Actions 下载包保留 7 天。需要长期使用的打印文件请及时另存。此设置不改变版本库中的打印文件、Releases、Pages 部署或增量缓存。
+
 各设计的 `print/` 收录当前 STL，使用 3DPrintToolkit 0.3.0 和 Bambu Studio 02.09.02.65 为 P2S 0.4 mm 喷嘴、纹理 PEI 板切片。003-A 层高 0.16 mm，其余设计为 0.20 mm。002-A 提供 Demo 底盒一件。003-A V0.21 全套含 11 件，支架底座另有立放单盘。004-A 启用普通自动支撑以覆盖宽接口窗。
 
 2026-12-16 全量构建时核对了通用 PLA、PETG 共 14 个切片任务的实际材料预设、件数、盘数和各盘首层温度。004-A V0.4 的底壳与上盖同盘，切片估时 PLA 约 7 小时 18 分、PETG 约 7 小时 29 分。

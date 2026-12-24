@@ -185,4 +185,5 @@ jobs:
             model-*/**/output/print-toolkit/*/result/models/*.stl
             model-*/**/output/print-toolkit/*/result/engine/*/result.json
           include-hidden-files: true
+          retention-days: 7
           if-no-files-found: warn
