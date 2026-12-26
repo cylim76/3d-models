@@ -2,12 +2,17 @@
   "id": "005",
   "name": "blender-gear",
   "title": "料理机齿轮",
-  "next_design_id": "005-B",
+  "next_design_id": "005-C",
   "designs": [
     {
       "id": "005-A",
       "directory": "005-a-helical",
       "title": "料理机斜齿轮"
+    },
+    {
+      "id": "005-B",
+      "directory": "005-b-disc",
+      "title": "塑料齿轮座圆盘"
     }
   ],
   "retired_design_ids": []

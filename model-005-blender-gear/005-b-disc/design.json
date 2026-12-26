@@ -1,0 +1,51 @@
+{
+  "id": "005-B",
+  "model_id": "005",
+  "name": "disc",
+  "title": "塑料齿轮座圆盘",
+  "version": "0.1",
+  "status": "prototype",
+  "cad": [
+    "openscad"
+  ],
+  "registered_on": "2026-12-26",
+  "updated_on": "2026-12-26",
+  "derived_from": [],
+  "description": "实测复刻 Ø92 mm 塑料齿轮座圆盘，含两个阶梯齿轮座、中心通孔及 A 座贯通缺口、前后凸边和两个前圈缺口。",
+  "views": [
+    {
+      "id": "disc",
+      "title": "正面",
+      "source": "openscad/disc.scad",
+      "image": "preview/assembled.png",
+      "defines": {
+        "part": "bed"
+      },
+      "camera": "0,0,0,49,0,12,285"
+    },
+    {
+      "id": "notches",
+      "title": "缺口位置",
+      "source": "openscad/disc.scad",
+      "image": "preview/notches.png",
+      "defines": {
+        "part": "model"
+      },
+      "camera": "0,0,0,32,0,0,285"
+    },
+    {
+      "id": "back",
+      "title": "背面",
+      "source": "openscad/disc.scad",
+      "image": "preview/back.png",
+      "defines": {
+        "part": "back"
+      },
+      "camera": "0,0,0,53,0,27,285"
+    }
+  ],
+  "dimension_source": "drawings/measurements.scad",
+  "print_views": [
+    "disc"
+  ]
+}
