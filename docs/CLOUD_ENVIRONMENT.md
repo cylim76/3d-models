@@ -10,7 +10,7 @@
 ## 开始工作
 
 1. 检查分支、当前提交和未提交文件。仅在可安全快进时同步，保留专题分支及本地修改。不同设备通过已推送提交接续。
-2. 在仓库根目录执行 `python3 tools/validate.py`。普通几何任务需要 Python 3 和 OpenSCAD。无桌面渲染使用 `xvfb-run -a python3 tools/render.py --design 002-A`，该命令会更新对应的预览文件。Linux x86_64 可运行 `bash scripts/setup-cad-renderer.sh /tmp/cad-renderer`，再把 `/tmp/cad-renderer/bin` 加入 PATH。GitHub Actions 通过这个入口用 OpenSCAD 2026.11 RC1 的 Manifold 后端渲染 004-A、006-A、007-A 并导出 003-A 的机箱盖。003-A 的机箱盖在系统 OpenSCAD 2021.01 下会导出退化三角面，其余常规 STL 仍由系统 OpenSCAD 导出。
+2. 在仓库根目录执行 `python3 tools/validate.py`。普通几何任务需要 Python 3 和 OpenSCAD。无桌面渲染使用 `xvfb-run -a python3 tools/render.py --design 002-A`，该命令会更新对应的预览文件。Linux x86_64 可运行 `bash scripts/setup-cad-renderer.sh /tmp/cad-renderer`，再把 `/tmp/cad-renderer/bin` 加入 PATH。GitHub Actions 通过这个入口用 OpenSCAD 2026.11 RC1 的 Manifold 后端渲染 004-A、005-B、006-A、007-A 并导出 003-A 的机箱盖。003-A 的机箱盖在系统 OpenSCAD 2021.01 下会导出退化三角面，其余常规 STL 仍由系统 OpenSCAD 导出。
 3. 使用同一入口执行 `doctor`、`check` 和 `regenerate`。首次准备或引擎变化时运行 `doctor --probe` 实际试切。只读文档核对无需重切。FreeCAD 的自动渲染尚未接入该流程。
 
 ## 更新、复现与交接

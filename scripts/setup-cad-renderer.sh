@@ -24,7 +24,7 @@ if [[ "${1:-}" == --version ]]; then
 fi
 source_file="${!#}"
 case "/$source_file" in
-    */model-004-rk3566-gateball/*|*/model-006-forklift/*|*/model-007-reach-stacker/*|*.csg)
+    */model-004-rk3566-gateball/*|*/model-005-blender-gear/005-b-disc/*|*/model-006-forklift/*|*/model-007-reach-stacker/*|*.csg)
         exec "$directory/squashfs-root/AppRun" --backend Manifold "$@"
         ;;
     */model-003-xiaozhi-robot/003-a-standard/openscad/retro-desktop.scad)

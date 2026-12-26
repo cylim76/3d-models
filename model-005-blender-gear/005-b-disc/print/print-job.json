@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "project": "M005-B-V0.1-PETG",
+  "printer": "Bambu Lab P2S",
+  "nozzle": 0.4,
+  "layer_height": 0.2,
+  "process": "standard",
+  "bed_type": "textured_pei",
+  "print_sequence": "auto",
+  "supply": "ams",
+  "ams_slots": 4,
+  "optimization": {
+    "minimize_color_changes": true,
+    "prefer_by_object": true,
+    "allow_multiple_plates": true,
+    "allow_layer_fallback": false
+  },
+  "filaments": {
+    "part": {
+      "preset": "Generic PETG @BBL P2S",
+      "color": "#996C65"
+    }
+  },
+  "objects": [
+    {
+      "file": "models/disc.stl",
+      "name": "disc",
+      "filament": "part",
+      "orientation": "keep",
+      "repair": false
+    }
+  ],
+  "process_overrides": {
+    "wall_loops": 5,
+    "top_shell_layers": 7,
+    "bottom_shell_layers": 7,
+    "sparse_infill_density": 50,
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": true,
+    "support_type": "normal(auto)",
+    "support_on_build_plate_only": true
+  }
+}
