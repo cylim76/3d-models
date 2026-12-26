@@ -6,7 +6,9 @@ gear_width = 15;
 gear_tip_shift = 4;
 
 shaft_bore_diameter = 10.6;
-spline_depth = 8;
+spline_depth = 9.5;
+// 沿用 8 mm 试装版的入口齿槽相位。
+spline_entry_phase = -28.1568;
 spline_teeth = 11;
 spline_tip_diameter = 14;
 spline_root_diameter = 9;
@@ -68,8 +70,10 @@ module full_fit_gear() {
     shoulder = gear_width - spline_depth;
     // 第一张侧照中，白轮外齿向右下倾，金属齿向右上倾。
     outer_twist = -360 * gear_tip_shift / (PI * gear_tip_diameter);
-    inner_twist = 360 * spline_tip_shift * (spline_depth + eps)
-                / (PI * spline_tip_diameter * spline_measured_span);
+    spline_twist_per_mm = 360 * spline_tip_shift
+                        / (PI * spline_tip_diameter * spline_measured_span);
+    inner_twist = spline_twist_per_mm * (spline_depth + eps);
+    spline_start_phase = spline_entry_phase + spline_twist_per_mm * spline_depth;
 
     assert(shoulder > 0 && gear_root_diameter > spline_tip_diameter + 0.9);
     difference() {
@@ -80,11 +84,12 @@ module full_fit_gear() {
         translate([0, 0, -eps])
             cylinder(d = shaft_bore_diameter, h = shoulder + 2 * eps);
         translate([0, 0, shoulder])
-            linear_extrude(height = spline_depth + eps, twist = inner_twist,
-                           slices = ceil(spline_depth / slice_spacing), convexity = 12)
-                offset(delta = spline_radial_clearance)
-                    gear_profile(spline_teeth, spline_tip_diameter, spline_root_diameter,
-                                 spline_tip_shift, spline_measured_span, 0.06);
+            rotate([0, 0, spline_start_phase])
+                linear_extrude(height = spline_depth + eps, twist = inner_twist,
+                               slices = ceil(spline_depth / slice_spacing), convexity = 12)
+                    offset(delta = spline_radial_clearance)
+                        gear_profile(spline_teeth, spline_tip_diameter, spline_root_diameter,
+                                     spline_tip_shift, spline_measured_span, 0.06);
         translate([0, 0, gear_width - 0.55])
             cylinder(d1 = spline_root_diameter, d2 = spline_tip_diameter + 0.9,
                      h = 0.55 + eps);

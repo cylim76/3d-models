@@ -19,13 +19,13 @@
 
 ## 试配打印
 
-### 整轮试装
+### 整轮试装 · 9.5 mm 内斜齿深度
 
 [整轮 STL](print/M005-A-full-gear-fit.stl) · [PETG 已切片 3MF](print/M005-A-full-gear-fit-PETG.gcode.3mf) · [Bambu Studio 工程](print/M005-A-full-gear-fit-PETG.project.3mf) · [试装版源码](tests/full-gear-fit.scad) · [预览图](tests/full-gear-fit.png)
 
-外齿 28 齿，齿顶 Ø40 mm、齿根 Ø34 mm、齿宽 15 mm。中心为 Ø10.6 mm 小圆孔和深 8 mm、11 齿的内斜齿孔。齿廓为实测数据下的渐开线近似，实物待核对。仅用于装轴和断电手转检查。
+外齿 28 齿，齿顶 Ø40 mm、齿根 Ø34 mm、齿宽 15 mm。中心为 Ø10.6 mm 小圆孔和深 9.5 mm、11 齿的内斜齿孔，从小圆孔端到台阶为 5.5 mm。齿廓为实测数据下的渐开线近似，实物待核对。仅用于装轴和断电手转检查。
 
-P2S、0.4 mm 喷嘴、0.16 mm 层高、Generic PETG，5 道壁、40% 陀螺填充、无支撑。小圆孔朝下，内齿入口朝上。Bambu Studio 02.09.02.65 估算约 1 小时 5 分钟、13.5 克。闭合网格、主要尺寸及切片齿槽已抽检。
+P2S、0.4 mm 喷嘴、0.16 mm 层高、Generic PETG，5 道壁、40% 陀螺填充、无支撑。小圆孔朝下，内齿入口朝上。Bambu Studio 02.09.02.65 估算约 1 小时 6 分钟、13.5 克。闭合网格、主要尺寸及切片齿槽已抽检。
 
 ### 内孔试配件和 V0.1 初稿
 
