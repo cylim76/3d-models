@@ -10,7 +10,7 @@ OpenSCAD + FreeCAD 参数化 3D 打印模型，面向 Windows、macOS、Linux �
 | [002 · 智能网关外壳](model-002-esp32-gateway/README.md) | [002-A](model-002-esp32-gateway/002-a-standard/README.md) | V0.1 开口底盒示例，硬件尺寸待测 |
 | [003 · 小智机器人外壳](model-003-xiaozhi-robot/README.md) | [003-A](model-003-xiaozhi-robot/003-a-standard/README.md) | V0.21 显示器定位孔与功放止转 |
 | [004 · rk3566-gateball](model-004-rk3566-gateball/README.md) | [004-A](model-004-rk3566-gateball/004-a-standard/README.md) | V0.7 ESP32 托柱自攻盲孔 |
-| [005 · 料理机齿轮](model-005-blender-gear/README.md) | [005-A](model-005-blender-gear/005-a-helical/README.md) | V0.1 · 28 齿斜齿轮，轴孔和齿形待实测 |
+| [005 · 料理机齿轮](model-005-blender-gear/README.md) | [005-A](model-005-blender-gear/005-a-helical/README.md) | V0.2 · 28 齿整轮试装，内斜齿深 9.5 mm |
 | [005 · 塑料齿轮座圆盘](model-005-blender-gear/README.md) | [005-B](model-005-blender-gear/005-b-disc/README.md) | V0.1 · Ø92 圆盘，PETG 试装 |
 | [006 · 手动叉车](model-006-forklift/README.md) | [006-A](model-006-forklift/006-a-manual/README.md) | V0.3 · 8 档升降、门架倾斜和四轮转动；试装待测 |
 | [007 · 集装箱正面吊](model-007-reach-stacker/README.md) | [007-A](model-007-reach-stacker/007-a-telescopic/README.md) | V0.3 · 可俯仰伸缩臂、六轮和独立吊具；试装待测 |

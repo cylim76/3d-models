@@ -3,13 +3,15 @@
   "model_id": "005",
   "name": "helical",
   "title": "料理机 · 28 齿斜齿轮",
-  "version": "0.1",
+  "version": "0.2",
   "status": "prototype",
-  "cad": ["openscad"],
+  "cad": [
+    "openscad"
+  ],
   "registered_on": "2026-12-21",
-  "updated_on": "2026-12-21",
+  "updated_on": "2026-12-28",
   "derived_from": [],
-  "description": "白色斜齿轮的外形初稿，28 齿、齿宽 15 mm，暂按齿顶 Ø40 mm、中心圆孔 Ø15 mm 和螺旋角 15°。",
+  "description": "28 齿、齿宽 15 mm 的整轮试装版。齿顶 Ø40 mm、齿根 Ø34 mm，中心为 Ø10.6 mm 小圆孔和深 9.5 mm 的 11 齿内斜齿孔。",
   "views": [
     {
       "id": "gear",
@@ -17,7 +19,7 @@
       "source": "openscad/gear.scad",
       "image": "preview/assembled.png",
       "defines": {},
-      "camera": "0,0,0,56,0,22,200"
+      "camera": "0,0,7.5,52,0,25,126"
     },
     {
       "id": "side",
@@ -29,5 +31,7 @@
     }
   ],
   "dimension_source": "drawings/measurements.scad",
-  "print_views": ["gear"]
+  "print_views": [
+    "gear"
+  ]
 }
