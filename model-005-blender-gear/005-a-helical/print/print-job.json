@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "project": "M005-A-V0.1",
+  "project": "M005-A-V0.2",
   "printer": "Bambu Lab P2S",
   "nozzle": 0.4,
-  "layer_height": 0.2,
+  "layer_height": 0.16,
   "process": "standard",
   "bed_type": "textured_pei",
-  "print_sequence": "auto",
+  "print_sequence": "by_layer",
   "supply": "ams",
   "ams_slots": 4,
   "optimization": {
@@ -29,5 +29,13 @@
       "orientation": "keep",
       "repair": false
     }
-  ]
+  ],
+  "process_overrides": {
+    "wall_loops": 5,
+    "top_shell_layers": 7,
+    "bottom_shell_layers": 7,
+    "sparse_infill_density": 40,
+    "sparse_infill_pattern": "gyroid",
+    "enable_support": false
+  }
 }
